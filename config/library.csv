@@ -676,6 +676,19 @@
 	"XYZ→LLH",	"=/library/Navigation/XYZtoLLH.48s"
 	"RadialFix",	"=/library/Navigation/RadialFix.48s"
 	"GCPoint",	"=/library/Navigation/GCPoint.48s"
+	"LL→UTM",	"=/library/Navigation/LLtoUTM.48s"
+	"UTM→LL",	"=/library/Navigation/UTMtoLL.48s"
+	"LL→MGRS",	"=/library/Navigation/LLtoMGRS.48s"
+	"MGRS→LL",	"=/library/Navigation/MGRStoLL.48s"
+	"WMM",		"=/library/Navigation/WMM.48s"
+	"TrackLen",	"=/library/Navigation/TrackLen.48s"
+	"PolyArea",	"=/library/Navigation/PolyArea.48s"
+	"LLH→ENU",	"=/library/Navigation/LLHtoENU.48s"
+	"ENU→LLH",	"=/library/Navigation/ENUtoLLH.48s"
+	"UTC→GPS",	"=/library/Navigation/UTCtoGPS.48s"
+	"GPS→UTC",	"=/library/Navigation/GPStoUTC.48s"
+	"LL→DMS",	"=/library/Navigation/LLtoDMS.48s"
+	"LL→DDM",	"=/library/Navigation/LLtoDDM.48s"
 
 "Navigation/Route"
 
@@ -685,6 +698,15 @@
 	"WPLegs",	"=/library/Navigation/WPLegs.48s"
 	"WPNext",	"=/library/Navigation/WPNext.48s"
 	"WPDirect",	"=/library/Navigation/WPDirect.48s"
+
+"Celestial Navigation"
+
+	"AriesGHA",	"=/library/Celestial/AriesGHA.48s"
+	"SunGP",	"=/library/Celestial/SunGP.48s"
+	"SightRed",	"=/library/Celestial/SightRed.48s"
+	"Sextant",	"=/library/Celestial/Sextant.48s"
+	"MeridLat",	"=/library/Celestial/MeridLat.48s"
+	"LOPFix",	"=/library/Celestial/LOPFix.48s"
 
 "Aeronautics"
 
