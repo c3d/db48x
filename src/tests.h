@@ -154,6 +154,7 @@ struct tests
     void financial_functions();
     void library();
     void automated_constant_and_library_parsing();
+    void system_menu();
     void check_help_examples();
     void regression_checks();
     void demo_setup();

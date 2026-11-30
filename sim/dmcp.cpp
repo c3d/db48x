@@ -205,6 +205,17 @@ void draw_power_off_image(int allow_errors)
 }
 
 
+static void run_system_menu_item(uint8_t menu_id)
+// ----------------------------------------------------------------------------
+//   Run a menu item, emulating DMCP for items the application leaves to it
+// ----------------------------------------------------------------------------
+{
+    int ret = run_menu_item_app(menu_id);
+    if (ret == MRET_UNIMPL && menu_id == MI_BEEP_MUTE)
+        set_beep_mute(!is_beep_mute());
+}
+
+
 int handle_menu(const smenu_t * menu_id, int action, int cur_line)
 // ----------------------------------------------------------------------------
 //   Display and handle a DMCP system menu
@@ -241,7 +252,11 @@ int handle_menu(const smenu_t * menu_id, int action, int cur_line)
                 case MI_SYSTEM_ENTER:   label = "System >"; break;
                 case MI_SET_TIME:       label = "Set Time >"; break;
                 case MI_SET_DATE:       label = "Set Date >"; break;
-                case MI_BEEP_MUTE:      label = "Beep Mute"; break;
+                case MI_BEEP_MUTE:
+                    snprintf(buf, sizeof(buf), "[%c] Beep Mute",
+                             is_beep_mute() ? 'X' : '_');
+                    label = buf;
+                    break;
                 case MI_SLOW_AUTOREP:   label = "Slow Autorepeat"; break;
                 case MI_DISK_INFO:      label = "Show Disk Info"; break;
                 }
@@ -256,6 +271,12 @@ int handle_menu(const smenu_t * menu_id, int action, int cur_line)
         {
             while (!test_command && key_empty())
                 sys_sleep();
+            if (test_command == tests::KEYSYNC)
+            {
+                record(tests_rpl, "Key sync acknowledged in system menu");
+                test_command = 0;
+                continue;
+            }
             if (test_command)
                 return 0;
 
@@ -295,7 +316,7 @@ int handle_menu(const smenu_t * menu_id, int action, int cur_line)
                 break;
 
             case KEY_ENTER:
-                run_menu_item_app(menu_id->items[menu_line]);
+                run_system_menu_item(menu_id->items[menu_line]);
                 redraw = true;
                 break;
             }
@@ -304,7 +325,7 @@ int handle_menu(const smenu_t * menu_id, int action, int cur_line)
                 if (wanted <= count)
                 {
                     menu_line = wanted - 1;
-                    run_menu_item_app(menu_id->items[menu_line]);
+                    run_system_menu_item(menu_id->items[menu_line]);
                     redraw = true;
                 }
             }
