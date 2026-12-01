@@ -570,7 +570,7 @@ int main(int argc, char *argv[])
 #ifdef ANDROID
     QString wanted = DB48X_VERSION;
     if (getenv("DB48X_INSTALL") ||
-        sim_install_needed(files, wanted, HELPFILE_NAME))
+        sim_install_needed(files, wanted))
         install = true;
     if (install)
     {

@@ -465,7 +465,7 @@ void extract_android_assets()
     QDir().mkpath(sandboxDir);
 
     QString currentAssetVersion = DB48X_VERSION;
-    if (sim_install_needed(sandboxDir, currentAssetVersion, HELPFILE_NAME))
+    if (sim_install_needed(sandboxDir, currentAssetVersion))
     {
         // The RPL engine opens its files with fopen(), so Qt resources are
         // invisible to it: they must exist as real files. Extract the whole

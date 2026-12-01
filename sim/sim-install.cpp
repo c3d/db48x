@@ -241,16 +241,11 @@ QString sim_install_data_dir()
 
 
 bool sim_install_needed(const QString &destRoot,
-                        const QString &wantedVersion,
-                        const QString &helpFileName)
+                        const QString &wantedVersion)
 // ----------------------------------------------------------------------------
 //   Return true if bundled resources must be (re-)extracted into destRoot
 // ----------------------------------------------------------------------------
 {
-    if (!QFileInfo::exists(destRoot + "/" + helpFileName) ||
-        !QFileInfo::exists(destRoot + "/config/library.csv"))
-        return true;
-
     QFile stamp(destRoot + "/.assets-version");
     if (!stamp.open(QIODevice::ReadOnly))
         return true;

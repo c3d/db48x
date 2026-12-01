@@ -37,8 +37,7 @@ bool sim_install_copy_file(const QString &from,
 void sim_install_regenerate_help_indices(const QString &destRoot);
 QString sim_install_data_dir();
 bool sim_install_needed(const QString &destRoot,
-                        const QString &wantedVersion,
-                        const QString &helpFileName);
+                        const QString &wantedVersion);
 void sim_install_write_stamp(const QString &destRoot,
                              const QString &wantedVersion);
 
