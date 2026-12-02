@@ -13,6 +13,8 @@ the result comes with a standard uncertainty of type A, found from the
 scatter of the data, which then combines with the uncertainties of the other
 quantities of the experiment.
 
+![PendulumG](img/PhonePendulum.bmp)
+
 * PendulumG: the acceleration of gravity, from the swing of a pendulum
   whose bob is the phone.
 * SensorPeriod: the period of any recorded oscillation, with its standard
@@ -38,11 +40,14 @@ holds much less.
 
 ## PendulumG
 
+![PendulumG](img/PhonePendulum.bmp)
+
 A laboratory exercise of mechanics that needs no other instrument than a phone
 and a tape measure: the acceleration of gravity g, from a pendulum whose bob
-is the phone itself. Hung from two strings, the phone records its own swing
-with its gyroscope, which measures the rotation rate about its three axes,
-in rad/s.
+is the phone itself. Hung so that it swings freely, the phone records its own
+swing with its gyroscope, which measures the rotation rate about its three
+axes, in rad/s. The figure shows the pendulum, and the rotation rate recorded
+about the main axis: its zero crossings, marked by circles, give the period.
 
 PendulumG takes the recording, as an array or as the name of a CSV file, then
 the length L of the pendulum, from the pivot to the centre of the phone, with
