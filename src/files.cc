@@ -428,10 +428,35 @@ text_p files::recall_text(text_p name) const
 }
 
 
+// Number of lines of a CSV file gathered into one object while reading
+static const size_t CSV_CHUNK = 32;
+
+
+static bool csv_pack(size_t count)
+// ----------------------------------------------------------------------------
+//   Replace the top items of the stack by one list holding them in order
+// ----------------------------------------------------------------------------
+{
+    scribble scr;
+    for (size_t r = 0; r < count; r++)
+        if (!scr.append(rt.stack(count + ~r)))
+            return false;
+    list_g chunk = list::make(object::ID_list, scr.scratch(), scr.growth());
+    return chunk && rt.drop(count) && rt.push(+chunk);
+}
+
+
 list_p files::recall_list(text_p name, bool as_array) const
 // ----------------------------------------------------------------------------
 //  Recall list from a CSV file
 // ----------------------------------------------------------------------------
+//  The lines read are kept on the stack, gathered by groups, and assembled
+//  at the end in the scratchpad, each group being released once copied.
+//  Appending each line to the result copied the result every time, which
+//  took a time growing as the square of the number of lines and needed
+//  twice the size of the result; and when one of these copies ran out of
+//  memory, the lines read so far were silently lost.
+//  An empty cell gives an empty name, wherever it is in the line.
 {
     file f(filename(name), file::READING);
     if (!f.valid())
@@ -441,59 +466,100 @@ list_p files::recall_list(text_p name, bool as_array) const
         return nullptr;
     }
 
-    id       ty     = as_array ? ID_array : ID_list;
-    list_g   result = list::make(ty, nullptr, 0);
-    object_g item   = nullptr;
-    list_g   row    = nullptr;
-    int      cols   = 0;
-    int      kcols  = -1;
-    bool     intxt  = false;
-    bool     ineqn  = false;
-    uint     paren  = 0;
-    uint     brack  = 0;
-    uint     curly  = 0;
-    uint     nonsp  = 0;
+    id       ty      = as_array ? ID_array : ID_list;
+    size_t   depth   = rt.depth();
+    bool     inplace = rt.allocated() == 0;
+    object_g item    = nullptr;
+    list_g   row     = nullptr;
+    int      cols    = 0;
+    int      kcols   = -1;
+    bool     intxt   = false;
+    bool     ineqn   = false;
+    uint     paren   = 0;
+    uint     brack   = 0;
+    uint     curly   = 0;
+    uint     nonsp   = 0;
+    size_t   lines   = 0;       // Lines read so far
+    size_t   pending = 0;       // Lines on the stack not yet gathered
+    size_t   relist  = 0;       // Lines to turn into lists at the end
+    bool     ok      = true;
+    bool     eof     = false;
 
     // Loop on the input file and process it as if it was being typed
     size_t   bytes  = 0;
     rt.clear();
-    for (unicode c = f.get(); c; c = f.get())
+    while (ok && !eof)
     {
-        switch(c)
+        unicode c = f.get();
+        if (!c)
         {
-        case '(':       paren++; break;
-        case ')':       paren--; break;
-        case '[':       brack++; break;
-        case ']':       brack--; break;
-        case '{':       curly++; break;
-        case '}':       curly--; break;
-        case '"':       intxt = !intxt; break;
-        case '\'':      ineqn = !ineqn; break;
+            // A last line without a line ending is a line all the same
+            eof = true;
+            if (!nonsp && !row)
+                break;
+            c = '\n';
         }
-        bool sepok = !paren && !brack && !curly && !intxt && !ineqn;
+        else
+        {
+            switch(c)
+            {
+            case '(':       paren++; break;
+            case ')':       paren--; break;
+            case '[':       brack++; break;
+            case ']':       brack--; break;
+            case '{':       curly++; break;
+            case '}':       curly--; break;
+            case '"':       intxt = !intxt; break;
+            case '\'':      ineqn = !ineqn; break;
+            }
+        }
+        bool sepok = eof ||
+            (!paren && !brack && !curly && !intxt && !ineqn);
 
-        if (!isspace(c))
-            nonsp++;
         if (sepok && (c == ',' || c == ';' || c == '\n'))
         {
-            text_p parsed = rt.close_editor(false);
+            // The text of the cell ends with a null character, which is
+            // not parsed: a parser that looks one character ahead then
+            // finds the end, and not what happens to follow in memory
+            text_p parsed = rt.close_editor(true);
+            if (!parsed)
+            {
+                ok = false;
+                break;
+            }
             size_t len    = 0;
             utf8   txt    = parsed->value(&len);
+            if (len)
+                len--;
             if (nonsp)
                 item = object::parse(txt, len);
             else
                 item = +symbol::make("");;
             nonsp = 0;
             if (!item)
-                break;
-            byte_p b  = byte_p(+item);
-            size_t sz = item->size();
-            list_g li = rt.make<list>(ty, b, sz);
-
-            if (row || c == ';' || c == ',')
             {
-                row = row ? row + li : li;
-                if (c == ';' || c == ',')
+                if (!rt.error())
+                    rt.syntax_error();
+                ok = false;
+                break;
+            }
+
+            bool sep = c == ';' || c == ',';
+            if (row || sep)
+            {
+                // The item may move while the list is allocated: the
+                // pointer to it must be one the garbage collector updates
+                gcbytes b  = byte_p(+item);
+                size_t  sz = item->size();
+                list_g  li = list::make(ty, b, sz);
+                if (li)
+                    row = row ? row + li : li;
+                if (!li || !row)
+                {
+                    ok = false;
+                    break;
+                }
+                if (sep)
                     cols++;
             }
             if (c == '\n')
@@ -501,40 +567,38 @@ list_p files::recall_list(text_p name, bool as_array) const
                 // Check if we have a rectangular input
                 if (kcols < 0)
                     kcols = cols;
-                if (cols != kcols)
+                if (cols != kcols && ty != ID_list)
                 {
-                    if (ty != ID_list)
+                    // If not, the lines read so far become lists, which
+                    // is done when assembling them, and so does this one
+                    ty = ID_list;
+                    relist = lines;
+                    if (row)
                     {
-                        ty = ID_list;
-                        list_g copy = list::make(ty, nullptr, 0);
-                        for (object_p obj : *result)
+                        size_t  sz = 0;
+                        gcbytes b  = byte_p(row->objects(&sz));
+                        row = list::make(b, sz);
+                        if (!row)
                         {
-                            list_g ci;
-                            if (list_p li = obj->as_array_or_list())
-                            {
-                                b = byte_p(li->objects(&sz));
-                                ci = list::make(b, sz);
-                                obj = ci;
-                            }
-                            b = byte_p(obj);
-                            ci = list::make(b, obj->size());
-                            copy = copy + ci;
+                            ok = false;
+                            break;
                         }
-                        if (row)
-                        {
-                            b = byte_p(row->objects(&sz));
-                            row = list::make(b, sz);
-                        }
-                        result = copy;
                     }
                 }
-                if (row)
+
+                // A row of several columns, or the only value of the line
+                object_g line = row ? object_p(+row) : +item;
+                if (!rt.push(line))
                 {
-                    b = byte_p(+row);
-                    sz = row->size();
-                    li = rt.make<list>(ty, b, sz);
+                    ok = false;
+                    break;
                 }
-                result = result + li;
+                lines++;
+                if (++pending == CSV_CHUNK)
+                {
+                    ok = csv_pack(pending);
+                    pending = 0;
+                }
                 row = nullptr;
                 cols = 0;
             }
@@ -545,14 +609,113 @@ list_p files::recall_list(text_p name, bool as_array) const
         {
             byte buffer[4];
             size_t count = utf8_encode(c, buffer);
-            rt.insert(bytes, buffer, count);
+            if (rt.insert(bytes, buffer, count) != count)
+            {
+                ok = false;
+                break;
+            }
             bytes += count;
+            if (!isspace(c))
+                nonsp++;
         }
     }
-    if (row)
-        result = result + row;
+    rt.clear();
+    if (ok && pending)
+        ok = csv_pack(pending);
 
-    return result;
+    // Assemble the lines in the scratchpad, group after group. A group is
+    // taken off the stack once copied, so that its memory can be reclaimed
+    // while the scratchpad grows: the result then only needs to fit once.
+    list_p result = nullptr;
+    if (ok)
+    {
+        scribble scr;
+        size_t   groups = rt.depth() - depth;
+        for (size_t g = 0; g < groups && ok; g++)
+        {
+            size_t slot  = groups + ~g;
+            list_g group = list_p(rt.stack(slot));
+            size_t gsz   = 0;
+            byte_p gbase = byte_p(group->objects(&gsz));
+            if (g * CSV_CHUNK >= relist)
+            {
+                // No line to convert: copy the lines of the group at once
+                gcbytes src = gbase;
+                ok = scr.append(gsz, src) != nullptr;
+            }
+            else
+            {
+                // Lines read as arrays before the input was found not to
+                // be rectangular become lists. Pointers into the group are
+                // computed again for each line: appending may move it.
+                size_t index = g * CSV_CHUNK;
+                for (size_t offs = 0; offs < gsz && ok; index++)
+                {
+                    gbase = byte_p(group->objects(&gsz));
+                    object_p obj  = object_p(gbase + offs);
+                    size_t   osz  = obj->size();
+                    list_p   lobj = index < relist
+                        ? obj->as_array_or_list()
+                        : nullptr;
+                    if (lobj)
+                    {
+                        size_t  psz = 0;
+                        gcbytes src = byte_p(lobj->objects(&psz));
+                        size_t  hsz = leb128size(ID_list) + leb128size(psz);
+                        if (byte *hdr = scr.allocate(hsz))
+                        {
+                            hdr = leb128(hdr, ID_list);
+                            leb128(hdr, psz);
+                            ok = scr.append(psz, src) != nullptr;
+                        }
+                        else
+                        {
+                            ok = false;
+                        }
+                    }
+                    else
+                    {
+                        gcbytes src = byte_p(obj);
+                        ok = scr.append(osz, src) != nullptr;
+                    }
+                    offs += osz;
+                }
+            }
+            if (ok)
+                ok = rt.stack(slot, static_object(ID_True));
+        }
+        if (ok)
+        {
+            rt.drop(groups);
+            size_t total = scr.growth();
+            if (inplace)
+            {
+                // The scratchpad holds nothing else: put the header in
+                // front of the lines, and it becomes the result as it is
+                size_t hsz = leb128size(ty) + leb128size(total);
+                if (scr.allocate(hsz))
+                {
+                    byte *base = scr.scratch();
+                    memmove(base + hsz, base, total);
+                    base = leb128(base, ty);
+                    leb128(base, total);
+                    result = list_p(rt.temporary());
+                }
+            }
+            else
+            {
+                result = list::make(ty, scr.scratch(), total);
+            }
+        }
+    }
+    if (result)
+        return result;
+
+    // Something failed, most likely for lack of memory: say so
+    rt.drop(rt.depth() - depth);
+    if (!rt.error())
+        rt.out_of_memory_error();
+    return nullptr;
 }
 
 
