@@ -696,10 +696,18 @@ object_p directory::recall_all(object_p name, bool report_missing)
     if (object_p quoted = name->as_quoted(ID_object))
         name = quoted;
 
+    // Recalling a file may collect garbage and move the name: keep track
+    // of it. If recalling reports an error, like a file that cannot be read,
+    // the parent directories would only report it again or replace it.
+    object_g   nm  = name;
     directory *dir = nullptr;
     for (uint depth = 0; (dir = rt.variables(depth)); depth++)
-        if (object_p value = dir->recall(name))
+    {
+        if (object_p value = dir->recall(+nm))
             return value;
+        if (rt.error())
+            return nullptr;
+    }
     if (report_missing && !rt.error())
         rt.undefined_name_error();
     return nullptr;
