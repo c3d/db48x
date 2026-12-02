@@ -228,7 +228,7 @@ change the mean?
 
 ```rpl
 { 12 102.4 4.1 15 98.7 3.6 } ⓁTTest2 3 →List
-@ Expecting { t:2.49561 73768 5 df:25 p:0.01953 43252 08 }
+@ Expecting { t:2.49561 73768 5 df:25 p:1.95343 25207 9⁳⁻² }
 ```
 
 The trailing →List only gathers the results so that one value can be checked here — do not type it: from the keyboard they arrive one per stack level, and it would displace LastArguments.
@@ -525,7 +525,7 @@ Stack: `n1`, `s1`, `n2`, `s2` — or `{ n1 s1 n2 s2 }`.
 
 ```rpl
 { 16 7.4 21 4.9 } ⓁFTestVar 4 →List
-@ Expecting { F:2.28071 63681 8 df1:15 df2:20 p:8.63010 89576 4⁳⁻² }
+@ Expecting { F:2.28071 63681 8 df1:15 df2:20 p:0.08630 10895 76 }
 ```
 
 The trailing →List only gathers the results so that one value can be checked here — do not type it: from the keyboard they arrive one per stack level, and it would displace LastArguments.

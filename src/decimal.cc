@@ -3593,6 +3593,31 @@ decimal_p decimal::lgamma_internal(decimal_r x)
         }
     }
 
+    // Half-integers have a closed form, Γ(n+½) = √π · ½ · ³/₂ · … · (n-½):
+    // n exact products and one logarithm, instead of the series below.
+    // These are the arguments of the χ², Student and Fisher distributions
+    // with an odd number of degrees of freedom.
+    if (!x->is_negative() && ip->exponent() < 4)
+    {
+        decimal_g half = make(5, -1);
+        decimal_g rest = fp - half;
+        uint      n    = ip->as_unsigned();
+        if (rest && rest->is_zero() && n <= 100)
+        {
+            decimal_g one  = make(1);
+            decimal_g prod = one;
+            decimal_g term = half;
+            for (uint k = 0; k < n; k++)
+            {
+                prod = prod * term;
+                term = term + one;
+            }
+            decimal_g lpi = constants().lnpi();
+            prod = ln(prod);
+            return prod + lpi * half;
+        }
+    }
+
     if (x->is_negative())
     {
         // gamma(x) = pi/(asin(pi*x) * gamma(1-x))
