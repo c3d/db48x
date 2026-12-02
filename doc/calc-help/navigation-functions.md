@@ -33,7 +33,8 @@ it while travelling.
 GPS coordinates: West longitudes are negative. Azimuths and bearings are
 measured clockwise from true North. Plain numbers are read as degrees and
 metres; angles and lengths with a unit are accepted as well, for instance
-`'33_°+57_arcmin'`. Results carry their units.
+`33.95_°`, or `'33_°+57_arcmin'` once turned into a number by `→Num`.
+Results carry their units.
 
 The functions work in radians internally; the angle mode and the angle units
 setting are left as they were found.
@@ -317,25 +318,82 @@ The same text in any form, in Sydney:
 
 ## WMM
 
-The World Magnetic Model 2025 of NOAA and the British Geological Survey: the
-magnetic declination at a point, which turns a true course into a magnetic course,
-and the direction and strength of the Earth's magnetic field.
+The magnetic declination at your position: the angle between true North, the
+North of the maps, and magnetic North, where a compass points. It comes from
+the World Magnetic Model 2025 of NOAA and the British Geological Survey, which
+also gives the direction and the strength of the Earth's magnetic field.
 
-Stack: `φ` `λ` `h` `t` ▶ `D`, I, `H`, `F`. The inputs are the latitude, the longitude
-(East positive), the height above the WGS-84 ellipsoid, and the date as a decimal
-year, for instance 2027.5 for the middle of 2027. The results are the declination
-(East positive), the inclination (down positive), the horizontal intensity and the
-total intensity.
+**What to type.** Four numbers, then the key WMM:
 
-The model is valid from 2025 to 2030; outside these years, the function stops with
-an error. It describes the field of the Earth's core and upper crust only, so local
-anomalies and magnetic disturbances can move a compass further. According to NOAA,
-compasses become unreliable where the horizontal intensity falls below 2 000 nT, close
-to the magnetic poles, and call for caution below 6 000 nT.
+1. the latitude in degrees, positive North, negative South;
+2. the longitude in degrees, positive East, negative West;
+3. the height above sea level in metres. Zero will do: a kilometre of height
+   changes the declination by a few thousandths of a degree;
+4. the date as a decimal year: 2026.9 for the end of November 2026, 2027.5
+   for the middle of 2027.
 
-The function sums 90 terms of a spherical harmonic series, up to degree 12.
+A maps application gives the first two: press on a place, and it shows its
+latitude then its longitude, such as 45.5000, -73.5700 for Montréal.
 
-Two test values of NOAA: at 80°N, 0°E, at sea level in 2025, it gives D = 1.28°,
+**What comes back.** Four results. The declination is the first of them, the
+highest on the stack, on level 4:
+
+* the declination D, positive when magnetic North lies East of true North,
+  negative when it lies West;
+* the inclination I, the angle of the field below the horizontal;
+* the horizontal intensity H, the part of the field that turns a compass;
+* the total intensity F.
+
+**1)** In Montréal, 45.5° North and 73.57° West, at the end of November 2026,
+the four results gathered in a list. The declination is -13.6°: a compass
+points 13.6° West of true North.
+
+```rpl
+45.5 -73.57 0 2026.9 ⓁWMM 4 →LIST
+@ Expecting { -13.57508 83313 ° 69.13068 01376 ° 18 873.18776 63 nT 52 979.19681 7 nT }
+```
+
+**2)** The declination alone, the three other results being dropped. In
+Amsterdam, 52.37° North and 4.90° East, it is 2.8° East:
+
+```rpl
+52.37 4.90 0 2026.9 ⓁWMM 3 DropN
+@ Expecting 2.77492 19354 3 °
+```
+
+**3)** From a true course to a magnetic course: subtract the declination. To
+follow a true course of 090° from Montréal, steer 103.6° by the compass:
+
+```rpl
+90_° 45.5 -73.57 0 2026.9 ⓁWMM 3 DropN -
+@ Expecting 103.57508 8331 °
+```
+
+**4)** Coordinates in degrees and minutes are written as expressions with
+units, turned into numbers before the call. Montréal again, 45°30′ North and
+73°34.2′ West:
+
+```rpl
+'45_°+30_arcmin' '-(73_°+34.2_arcmin)' 2 →LIST →Num LIST→ DROP
+0 2026.9 ⓁWMM 3 DropN
+@ Expecting -13.57508 83313 °
+```
+
+To check the result, compare it with the declination printed on a
+topographic map, corrected for the yearly change the map states, or with the
+difference between a compass and a known direction. The declination changes
+slowly: in Montréal, by 0.08° a year.
+
+The model is valid from 2025 to 2030; outside these years, the function stops
+with an error. It describes the field of the Earth's core and upper crust
+only, so local anomalies and magnetic disturbances can move a compass
+further. According to NOAA, compasses become unreliable where the horizontal
+intensity falls below 2 000 nT, close to the magnetic poles, and call for
+caution below 6 000 nT. The height is measured from the WGS-84 ellipsoid,
+which at this precision is the same as sea level. The function sums 90 terms
+of a spherical harmonic series, up to degree 12.
+
+**5)** A test value of NOAA. At 80°N, 0°E, at sea level in 2025: D = 1.28°,
 I = 83.21°, H = 6 523.2 nT, F = 55 178.5 nT:
 
 ```rpl
@@ -343,8 +401,8 @@ I = 83.21°, H = 6 523.2 nT, F = 55 178.5 nT:
 @ Expecting { 1.28148 21161 3 ° 83.21057 95425 ° 6 523.23096 913 nT 55 178.45461 93 nT }
 ```
 
-At 80°S, 120°W, 100 km high in 2027.5, it gives D = 67.93°, I = -72.10°,
-H = 15 927.0 nT, F = 51 825.7 nT:
+**6)** Another test value of NOAA. At 80°S, 120°W, 100 km high in 2027.5:
+D = 67.93°, I = -72.10°, H = 15 927.0 nT, F = 51 825.7 nT:
 
 ```rpl
 -80 240 100_km 2027.5 ⓁWMM 4 →LIST
