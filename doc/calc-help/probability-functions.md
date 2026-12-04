@@ -164,17 +164,15 @@ Seed the generator with RDZ to replay one.
 
 ## DemoHisto
 
-A law drawn at random among nine — Norml, LgNrm, Expon, Weibl, TriSym, UShape,
-Rayleigh, Logis and Chi2 — with random parameters, or the law given on the
-stack:
+A continuous law drawn at random among twenty-two — Norml, LgNrm, Expon, Weibl,
+Rayleigh, Logis, Pareto, Cauch, UnifCont, TriSym, Chi2, Beta, TriRight,
+TriLeft, TriAsym, UShape, GEV, Gamma, NormTrunc, Student, Fisher and Levy —
+with random parameters, or the law given on the stack:
 
-* a law name alone, such as `"UShape"`: that law, with random parameters.
-  `"Gamma"` and `"Beta"` are accepted too, though never drawn at random: their
-  draws, by inversion, are slow (about 20 seconds for Gamma in the simulator,
-  far longer on a calculator);
+* a law name alone, such as `"UShape"`: that law, with random parameters;
 * a list `{ law { parameters } }`, such as `{ "Expon" { 1.2 } }`: that law with
-  these parameters. Any law of the Probability menu with a Rand and a PDF entry
-  will do.
+  these parameters. Any law of the Probability menu will do. A discrete law,
+  such as `{ "Poiss" { 3 } }`, is drawn with one class for each integer.
 
 Three hundred values are drawn from the law by its Rand entry into ΣData,
 their histogram is drawn in gray by HistogramPlot, in 25 classes whatever the
@@ -184,14 +182,29 @@ class times the density. The law and its parameters are written above, and
 returned on the stack, tagged `law`. The draws stay in ΣData, for Average or
 StandardDeviation.
 
+The plot stops at two fences, three interquartile ranges below the first
+quartile of the law and above the third. For a normal law, two draws in a
+million fall beyond the fences: the plot shows them all. When the tail of the
+law is heavy, many do: about 9 % of the draws of a Cauchy law, and 13 % of
+those of a Lévy law, some of them thousands of times farther than the
+quartiles. Without the fences, their histogram would be a single bar. The
+draws beyond the fences are counted above the plot, and they stay in ΣData
+with the others: for such laws, Average and StandardDeviation change wildly
+from one run to the next.
+
 Some laws draw slowly on a calculator: Norml, LgNrm or Chi2 would
 take several minutes for 300 draws on a DM32. The draws therefore stop after
 about 30 seconds, with 30 of them at least, and the classes follow their
 number: 25 classes for 300 draws, 8 for 30. The number of draws is written
-above the plot. To have the 300 draws whatever the time, store a number other
-than 0 in the global variable ExtendedTrials, for instance
-1 'ExtendedTrials' Sto; purge it to come back to the time limit. In the
-simulator or on a phone, all the laws draw their 300 values in a few seconds.
+above the plot. The global variable ExtendedTrials asks for more:
+
+* 1, the 300 draws whatever the time;
+* 2, 3 000 draws whatever the time, in up to 50 classes;
+* 3, 30 000 draws whatever the time, in up to 100 classes.
+
+Purge ExtendedTrials to come back to the time limit. The number of draws done
+is shown every thousand draws. In the simulator or on a phone, all the laws
+draw their 300 values in a few seconds.
 
 Press again for a new law: the tagged result of the previous run is not taken
 as an argument. To replay the same law on fresh draws, remove the tag first.
@@ -220,12 +233,35 @@ as an argument. To replay the same law on fresh draws, remove the tag first.
 1 RDZ ⓁDemoHisto DeleteTag ⓁDemoHisto
 ```
 
+**5)** A heavy-tailed law: the draws beyond the fences are counted above the
+plot.
+
+```rpl
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+```
+
+**6)** Ten times more draws:
+
+```rpl
+2 'ExtendedTrials' Sto
+{ "Expon" { 1.2 } } ⓁDemoHisto
+'ExtendedTrials' Purge
+```
+
+**7)** A discrete law, one class for each integer:
+
+```rpl
+{ "Poiss" { 3 } } ⓁDemoHisto
+```
+
 The bars wander around the curve: with 300 draws, a class that should hold
-12 values holds about 12 ± 3.5, the square root of 12. With the fewer draws of
-a slow law on a calculator, the bars wander more. More draws make the
-histogram closer to the density, in 1/√N. The arc sine law (UShape), with its
-two peaks at the ends, and the exponential law, with its long tail, are the
-most striking.
+12 values holds about 12 ± 3.5, the square root of 12, that is 29 %. With the
+fewer draws of a slow law on a calculator, the bars wander more. More draws
+make the histogram closer to the density, in 1/√N: with 30 000 draws in 100
+classes, a class that should hold 300 values holds about 300 ± 17, that is
+6 %. The arc sine law (UShape), with its two peaks at the ends, the
+exponential law, with its long tail, and the Cauchy law, with its draws far
+beyond the fences, are the most striking.
 
 
 ## DemoWalk
