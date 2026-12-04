@@ -14330,6 +14330,26 @@ void tests::statistics()
             .test(CLEAR, "[1 2 3 4] StoΣ", ENTER).noerror()
             .test(CLEAR, "AVG", ENTER).expect("2 ¹/₂");
 
+        step("Adding many values in place")
+            .test(CLEAR, "CLΣ 1 3000 FOR i i Σ+ NEXT ΣSize ΣTotal 2 →List",
+                  ENTER)
+            .expect("{ 3 000 4 501 500 }");
+        step("Adding rows of two columns in place")
+            .test(CLEAR,
+                  "CLΣ 1 300 FOR i i i SQ 2 →Array Σ+ NEXT "
+                  "ΣTotal",
+                  ENTER)
+            .expect("[ 45 150 9 045 050 ]");
+        step("Adding data leaves a copy on the stack unchanged")
+            .test(CLEAR,
+                  "CLΣ 1 Σ+ 2 Σ+ RCLΣ 3 Σ+ [[1][2]] Same "
+                  "RCLΣ [[1][2][3]] Same 2 →List",
+                  ENTER)
+            .expect("{ True True }");
+        step("Adding a row with another number of columns")
+            .test(CLEAR, "CLΣ [ 1 2 ] Σ+ 5 Σ+", ENTER)
+            .error("Invalid ΣData").clear_error();
+
         step("Clear statistics for 2-variable tests")
             .test(CLEAR, ID_StatisticsMenu, ID_ClearData).noerror()
             .test(CLEAR, ID_DataSize).expect("0")

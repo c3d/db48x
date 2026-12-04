@@ -418,6 +418,65 @@ object_p directory::store(object_g name, object_g value)
 }
 
 
+object_p directory::append(object_p name, object_g item)
+// ----------------------------------------------------------------------------
+//   Append an item in place to a list or array stored in this directory
+// ----------------------------------------------------------------------------
+//   The stored value grows where it is, without a copy being made of it, so
+//   that accumulating values, e.g. with Σ+, does not take a time that grows
+//   with what is already there. Only what follows the value in memory moves.
+//   Returns the stored value, or nullptr if the name does not hold a list or
+//   an array in this directory (no error) or if memory is short (error set).
+{
+    directory_g thisdir  = this;
+    object_p    existing = lookup(name);
+    if (!existing)
+        return nullptr;
+    object_g evalue = existing->skip();
+    id       ety    = evalue->type();
+    if (ety != ID_list && ety != ID_array)
+        return nullptr;
+
+    // Clone any value in the stack that points to the existing value
+    size_t es = evalue->size();
+    if (!rt.clone_global(evalue, es))
+        return nullptr;         // Out of memory, bail out
+
+    // Clone the item if it is inside the value being extended
+    if (+item >= +evalue && +item < +evalue + es)
+    {
+        item = rt.clone(item);
+        if (!item)
+            return nullptr;
+    }
+
+    // Size of the item, and of the size header before and after
+    size_t is        = item->size();
+    byte_p p         = evalue->payload();
+    size_t psz       = leb128<size_t>(p);
+    size_t szbefore  = leb128size(psz);
+    size_t szafter   = leb128size(psz + is);
+    size_t requested = is + szafter - szbefore;
+    if (rt.available(requested) < requested)
+        return nullptr;         // Out of memory
+
+    // Move memory above the value, and copy the item at the end of the value
+    object_p end = +evalue + es;
+    rt.move_globals(end + is, end);
+    memmove((byte *) end, (byte *) +item, is);
+
+    // Update the size of the value, which may need one more byte
+    object_p hdr = object_p(evalue->payload());
+    if (szbefore != szafter)
+        rt.move_globals(hdr + szafter, hdr + szbefore);
+    leb128(hdr, psz + is);
+
+    // Adjust all directory sizes
+    adjust_sizes(thisdir, int(requested));
+    return evalue;
+}
+
+
 object_p directory::update(object_p name, object_p value)
 // ----------------------------------------------------------------------------
 //   Update an existing value
