@@ -29,6 +29,13 @@
 @@ the order of Vals, as for σRFxjxi. Normal inputs are then
 @@ correlated exactly (Cholesky factor of ρij), inputs given by
 @@ bounds through a Gaussian copula; a program input cannot be.
+@@ Several instances: when a global variable MCInstances holds an
+@@ integer K from 2 to 256, the draws are shared between K
+@@ instances run by ParallelEval, at the same time where the
+@@ system allows it (computer, phone), one after the other on a
+@@ calculator. Each instance makes the same number of draws, so
+@@ that N is rounded up to a multiple of K. For a given seed, the
+@@ result depends on K, and is the same on all the machines.
 @@ Method: a program specialized for
 @@ the model is compiled once, then run by batches. The normal
 @@ draws use the polar method, which needs no angle mode.
@@ -38,8 +45,17 @@
 
   @ M omitted: the list of the inputs is on the first level
   If Dup TypeName "list" == Then 2000 End
+  @ The number of instances that share the draws: 1 unless a global
+  @ variable MCInstances asks for more
+  IfErr 'MCInstances' Rcl Then Drop 1 End
+  If Dup TypeName "integer" ≠ Then
+    Drop "MCPropagate: MCInstances is not an integer from 1 to 256" DoError
+  End
+  If Dup 1 < Over 256 > Or Then
+    Drop "MCPropagate: MCInstances is not an integer from 1 to 256" DoError
+  End
   "" "" { }
-  → mdl vn vl ndr dcl drw prm
+  → mdl vn vl ndr nin dcl drw prm
   «
     @ One declaration, one draw recipe and three parameters per input
     1 vl Size For i
@@ -242,26 +258,66 @@
           → yu pg nn ymn sdv done s1 s2 s3 s4 wmn wm2 yrf tk0
           «
             Do
-              If ndr 0 > Then ndr nn - 500 Min Else 500 End
-              → nb
-              «
-                @ Welford online mean/variance and running sums for kurtosis
-                1 nb For i
-                  prm List→ Drop 'mdl' Rcl vn yu 1 pg
-                  nn 1 + 'nn' Store
-                  Dup wmn -
-                  Dup nn / wmn + 'wmn' Store
-                  Over wmn - * wm2 + 'wm2' Store
-                  yrf -
-                  Dup 's1' Store+
-                  Dup Sq 's2' Store+
-                  Dup Dup Sq * 's3' Store+
-                  Sq Sq 's4' Store+
-                Next
-              »
-              wmn 'ymn' Store
-              If nn 1 > Then
-                wm2 nn 1 - / 0 Max √ 'sdv' Store
+              If nin 1 > Then
+                @ Several instances: each one makes the same number of draws,
+                @ with its own random stream, and returns its four sums. An
+                @ instance cannot change the variables of this program.
+                If ndr 0 > Then ndr nn - nin / Ceil Else 500 End
+                → nb
+                «
+                  «
+                    0 0 0 0
+                    → q1 q2 q3 q4
+                    «
+                      1 nb Start
+                        prm List→ Drop 'mdl' Rcl vn yu 1 pg
+                        yrf -
+                        Dup 'q1' Store+
+                        Dup Sq 'q2' Store+
+                        Dup Dup Sq * 'q3' Store+
+                        Sq Sq 'q4' Store+
+                      Next
+                      q1 q2 q3 q4 4 →List
+                    »
+                  »
+                  nin ParallelEval
+                  1 nin For iq
+                    Dup iq Get
+                    Dup 1 Get 's1' Store+
+                    Dup 2 Get 's2' Store+
+                    Dup 3 Get 's3' Store+
+                    4 Get 's4' Store+
+                  Next
+                  Drop
+                  nb nin * 'nn' Store+
+                »
+                @ Mean and standard deviation from the sums, taken around yrf
+                s1 nn / yrf + 'ymn' Store
+                If nn 1 > Then
+                  s2 s1 Sq nn / - nn 1 - / 0 Max √ 'sdv' Store
+                End
+              Else
+                If ndr 0 > Then ndr nn - 500 Min Else 500 End
+                → nb
+                «
+                  @ Welford online mean/variance and running sums for kurtosis
+                  1 nb For i
+                    prm List→ Drop 'mdl' Rcl vn yu 1 pg
+                    nn 1 + 'nn' Store
+                    Dup wmn -
+                    Dup nn / wmn + 'wmn' Store
+                    Over wmn - * wm2 + 'wm2' Store
+                    yrf -
+                    Dup 's1' Store+
+                    Dup Sq 's2' Store+
+                    Dup Dup Sq * 's3' Store+
+                    Sq Sq 's4' Store+
+                  Next
+                »
+                wmn 'ymn' Store
+                If nn 1 > Then
+                  wm2 nn 1 - / 0 Max √ 'sdv' Store
+                End
               End
               If ndr 0 > Then
                 If nn ndr ≥ Then 1 'done' Store End

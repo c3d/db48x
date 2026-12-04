@@ -80,6 +80,7 @@ bool      sim_state_save_requested(bool idle);
 typedef int (*file_sel_fn)(const char *fpath, const char *fname, void *data);
 
 void      ui_refresh();
+void      ui_forked();
 uint      ui_refresh_count();
 void      ui_screenshot();
 void      ui_push_key(int k);

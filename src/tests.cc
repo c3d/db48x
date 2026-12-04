@@ -15916,6 +15916,55 @@ void tests::random_number_generation()
         .test(ID_MinData).expect("-1 000")
         .test(ID_MaxData).expect("998");
 
+    step("ParallelEval gives one result per instance")
+        .test(CLEAR, "« 2 3 + » 4 ParallelEval", ENTER)
+        .expect("{ 5 5 5 5 }");
+    step("ParallelEval short spelling, object that is not a program")
+        .test(CLEAR, "42 3 ParEval", ENTER)
+        .expect("{ 42 42 42 }");
+    step("ParallelEval gathers several results of an instance in a list")
+        .test(CLEAR, "« 1 2 » 3 ParallelEval DUP SIZE SWAP 2 GET", ENTER)
+        .expect("{ 1 2 }")
+        .test(BSP)
+        .expect("3");
+    step("ParallelEval gives an empty list for an instance without result")
+        .test(CLEAR, "« » 2 ParallelEval 1 GET", ENTER)
+        .expect("{ }");
+    step("ParallelEval gives each instance its own random stream")
+        .test(CLEAR, "42 RDZ « RAND » 4 ParallelEval", ENTER)
+        .expect("{ 0.85120 77136 96 0.56917 56584 "
+                "0.50561 73190 08 0.80659 20194 88 }");
+    step("ParallelEval gives the same results for the same seed")
+        .test(CLEAR, "42 RDZ « RAND » 4 ParallelEval", ENTER)
+        .expect("{ 0.85120 77136 96 0.56917 56584 "
+                "0.50561 73190 08 0.80659 20194 88 }");
+    step("ParallelEval leaves the generator on another stream")
+        .test("RAND", ENTER)
+        .expect("0.41871 97230 4");
+    step("ParallelEval called twice gives different draws")
+        .test(CLEAR, "42 RDZ « RAND » 4 ParallelEval DROP "
+              "« RAND » 4 ParallelEval", ENTER)
+        .expect("{ 0.32751 62539 84 0.94482 15613 76 "
+                "0.41369 71910 08 0.71921 44768 96 }");
+    step("ParallelEval reports the error of an instance")
+        .test(CLEAR, "« 1 0 / » 3 ParallelEval", ENTER)
+        .error("Divide by zero");
+    step("ParallelEval rejects a null number of instances")
+        .test(CLEAR, "« 1 » 0 ParallelEval", ENTER)
+        .error("Bad argument value");
+    step("ParallelEval rejects too many instances")
+        .test(CLEAR, "« 1 » 257 ParallelEval", ENTER)
+        .error("Bad argument value");
+    step("ParallelEval rejects a number of instances that is not a number")
+        .test(CLEAR, "« 1 » \"A\" ParallelEval", ENTER)
+        .error("Bad argument type");
+    step("ParallelEval with many instances and large results")
+        .test(CLEAR, "« 1 20 START RAND NEXT 20 →List » 24 ParallelEval "
+              "DUP SIZE SWAP 24 GET SIZE", LENGTHY(5000), ENTER)
+        .expect("20")
+        .test(BSP)
+        .expect("24");
+
     step("Random graphing")
         .test(CLEAR,
               "5121968 RDZ "

@@ -1997,6 +1997,34 @@ static void random_init()
 }
 
 
+ularge random_stream_base()
+// ----------------------------------------------------------------------------
+//   Return the seed of the generator, from which streams are derived
+// ----------------------------------------------------------------------------
+{
+    random_init();
+    return acorn && acorn_order ? acorn[0]->value<ularge>() : 0;
+}
+
+
+void random_stream(ularge base, uint index)
+// ----------------------------------------------------------------------------
+//   Reseed the generator for the stream with the given index
+// ----------------------------------------------------------------------------
+//   ParallelEval gives a stream to each of its instances, so that they do not
+//   all draw the same numbers. The seed of a stream is derived from the seed
+//   the generator had by the SplitMix64 finalizer: a given seed then gives
+//   the same results again, and two streams have unrelated seeds.
+{
+    random_init();
+    ularge z = base + (ularge(index) + 1) * 0x9E3779B97F4A7C15ULL;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    random_seed(z);
+}
+
+
 algebraic_p random_number()
 // ----------------------------------------------------------------------------
 //   Compute a random number between 0 and 1 using ACORN algorithm

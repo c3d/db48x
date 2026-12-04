@@ -659,6 +659,18 @@ stable to two significant digits of the uncertainty, after 20 000 draws, or
 after one minute, whichever comes first. A distribution with a long tail may
 never be stable: N then tells where it stopped.
 
+The draws can be shared between several instances of the calculator: store in
+a global variable MCInstances an integer K from 2 to 256. The instances are run
+by ParallelEval. On a computer or a phone, they run at the same time, each on
+its own processor core: on a computer with enough cores, 8 instances make
+40 000 draws in 4 seconds instead of 34. On a calculator, they run one after
+the other and nothing is gained. Each instance makes the same number of draws,
+so that N is rounded up to a multiple of K; with M = 0, the result is checked
+every 500 draws per instance. For a given seed, the result depends on K, but
+is the same on all the machines. An input given by a program must then leave
+its draw on the stack without changing any variable. Purge MCInstances to
+return to a single instance.
+
 Each run gives a slightly different result, and this is how to judge its
 stability. The examples below first set the seed of the random generator, so
 that they always give the same result; leave that line out for real use.
@@ -749,6 +761,17 @@ million draws, and 2 000 draws give it to a few per cent:
 12345 RDZ
 'a+b' { a b } { 10±σ1 20±σ2 } ⓁMCPropagate
 @ Expecting 30.12500 40006±σ2.24588 10666 3
+```
+
+**10)** Several instances: the same sum, with the draws shared between
+4 instances. The draws are not those of example 2, and the result differs
+from it by what two runs of 2 000 draws usually differ:
+
+```rpl
+4 'MCInstances' STO 12345 RDZ
+'a+b' { a b } { 10±σ1 20±σ2 } 2000 ⓁMCPropagate
+'MCInstances' PURGE
+@ Expecting 29.96769 12357±σ2.20815 17600 4
 ```
 
 A model given as a program takes its values from the stack, and the list of
