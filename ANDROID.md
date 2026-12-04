@@ -10,6 +10,12 @@ YMMV.
 Part of what is described here may not be released yet.
 Development continues (after v0.10.0) and hopefully makes it to the next release.
 
+Here is a list of PRs that need to be merged and released:
+- 1901 This documentation
+- 1865 state and keymap file handling
+  - 1903 only .assets-version
+  - 1867 resource extraction
+- 1854 CI build chain
 
 # Use of files
 
@@ -28,7 +34,7 @@ The latter is slightly less restricted and also accessible over USB by a PC.
 ## On your Android device
 
 The location of these files on Android is `.../Android/data/org.db50x/files/`.
-Unfortunately the Android `Files` App doesn't allow you to see or access that direcory
+Unfortunately the Android `Files` App doesn't allow you to see or access that directory
 as is shown in the screenshot below.
 The message is incorrect.
 There is a lot there.
@@ -44,7 +50,7 @@ That is not shown or described here in detail.
 You need an other File Manager App, like `Cx File Explorer`,
 that does have permissions to access `.../Android/data/`.
 Even `Cx File Explorer` is restricted.
-It does show the contenct of  `.../Android/data/`.
+It does show the content of  `.../Android/data/`.
 It does allow to navigate to and to enter `.../Android/data/org.db50x`.
 Then it can't go further as shown in the first screenshot below.
 But it does provide a way out via `System File Manager`.
@@ -77,12 +83,12 @@ the path to the relevant files, as shown at the top, is followed.
 
 State files reside in `.../state/*.48S`, keymap files in `.../config/*.48k`.
 From the system menu you can Load, Save or Merge a state file or you can Load a keymap.
-Those operations require selecting or specifing a file through the `File selector` dialog.
+Those operations require selecting or specifying a file through the `File selector` dialog.
 There is also some automatic under the hood handling of such files.
 
 The `File selector` has similar problems as the `Files` App (see above).
 It is not allowed to access `.../Android/data/org.db50x/files/`.
-So it can't give you the oppartunity to select files there.
+So it can't give you the opportunity to select files there.
 The `File selector` opens in an other location, often the `Download` location.
 
 
@@ -96,7 +102,7 @@ as shown in the screenshot below.
 <img src="images/ANDROID.md/Save_State.png" width="40%">
 
 You tap the SAVE button.
-Android then immediatly creates an empty file with that name in the current location.
+Android then immediately creates an empty file with that name in the current location.
 
 DB50X takes over.
 It takes the complete basename of the specified file and enforces the extension.
@@ -140,11 +146,11 @@ The `Merge State` and `Load keymap` operations work similar.
 
 DB48X is not available in the Google Play Store.
 The projects github pipeline does build .aab files.
-But these aren not uploaded to the store.
+But these are not uploaded to the store.
 
 The pipeline also builds .apk files.
 The intent is to provide those as a release asset.
-Android users can then, on their Android device, download the .APK file and sideload / install it.
+Android users can then, on their Android device, download the .apk file and sideload / install it.
 
 <div align="center">
 Warning
@@ -154,7 +160,7 @@ A new installation will, at first launch, copy a new version of the above mentio
 If you have made changes to any of those files, those changes will be lost.
 If you need to keep those changes, you should backup the changed files before you install a new version of the App.
 After the installation you can reapply the changes.
-Do not replace a new configuraton file with your own older one.
+Do not replace a new configuration file with your own older one.
 There may be release related changes which should be kept.
 Merge your changes into the new file.
 
@@ -162,10 +168,10 @@ Merge your changes into the new file.
 # Build
 
 The easiest way might be to clone the github repository and use the Actions in your clone.
-Or ... to build locallay ...
 
-This description is based on Fedora 43 with J(ava) D(evelopment) K(it) version 25.
-The other tools mentioned are also updated (see PR 1854) from those used for release v0.10.0.
+This description, to build locally, is based on Fedora 43 with J(ava) D(evelopment) K(it) version 25.
+Other versions might work. 
+YMMV.
 
 Setup your environment to build the simulator first.
 
@@ -174,7 +180,7 @@ Create a separate directory `${HOME}/Android` where you keep all the needed stuf
 To install `Qt` you first need to install `aqt`.
 Do that with `pip`.
 Do that in a separate python environment.
-Download and install the Android commandline tools.
+Download and install the Android command-line tools.
 The tools need to be moved to the `.../latest` directory.
 With `sdkmanager` accept the licenses.
 Install the Android S(oftware) D(evelopment) K(it) and the N(ative) D(evelopment) K(it).
@@ -206,6 +212,7 @@ export ANDROID_SDK_ROOT=~/Android/sdk
 
 export JAVA_HOME=/usr/lib/jvm/java-openjdk
 
+cd ~/db48x
 make color-dm32-android
 ```
 
