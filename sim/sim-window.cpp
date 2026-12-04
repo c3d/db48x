@@ -1484,11 +1484,27 @@ void MainWindow::updateAudioDevices()
 //
 // ============================================================================
 
+static bool forked_child = false;
+
+void ui_forked()
+// ----------------------------------------------------------------------------
+//   Record that this process is a child forked by ParallelEval
+// ----------------------------------------------------------------------------
+//   Such a child has the RPL thread only: there is no thread left to draw
+//   the screen, and a refresh would wait for it for a second each time.
+{
+    forked_child = true;
+}
+
+
 void ui_refresh()
 // ----------------------------------------------------------------------------
 //   Request a refresh of the LCD
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
+
     static std::atomic<uint> refreshing = 0;
     uint count = 0;
     while (refreshing)
@@ -1744,6 +1760,8 @@ void ui_start_buzzer(uint frequency)
 //   Start buzzer at given frequency
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     if (main->buzzerPlaying())
         ui_stop_buzzer();
@@ -1760,6 +1778,8 @@ void ui_stop_buzzer()
 //  Stop buzzer in simulator
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     postToThread([&] { main->stopBuzzer(); });
     while (main->buzzerPlaying())
