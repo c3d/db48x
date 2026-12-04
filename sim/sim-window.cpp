@@ -544,12 +544,12 @@ void MainWindow::handleAppStateChange(Qt::ApplicationState state)
              !isSaved) // Check both suspend and hidden + avoid double save
     {
         record(sim_window, "Background: auto-save state=%d", int(state));
-        // Call the core DB48X save function directly
-        // (This function is defined in sysmenu.cc)
-        extern bool save_system_state_silent();
-        save_system_state_silent();
+        // Ask the RPL thread to save the state when it is idle.
+        // Saving from this thread while a program runs would read memory
+        // that is changing, and write a broken or empty state file.
+        sim_request_state_save();
 
-        record(sim_window, "Android auto-save triggered");
+        record(sim_window, "Android auto-save requested");
 	isSaved = true;
     }
 }
