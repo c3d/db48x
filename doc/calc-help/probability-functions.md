@@ -327,6 +327,8 @@ toward which a sum of many small independent causes tends, whatever their own
 laws. Its two parameters are its two moments, which is true of almost no other
 law here.
 
+![Normal Distribution](img/Norml_Distribution.bmp)
+
 Parameters: `μ`, `sx`, then the point.
 
 Entries: NormlPDF, NormlCDF, NormlCDFc, NormlQ, NormlRand, NormlArgs, NormlAll.
@@ -340,6 +342,8 @@ instead of adding. Particle sizes, incomes, times to failure. Beware the
 parameters: μl and σl are the mean and deviation of the logarithm, not of the
 quantity.
 
+![Lognormal Distribution](img/LgNrm_Distribution.bmp)
+
 Parameters: `μl`, `σl`, then the point.
 
 Entries: LgNrmPDF, LgNrmCDF, LgNrmCDFc, LgNrmQ, LgNrmRand, LgNrmMu, LgNrmSx, LgNrmArgs, LgNrmAll.
@@ -351,6 +355,8 @@ minute does not depend on how long one has already waited. It is the **only**
 continuous law with that property, and that is what makes it the default model
 of a lifetime with no wear and no infancy.
 
+![Exponential Distribution](img/Expon_Distribution.bmp)
+
 Parameters: `λ`, then the point.
 
 Entries: ExponPDF, ExponCDF, ExponCDFc, ExponQ, ExponRand, ExponMu, ExponSx, ExponArgs, ExponAll.
@@ -361,6 +367,8 @@ Waiting time when the hazard is **not** constant — the working tool of
 reliability. The shape sh says which regime: below 1 the hazard falls (infant
 mortality), at 1 it is the exponential exactly, above 1 it rises (wear-out).
 
+![Weibull Distribution](img/Weibl_Distribution.bmp)
+
 Parameters: `sh`, `λ`, then the point.
 
 Entries: WeiblPDF, WeiblCDF, WeiblCDFc, WeiblQ, WeiblRand, WeiblMu, WeiblSx, WeiblArgs, WeiblAll.
@@ -370,6 +378,8 @@ Entries: WeiblPDF, WeiblCDF, WeiblCDFc, WeiblQ, WeiblRand, WeiblMu, WeiblSx, Wei
 The length of a two-dimensional vector whose two components are independent
 normals of the same deviation: wind speed from its components, radial error of
 a shot, amplitude of a signal with random phase.
+
+![Rayleigh Distribution](img/Rayleigh_Distribution.bmp)
 
 Parameters: `s`, then the point.
 
@@ -382,6 +392,8 @@ distribution function in closed form — which is why growth curves and logistic
 regression use it. Note that s is a scale, not the standard deviation: the
 deviation is sπ/√3.
 
+![Logistic Distribution](img/Logis_Distribution.bmp)
+
 Parameters: `μ`, `s`, then the point.
 
 Entries: LogisPDF, LogisCDF, LogisCDFc, LogisQ, LogisRand, LogisSx, LogisArgs, LogisAll.
@@ -393,6 +405,8 @@ exponent ap decides what exists at all — the mean is infinite when ap ≤ 1, a
 the variance when ap ≤ 2. Read those returns as a statement about the model,
 not as a defect of the arithmetic.
 
+![Pareto Distribution](img/Pareto_Distribution.bmp)
+
 Parameters: `xm`, `ap`, then the point.
 
 Entries: ParetoPDF, ParetoCDF, ParetoCDFc, ParetoQ, ParetoRand, ParetoMu, ParetoSx, ParetoArgs, ParetoAll.
@@ -402,6 +416,8 @@ Entries: ParetoPDF, ParetoCDF, ParetoCDFc, ParetoQ, ParetoRand, ParetoMu, Pareto
 The ratio of two independent normals. It has **no mean and no variance**: the
 average of a thousand draws is no better than a single draw, and the usual
 tests do not apply to it. It is here as much as a warning as a model.
+
+![Cauchy Distribution](img/Cauch_Distribution.bmp)
 
 Parameters: `x0`, `sc`, then the point.
 
@@ -413,6 +429,8 @@ Equal density over an interval — the raw material of simulation, since a
 uniform passed through the quantile of any law returns a draw from that law.
 That is exactly how every Rand entry of this section works.
 
+![Continuous Uniform Distribution](img/UnifCont_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: UnifContPDF, UnifContCDF, UnifContCDFc, UnifContQ, UnifContRand, UnifContMu, UnifContSx, UnifContArgs, UnifContAll.
@@ -423,6 +441,8 @@ The symmetric triangular law, which is the sum of two uniforms. Used as a
 rough stand-in for the normal when only a minimum, a maximum and a centre are
 known.
 
+![Symmetric Triangular Distribution](img/TriSym_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: TriSymPDF, TriSymCDF, TriSymCDFc, TriSymQ, TriSymRand, TriSymMu, TriSymSx, TriSymArgs, TriSymAll.
@@ -432,6 +452,8 @@ Entries: TriSymPDF, TriSymCDF, TriSymCDFc, TriSymQ, TriSymRand, TriSymMu, TriSym
 The sum of df squared standard normals — and therefore the law of an estimated
 variance. It is what turns a sample deviation into a statement about the
 population.
+
+![Chi-Square Distribution](img/Chi2_Distribution.bmp)
 
 Parameters: `df`, then the point.
 
@@ -445,6 +467,8 @@ Defined on the interval from zero to one, which makes it the natural law of a
 proportion. Its two shapes a and b bend it into almost anything: uniform, bell,
 U, or a spike at either end.
 
+![Beta Distribution](img/Beta_Distribution.bmp)
+
 Parameters: `a`, `b`, then the point.
 
 Entries: BetaPDF, BetaCDF, BetaCDFc, BetaQ, BetaRand, BetaMu, BetaSx, BetaArgs, BetaAll.
@@ -454,6 +478,8 @@ Entries: BetaPDF, BetaCDF, BetaCDFc, BetaQ, BetaRand, BetaMu, BetaSx, BetaArgs, 
 The standard normal, μ = 0 and sx = 1 — the tabulated one. It takes **no
 parameter**, only the point, which is why its Mu, Sx and Rand entries take
 nothing at all.
+
+![Standard Normal Distribution](img/Phit_Distribution.bmp)
 
 No parameter: only the point.
 
@@ -465,6 +491,8 @@ A triangular law whose mode sits at its maximum: rising density, abrupt end.
 Three-point estimates in project planning, where the optimistic case is also
 the likeliest.
 
+![Right Triangular Distribution](img/TriRight_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: TriRightPDF, TriRightCDF, TriRightCDFc, TriRightQ, TriRightRand, TriRightMu, TriRightSx, TriRightArgs, TriRightAll.
@@ -474,6 +502,8 @@ Entries: TriRightPDF, TriRightCDF, TriRightCDFc, TriRightQ, TriRightRand, TriRig
 A triangular law whose mode sits at its minimum: the mirror of TriRight, for
 the case where the pessimistic end is the likeliest and a long tail stretches
 toward the optimistic one.
+
+![Left Triangular Distribution](img/TriLeft_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -485,6 +515,8 @@ The general triangular law, with the mode xp anywhere between the two bounds.
 The honest form of a three-point estimate — minimum, maximum, most likely —
 when nothing more is known.
 
+![Asymmetric Triangular Distribution](img/TriAsym_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, `xp`, then the point.
 
 Entries: TriAsymPDF, TriAsymCDF, TriAsymCDFc, TriAsymQ, TriAsymRand, TriAsymMu, TriAsymSx, TriAsymArgs, TriAsymAll.
@@ -494,6 +526,8 @@ Entries: TriAsymPDF, TriAsymCDF, TriAsymCDFc, TriAsymQ, TriAsymRand, TriAsymMu, 
 Density highest at **both** edges and lowest in the middle: the law of a
 quantity that spends its time near its extremes, like the position of a
 pendulum sampled at random instants.
+
+![U-Shaped Distribution](img/UShape_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -505,6 +539,8 @@ The law of **maxima**: whatever the underlying law, the largest of many draws
 tends to this one. The shape xi selects the family — Gumbel at zero, Fréchet
 above, reversed Weibull below. The tool of flood and gust engineering.
 
+![Generalized Extreme Value Distribution](img/GEV_Distribution.bmp)
+
 Parameters: `x0`, `sc`, `xi`, then the point.
 
 Entries: GEVPDF, GEVCDF, GEVCDFc, GEVQ, GEVRand, GEVMu, GEVSx, GEVArgs, GEVAll.
@@ -513,6 +549,8 @@ Entries: GEVPDF, GEVCDF, GEVCDFc, GEVQ, GEVRand, GEVMu, GEVSx, GEVArgs, GEVAll.
 
 One trial, one success or one failure. The atom from which Binom, Geom and
 NegBinom are built.
+
+![Bernoulli Distribution](img/Bernoulli_Distribution.bmp)
 
 Parameters: `p`, then the point.
 
@@ -524,6 +562,8 @@ The number of successes in nt independent trials of probability p. Note that
 its quantile is a staircase, which is why it is computed by summation and not
 by a solver — a step has no slope to follow.
 
+![Binomial Distribution](img/Binom_Distribution.bmp)
+
 Parameters: `nt`, `p`, then the point.
 
 Entries: BinomPDF, BinomCDF, BinomCDFc, BinomQ, BinomRand, BinomMu, BinomSx, BinomArgs, BinomAll.
@@ -533,6 +573,8 @@ Entries: BinomPDF, BinomCDF, BinomCDFc, BinomQ, BinomRand, BinomMu, BinomSx, Bin
 Rare events in a fixed window when they arrive independently at a constant
 rate: its mean and its variance are both λ, which is the quickest test of
 whether real counts are Poisson at all.
+
+![Poisson Distribution](img/Poiss_Distribution.bmp)
 
 Parameters: `λ`, then the point.
 
@@ -544,6 +586,8 @@ The number of trials up to the first success. The discrete memoryless law —
 the exponential's counterpart, and like it indifferent to how long one has
 already waited.
 
+![Geometric Distribution](img/Geom_Distribution.bmp)
+
 Parameters: `p`, then the point.
 
 Entries: GeomPDF, GeomCDF, GeomCDFc, GeomQ, GeomRand, GeomMu, GeomSx, GeomArgs, GeomAll.
@@ -554,6 +598,8 @@ Sampling **without** replacement: Ks favourable items among Np, of which nd are
 drawn. Where Binom would apply if the draws were put back. The difference
 matters when the sample is a noticeable fraction of the population.
 
+![Hypergeometric Distribution](img/Hyper_Distribution.bmp)
+
 Parameters: `Np`, `Ks`, `nd`, then the point.
 
 Entries: HyperPDF, HyperCDF, HyperCDFc, HyperQ, HyperRand, HyperMu, HyperSx, HyperArgs, HyperAll.
@@ -562,6 +608,8 @@ Entries: HyperPDF, HyperCDF, HyperCDFc, HyperQ, HyperRand, HyperMu, HyperSx, Hyp
 
 Equally likely integers between two bounds — the die, the lottery, the random
 index.
+
+![Discrete Uniform Distribution](img/UnifDis_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -573,6 +621,8 @@ The waiting time until the a-th event of a Poisson process, hence the sum of a
 exponentials. With a = 1 it is the exponential, and with a half-integer shape
 it is the chi-square in disguise.
 
+![Gamma Distribution](img/Gamma_Distribution.bmp)
+
 Parameters: `a`, `sc`, then the point.
 
 Entries: GammaPDF, GammaCDF, GammaCDFc, GammaQ, GammaRand, GammaMu, GammaSx, GammaArgs, GammaAll.
@@ -583,6 +633,8 @@ A normal restricted to an interval and renormalised. What one needs when a
 quantity is normal in principle but cannot be negative, or cannot exceed a
 tolerance.
 
+![Truncated Normal Distribution](img/NormTrunc_Distribution.bmp)
+
 Parameters: `x0`, `sc`, `Xmin`, `Xmax`, then the point.
 
 Entries: NormTruncPDF, NormTruncCDF, NormTruncCDFc, NormTruncQ, NormTruncRand, NormTruncMu, NormTruncSx, NormTruncArgs, NormTruncAll.
@@ -591,6 +643,8 @@ Entries: NormTruncPDF, NormTruncCDF, NormTruncCDFc, NormTruncQ, NormTruncRand, N
 
 The number of trials until the rs-th success. Also used, with a real rs, as an
 over-dispersed Poisson — counts whose variance exceeds their mean.
+
+![Negative Binomial Distribution](img/NegBinom_Distribution.bmp)
 
 Parameters: `rs`, `p`, then the point.
 
@@ -601,6 +655,8 @@ Entries: NegBinomPDF, NegBinomCDF, NegBinomCDFc, NegBinomQ, NegBinomRand, NegBin
 The normal with its standard deviation **estimated** rather than known. The
 extra uncertainty widens the tails, and df governs how much: at df = 30 it is
 already close to the normal, at df = 2 it barely has a variance.
+
+![Student t Distribution](img/Student_Distribution.bmp)
 
 Parameters: `df`, then the point.
 
@@ -614,6 +670,8 @@ The ratio of two chi-squares, each divided by its degrees of freedom — hence
 the law of a **ratio of variances**, and the foundation of the analysis of
 variance.
 
+![Fisher F Distribution](img/Fisher_Distribution.bmp)
+
 Parameters: `dfn`, `dfd`, then the point.
 
 Entries: FisherPDF, FisherCDF, FisherCDFc, FisherQ, FisherRand, FisherMu, FisherSx, FisherArgs, FisherAll.
@@ -625,6 +683,8 @@ It is also the law behind the tests built on it — see [FisherTests](#fishertes
 A stable law with a tail so heavy that its mean is infinite. It is the law of
 the first time a Brownian motion reaches a level, and it appears wherever a
 sum of heavy-tailed quantities refuses to become normal.
+
+![Levy Distribution](img/Levy_Distribution.bmp)
 
 Parameters: `x0`, `sc`, then the point.
 
