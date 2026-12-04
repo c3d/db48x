@@ -206,6 +206,17 @@ Purge ExtendedTrials to come back to the time limit. The number of draws done
 is shown every thousand draws. In the simulator or on a phone, all the laws
 draw their 300 values in a few seconds.
 
+The global variable MCInstances, an integer from 2 to 256, shares the draws
+between that many instances run by ParallelEval, as it does for MCPropagate.
+Each instance makes its share of the draws with its own random stream, and
+the main program puts them into ΣData. This is worth it for 3 000 or 30 000
+draws, or for a law that draws slowly, on a machine where the instances run
+together: the simulator or a phone. The instances take a moment to start, so
+that 300 draws of a fast law gain little; on a calculator, where the
+instances run one after the other, nothing is gained, and the draws of all
+the instances wait in memory. For a given seed, the draws depend on the
+number of instances. Purge MCInstances to draw as before.
+
 Press again for a new law: the tagged result of the previous run is not taken
 as an argument. To replay the same law on fresh draws, remove the tag first.
 
@@ -252,6 +263,14 @@ plot.
 
 ```rpl
 { "Poiss" { 3 } } ⓁDemoHisto
+```
+
+**8)** A law that draws slowly, its draws shared between four instances:
+
+```rpl
+4 'MCInstances' Sto
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+'MCInstances' Purge
 ```
 
 The bars wander around the curve: with 300 draws, a class that should hold

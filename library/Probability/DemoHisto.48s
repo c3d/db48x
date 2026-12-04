@@ -11,14 +11,26 @@
 @@ quartiles of the law: the draws beyond, frequent when the tail is
 @@ heavy, are counted in the title. Press again for a new law: the
 @@ tagged result left on the stack is not taken as an argument
-@@ (DeleteTag to replay it). The draws stay in ΣData.
+@@ (DeleteTag to replay it). The draws stay in ΣData. With the global
+@@ variable MCInstances, an integer K from 2 to 256, the draws are shared
+@@ between K instances run by ParallelEval: worth it for many draws or
+@@ for a law that draws slowly, where the instances run together.
 @@ Author & design          : Jean Wilson
 @@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  @ MCInstances: absent or 1, the draws are made here, one after the
+  @ other; an integer K from 2 to 256, they are shared between K instances
+  IfErr 'MCInstances' Rcl Then Drop 1 End
+  If Dup TypeName "integer" ≠ Then
+    Drop "DemoHisto: MCInstances is not an integer from 1 to 256" DoErr
+  End
+  If Dup 1 < Over 256 > Or Then
+    Drop "DemoHisto: MCInstances is not an integer from 1 to 256" DoErr
+  End
   @ The argument, if any: a list { law { params } } or a law name alone;
   @ anything else, the tagged result of a previous run included, is left
   0
-  If Depth 1 > Then Drop Dup TypeName End
-  → dhht
+  If Depth 2 > Then Drop Over TypeName End
+  → dhhnin dhht
   «
   Case
     dhht "list" == Then Dup 1 Get Swap 2 Get End
@@ -100,17 +112,68 @@
         «
           @ The draws, no longer than about 30 s when ExtendedTrials is 0, but
           @ 30 at least: some laws draw slowly on a calculator
-          Do
-            dhhdraw
-            If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
-            Σ+
-            dhhk 1 + 'dhhk' Sto
-            If dhhk 1000 Mod 0 == Then
-              "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
+          If dhhnin 1 > Then
+            @ Several instances, 10 000 draws at most at a time. An instance
+            @ cannot store anything: it returns { { draws } beyond }, and
+            @ its draws are put into ΣData here.
+            Do
+              If dhhcount 1000 ≥ Then
+                "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
+              End
+              dhhcount dhhk - 10000 Min dhhnin / IP
+              30 dhhnin / Ceil
+              → dhhnb dhhmin
+              «
+                «
+                  0 0
+                  → dhhj dhho
+                  «
+                    Do
+                      dhhdraw
+                      If Dup dhhflo < Over dhhfhi > Or Then dhho 1 + 'dhho' Sto End
+                      dhhj 1 + 'dhhj' Sto
+                    Until
+                      dhhj dhhnb ≥
+                      dhhext 0 == dhhj dhhmin ≥ And Ticks dhhtk0 - 30000 > And Or
+                    End
+                    dhhj →List dhho 2 →List
+                  »
+                »
+                dhhnin ParallelEval
+              »
+              → dhhres
+              «
+                1 dhhnin For dhhi
+                  dhhres dhhi Get
+                  Dup 2 Get dhhout + 'dhhout' Sto
+                  1 Get List→
+                  → dhhc « 1 dhhc Start Σ+ Next dhhk dhhc + 'dhhk' Sto »
+                Next
+              »
+            Until dhhcount dhhk - 10000 < End
+            @ What is left, fewer draws than instances, is drawn here
+            While
+              dhhk dhhcount <
+              dhhext 0 ≠ Ticks dhhtk0 - 30000 ≤ Or And
+            Repeat
+              dhhdraw
+              If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
+              Σ+
+              dhhk 1 + 'dhhk' Sto
             End
-          Until
-            dhhk dhhcount ≥
-            dhhext 0 == dhhk 30 ≥ And Ticks dhhtk0 - 30000 > And Or
+          Else
+            Do
+              dhhdraw
+              If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
+              Σ+
+              dhhk 1 + 'dhhk' Sto
+              If dhhk 1000 Mod 0 == Then
+                "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
+              End
+            Until
+              dhhk dhhcount ≥
+              dhhext 0 == dhhk 30 ≥ And Ticks dhhtk0 - 30000 > And Or
+            End
           End
           dhhk 'dhhcount' Sto
           MinΣ MaxΣ
