@@ -14401,6 +14401,11 @@ void tests::statistics()
             .test(BSP)
             .want("[[ 6 ] [ 2 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ]]")
             .test("1 XCOL", ENTER).noerror();
+        step("2-variable Bins with values far above the last bin")
+            .test(CLEAR, "0 1E-10 6 BINS", ENTER)
+            .want("[ 10 0 ]")
+            .test(BSP)
+            .want("[[ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ]]");
         step("2-variable LinearRegression")
             .test(CLEAR, ID_LinearRegression)
             .got("Slope:2", "Intercept:3");
