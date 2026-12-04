@@ -220,6 +220,8 @@ COMMAND_DECLARE(LogarithmicFit,0);
 
 algebraic_p random_number();
 algebraic_p random_number(algebraic_r min, algebraic_r max);
+ularge      random_stream_base();
+void        random_stream(ularge base, uint index);
 
 COMMAND_DECLARE(RandomNumber, 0);
 COMMAND_DECLARE(RandomSeed, 1);
