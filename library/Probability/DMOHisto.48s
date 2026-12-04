@@ -1,14 +1,17 @@
 «
-@@ DMOHisto — demo of the Probability section: a law drawn at random
-@@ among nine, with random parameters, or the one given: a law name
-@@ alone, "Gamma" or "Beta" included, or { law { params } }. 300 values
-@@ (fewer if they take more than about 30 s, 30 at least, unless the
-@@ global variable ExtendedTrials is not 0) drawn from it by its Rand
-@@ entry into ΣData, their histogram in gray
-@@ (HistogramPlot), and the density of the law over it, scaled to the
-@@ counts, in black. Press again for a new law: the tagged result left
-@@ on the stack is not taken as an argument (DeleteTag to replay it).
-@@ The draws stay in ΣData.
+@@ DMOHisto — demo of the Probability section: a continuous law drawn at
+@@ random among twenty-two, the heavy-tailed ones included, with random
+@@ parameters, or the one given: a law name alone, or { law { params } }.
+@@ 300 values (fewer if they take more than about 30 s, 30 at least) are
+@@ drawn from it by its Rand entry into ΣData, their histogram is drawn
+@@ in gray (HistogramPlot), and the density of the law over it, scaled
+@@ to the counts, in black. The global variable ExtendedTrials asks for
+@@ more: 1 for the 300 draws whatever the time, 2 for 3 000 draws, 3 for
+@@ 30 000. The plot stops three interquartile ranges beyond the
+@@ quartiles of the law: the draws beyond, frequent when the tail is
+@@ heavy, are counted in the title. Press again for a new law: the
+@@ tagged result left on the stack is not taken as an argument
+@@ (DeleteTag to replay it). The draws stay in ΣData.
 @@ Author & design          : Jean Wilson
 @@ Co-authors & programming  : Claude & Claude Code (Anthropic)
   @ The argument, if any: a list { law { params } } or a law name alone;
@@ -20,12 +23,19 @@
   Case
     dhht "list" == Then Dup 1 Get Swap 2 Get End
     dhht "text" == Then { } End
-    { "Norml" "LgNrm" "Expon" "Weibl" "TriSym" "UShape" "Rayleigh" "Logis" "Chi2" }
-    RAND 9 * IP R→I 1 + Get { }
+    { "Norml" "LgNrm" "Expon" "Weibl" "Rayleigh" "Logis" "Pareto" "Cauch"
+      "UnifCont" "TriSym" "Chi2" "Beta" "TriRight" "TriLeft" "TriAsym"
+      "UShape" "GEV" "Gamma" "NormTrunc" "Student" "Fisher" "Levy" }
+    Dup Size RAND * IP R→I 1 + Get { }
   End
+  @ ExtendedTrials: 0 or absent, 300 draws within about 30 s; 1, 300 draws
+  @ whatever the time; 2, 3 000 draws; 3, 30 000 draws
+  IfErr 'ExtendedTrials' Rcl Then Drop 0 End
   300
-  → dhhn dhhq dhhcount
+  → dhhn dhhq dhhext dhhcount
   «
+    If dhhext 2 ≥ Then 3000 'dhhcount' Sto End
+    If dhhext 3 ≥ Then 30000 'dhhcount' Sto End
     @ The parameters, at random when not given
     dhhq
     If dhhq Size 0 == Then
@@ -35,75 +45,120 @@
         dhhn "LgNrm" == Then 0 RAND 0.5 * 0.3 + 2 RND 2 →List End
         dhhn "Expon" == Then RAND 1.5 * 0.5 + 2 RND 1 →List End
         dhhn "Weibl" == Then RAND 2.5 * 1 + 1 RND 1 2 →List End
-        dhhn "TriSym" == Then 0 RAND 2 * 1 + 1 RND 2 →List End
-        dhhn "UShape" == Then 0 1 2 →List End
         dhhn "Rayleigh" == Then RAND 1.5 * 0.5 + 2 RND 1 →List End
         dhhn "Logis" == Then 0 RAND 0.5 + 2 RND 2 →List End
+        dhhn "Pareto" == Then 1 RAND 2 * 1.5 + 1 RND 2 →List End
+        dhhn "Cauch" == Then 0 RAND 1.5 * 0.5 + 2 RND 2 →List End
+        dhhn "UnifCont" == Then 0 RAND 2 * 1 + 1 RND 2 →List End
+        dhhn "TriSym" == Then 0 RAND 2 * 1 + 1 RND 2 →List End
         dhhn "Chi2" == Then RAND 6 * IP R→I 2 + 1 →List End
-        dhhn "Gamma" == Then RAND 4 * 1 + 1 RND RAND 1.5 * 0.5 + 1 RND 2 →List End
         dhhn "Beta" == Then RAND 3.5 * 1.5 + 1 RND RAND 3.5 * 1.5 + 1 RND 2 →List End
+        dhhn "Phit" == Then { } End
+        dhhn "TriRight" == Then 0 RAND 2 * 1 + 1 RND 2 →List End
+        dhhn "TriLeft" == Then 0 RAND 2 * 1 + 1 RND 2 →List End
+        dhhn "TriAsym" == Then 0 3 RAND 2 * 0.5 + 1 RND 3 →List End
+        dhhn "UShape" == Then 0 1 2 →List End
+        dhhn "GEV" == Then 0 1 RAND 0.35 * 0.05 + 2 RND If RAND 0.5 < Then Neg End 3 →List End
+        dhhn "Gamma" == Then RAND 4 * 1 + 1 RND RAND 1.5 * 0.5 + 1 RND 2 →List End
+        dhhn "NormTrunc" == Then 0 1 RAND 1.5 * 0.5 + 1 RND Neg RAND 2 * 0.5 + 1 RND 4 →List End
+        dhhn "Student" == Then RAND 5 * IP R→I 1 + 1 →List End
+        dhhn "Fisher" == Then RAND 6 * IP R→I 3 + RAND 10 * IP R→I 5 + 2 →List End
+        dhhn "Levy" == Then 0 RAND 1.5 * 0.5 + 2 RND 2 →List End
         "Give its parameters: { law { params } }" DoErr
       End
     End
-    → dhhp
+    @ A discrete law, when one is given: one class for each integer
+    False { "Bernoulli" "Binom" "Poiss" "Geom" "Hyper" "UnifDis" "NegBinom" }
+    1 7 For dhhi Dup dhhi Get dhhn == Rot Or Swap Next Drop
+    → dhhp dhhdis
     «
-      @ The parameters as text: "a b " for Rand, "a;b;" for PDF
-      "" "" 1 dhhp Size For dhhi
-        dhhp dhhi Get →Text
-        → dhhv « Swap dhhv + " " + Swap dhhv + ";" + »
-      Next
+      @ The parameters as text: "a b " for Rand and Q, "a;b;" for PDF
+      "" ""
+      If dhhp Size 0 > Then
+        1 dhhp Size For dhhi
+          dhhp dhhi Get →Text
+          → dhhv « Swap dhhv + " " + Swap dhhv + ";" + »
+        Next
+      End
       → dhhr dhhs
       «
-        ClΣ
-        @ Up to 300 draws, but no longer than about 30 s, and 30 at least:
-        @ some laws draw slowly on a calculator. ExtendedTrials other than 0
-        @ asks for the 300 draws whatever the time.
-        IfErr 'ExtendedTrials' Rcl Then Drop 0 End 0 ≠
-        "« " dhhr + "Ⓛ" + dhhn + "Rand »" + Str→
-        Ticks 0
-        → dhhext dhhdraw dhhtk0 dhhk
+        @ The fences: three interquartile ranges beyond the quartiles of the
+        @ law. Nearly no draw of a light-tailed law falls beyond; about one
+        @ in ten of a Cauchy law does. No fence if the quartiles are equal.
+        "« " dhhr + "0.25 Ⓛ" + dhhn + "Q " + dhhr + "0.75 Ⓛ" + dhhn + "Q »" + Str→ Eval
+        → dhhqa dhhqb
         «
+          If dhhqb dhhqa > dhhdis Not And
+          Then dhhqa dhhqb dhhqa - 3 * - dhhqb dhhqb dhhqa - 3 * +
+          Else -1E400 1E400
+          End
+        »
+        ClΣ
+        "« " dhhr + "Ⓛ" + dhhn + "Rand »" + Str→
+        Ticks 0 0
+        → dhhflo dhhfhi dhhdraw dhhtk0 dhhk dhhout
+        «
+          @ The draws, no longer than about 30 s when ExtendedTrials is 0, but
+          @ 30 at least: some laws draw slowly on a calculator
           Do
-            dhhdraw Σ+
+            dhhdraw
+            If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
+            Σ+
             dhhk 1 + 'dhhk' Sto
+            If dhhk 1000 Mod 0 == Then
+              "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
+            End
           Until
             dhhk dhhcount ≥
-            dhhext Not dhhk 30 ≥ And Ticks dhhtk0 - 30000 > And Or
+            dhhext 0 == dhhk 30 ≥ And Ticks dhhtk0 - 30000 > And Or
           End
           dhhk 'dhhcount' Sto
-        »
-        MinΣ MaxΣ
-        → dhhlo dhhhi
-        «
-          dhhhi dhhlo - 0.05 *
-          → dhhm
+          MinΣ MaxΣ
+          → dhhmn dhhmx
           «
-            dhhlo dhhm - dhhhi dhhm +
-            → dhha dhhb
+            dhhmn dhhflo Max dhhmx dhhfhi Min
+            → dhhlo dhhhi
             «
-              @ 25 classes for 300 draws, fewer for fewer draws, 8 at least
-              dhhb dhha - dhhcount √ 1.5 * IP 8 Max 25 Min /
-              "« → dhhx « " dhhr + "dhhx Ⓛ" + dhhn + "PDF » »" + Str→
-              → dhhw dhhpdf
+              @ A margin of 5 % on each side, except where the fence cuts
+              dhhhi dhhlo - 0.05 * If dhhdis Then Drop 0.5 End
+              → dhhm
               «
-                @ The highest density over the range, for the vertical scale
-                0 0 60 For dhhj
-                  dhha dhhb dhha - dhhj * 60 / + 'dhhpdf' Rcl Eval Max
-                Next
-                dhhcount dhhw * * 1.35 *
-                → dhhy
+                If dhhmn dhhflo < Then dhhflo Else dhhlo dhhm - End
+                If dhhmx dhhfhi > Then dhhfhi Else dhhhi dhhm + End
+              »
+              → dhha dhhb
+              «
+                @ 25 classes for 300 draws, fewer for fewer draws, 8 at least;
+                @ up to 50 classes for 3 000 draws and 100 for 30 000
+                dhhb dhha - dhhcount √ 1.5 * IP 8 Max
+                25 If dhhcount 300 > Then Drop 50 End If dhhcount 3000 > Then Drop 100 End
+                Min /
+                If dhhdis Then Drop 1 End
+                "« → dhhx « " dhhr + "dhhx Ⓛ" + dhhn + "PDF » »" + Str→
+                → dhhw dhhpdf
                 «
-                  @ 25 bins of width dhhw, whatever the StatsPlotBins setting
-                  ClearLCD
-                  dhha dhhb XRange dhhy -40 / dhhy YRange dhhw Res
-                  RclΣ 0.5 Gray Foreground HistogramPlot 'Foreground' Purge
-                  2 LineWidth
-                  "'" dhhcount →Text + "*" + dhhw →Text + "*Ⓛ" + dhhn + "PDF(" + dhhs + "X)'" + Str→
-                  FunctionPlot 'LineWidth' Purge
-                  dhhn "Rand " + dhhr + "— " + dhhcount →Text + " draws" +
-                  { #0d #2d 0 true false } DrawText
-                  'PPAR' Purge
-                  dhhn dhhp 2 →List "law" →Tag
+                  @ The highest density over the range, for the vertical scale
+                  0 0 60 For dhhj
+                    dhha dhhb dhha - dhhj * 60 / + 'dhhpdf' Rcl Eval Max
+                  Next
+                  dhhcount dhhw * * 1.35 *
+                  → dhhy
+                  «
+                    @ Classes of width dhhw, whatever the StatsPlotBins setting
+                    ClearLCD
+                    dhha dhhb XRange dhhy -40 / dhhy YRange dhhw Res
+                    RclΣ 0.5 Gray Foreground HistogramPlot 'Foreground' Purge
+                    @ The density, point by point and not class by class
+                    0 Res 2 LineWidth
+                    "'" dhhcount →Text + "*" + dhhw →Text + "*Ⓛ" + dhhn + "PDF(" + dhhs +
+                    If dhhdis Then "IP(X+0.5))'" Else "X)'" End + Str→
+                    FunctionPlot 'LineWidth' Purge
+                    dhhn "Rand " + dhhr + "— " + dhhcount →Text + " draws" +
+                    If dhhout 0 > Then ", " + dhhout →Text + " beyond" + End
+                    { #0d #2d 0 true false } DrawText
+                    'PPAR' Purge
+                    dhhn dhhp 2 →List "law" →Tag
+                  »
                 »
               »
             »
