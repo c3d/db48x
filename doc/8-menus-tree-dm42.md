@@ -707,7 +707,7 @@ Access: [MathMenu](#mathmenu-reference) F6
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| [Size](#size) | [CstRng](#constantrange) |   |   |   |   |
+| [Size](#size) | [CstRng](#constantrange) | \[Uncertainty\] | SciRngRnd | Cycling | \[TypeB\] |
 | [→Range](#range) | [→∆Range](#range-1) | [→%Range](#range-2) | [→σRange](#range-3) | [∪](#rangeunion) | [∩](#rangeintersect) |
 | `…` | `±` | `±%` | `±σ` | [Range→](#fromrange) | `ρ` |
 

@@ -35,6 +35,7 @@
 #include "menu.h"
 
 #include "array.h"
+#include "library.h"
 #include "object.h"
 #include "settings.h"
 #include "unit.h"
@@ -170,6 +171,19 @@ void menu::items(info &mi, cstring label, object_p action)
             }
         }
     }
+}
+
+
+
+void menu::items(info &mi, cstring label, library_section section)
+// ----------------------------------------------------------------------------
+//   Add a menu item for the menu of a section of the function library
+// ----------------------------------------------------------------------------
+//   The menu identifiers of the library follow the order of the sections in
+//   config/library.csv, so a section has to be looked up by its name.
+//   If the library has no such section, the key is left without action.
+{
+    items(mi, label, constant::lookup_menu(xlib::library, section.path));
 }
 
 
@@ -563,7 +577,14 @@ MENU(RangeMenu,
      "∩",       ID_RangeIntersect,
 
      "Size",    ID_Size,
-     "CstRng",  ID_ConstantRange);
+     "CstRng",  ID_ConstantRange,
+
+     // The Uncertainty section of the function library: its menu, two of
+     // its entries (found by the label of the key), and its TypeB menu
+     "Uncertainty", library_section("Uncertainty"),
+     "SciRngRnd",   ID_library_menu_name,
+     "Cycling",     ID_library_menu_name,
+     "TypeB",       library_section("Uncertainty/TypeB"));
 
 
 MENU(VectorMenu,
