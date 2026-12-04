@@ -673,23 +673,11 @@ Access: 🟨 E (LN); [MathMenu](#mathmenu-reference) F4; [RealMenu](#realmenu) �
 
 Access: 🟨 W (×); [MathMenu](#mathmenu-reference) 🟨 F2; [RealMenu](#realmenu) 🟦 F4; [StatisticsMenu](#statisticsmenu) 🟦 F4
 
-*2 pages · 22 items total*
-
-**Page 1**
-
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| _Normal_ | _Student_ | _Chi²_ | _F-Distr_ | _FFT_ |   |
-| Γ | ln(Γ) | erf | erfc | RSeed | ◀ |
-| Comb | Perm | x! | Ran# | [Random](#random) | ▶ |
-
-**Page 2**
-
-| F1 | F2 | F3 | F4 | F5 | F6 |
-|:--:|:--:|:--:|:--:|:--:|:--:|
-|   |   |   |   |   |   |
-| [RandomGeneratorBits](#randomgeneratorbits) | [RandomGeneratorOrder](#randomgeneratororder) |   |   |   | ◀ |
-| _Normal⁻¹_ | _Studnt⁻¹_ | _Chi²⁻¹_ | _F-Dist⁻¹_ | _FFT⁻¹_ | ▶ |
+| \[Normal\] | \[Student\] | \[Chi²\] | \[Fisher\] | \[Laws\] | \[Tests\] |
+| Γ | ln(Γ) | erf | erfc | [RandomGeneratorBits](#randomgeneratorbits) | [RandomGeneratorOrder](#randomgeneratororder) |
+| Comb | Perm | x! | Ran# | [Random](#random) | RSeed |
 
 ### ProgramMenu
 
@@ -707,7 +695,7 @@ Access: [MathMenu](#mathmenu-reference) F6
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| [Size](#size) | [CstRng](#constantrange) |   |   |   |   |
+| [Size](#size) | [CstRng](#constantrange) | \[Uncertainty\] | SciRngRnd | Cycling | \[TypeB\] |
 | [→Range](#range) | [→∆Range](#range-1) | [→%Range](#range-2) | [→σRange](#range-3) | [∪](#rangeunion) | [∩](#rangeintersect) |
 | `…` | `±` | `±%` | `±σ` | [Range→](#fromrange) | `ρ` |
 

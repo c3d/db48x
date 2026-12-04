@@ -3738,13 +3738,13 @@ bool constant::do_collection_menu(constant::config_r cfg, menu_info &mi)
 //
 // ============================================================================
 
-constant_p constant::do_key(config_r cfg, int key)
+constant_p constant::do_key(config_r cfg, int key, uint plane)
 // ----------------------------------------------------------------------------
 //   Return a softkey label as a constant value
 // ----------------------------------------------------------------------------
 {
     size_t   len = 0;
-    if (utf8 txt = ui.label_for_function_key(key, &len))
+    if (utf8 txt = ui.label_for_function_key(key, &len, plane))
         return do_lookup(cfg, txt, len, true);
     return nullptr;
 }

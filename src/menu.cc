@@ -35,6 +35,7 @@
 #include "menu.h"
 
 #include "array.h"
+#include "library.h"
 #include "object.h"
 #include "settings.h"
 #include "unit.h"
@@ -170,6 +171,19 @@ void menu::items(info &mi, cstring label, object_p action)
             }
         }
     }
+}
+
+
+
+void menu::items(info &mi, cstring label, library_section section)
+// ----------------------------------------------------------------------------
+//   Add a menu item for the menu of a section of the function library
+// ----------------------------------------------------------------------------
+//   The menu identifiers of the library follow the order of the sections in
+//   config/library.csv, so a section has to be looked up by its name.
+//   If the library has no such section, the key is left without action.
+{
+    items(mi, label, constant::lookup_menu(xlib::library, section.path));
 }
 
 
@@ -563,7 +577,14 @@ MENU(RangeMenu,
      "∩",       ID_RangeIntersect,
 
      "Size",    ID_Size,
-     "CstRng",  ID_ConstantRange);
+     "CstRng",  ID_ConstantRange,
+
+     // The Uncertainty section of the function library: its menu, two of
+     // its entries (found by the label of the key), and its TypeB menu
+     "Uncertainty", library_section("Uncertainty"),
+     "SciRngRnd",   ID_library_menu_name,
+     "Cycling",     ID_library_menu_name,
+     "TypeB",       library_section("Uncertainty/TypeB"));
 
 
 MENU(VectorMenu,
@@ -752,28 +773,24 @@ MENU(ProbabilitiesMenu,
      "x!",      ID_fact,
      "Ran#",    ID_RandomNumber,
      "Random",  ID_Random,
+     "RSeed",   ID_RandomSeed,
 
      "Γ",        ID_tgamma,
      "ln(Γ)",    ID_lgamma,
      ID_erf,
      ID_erfc,
-     "RSeed",   ID_RandomSeed,
-
-     // LTND: Lower Tail Normal Distribution, see HP20b
-     "Normal",  ID_Unimplemented,
-     "Student", ID_Unimplemented,
-     "Chi²",    ID_Unimplemented,
-     "F-Distr", ID_Unimplemented,
-     "FFT",     ID_Unimplemented,
-
-     "Normal⁻¹",ID_Unimplemented,
-     "Studnt⁻¹",ID_Unimplemented,
-     "Chi²⁻¹",  ID_Unimplemented,
-     "F-Dist⁻¹",ID_Unimplemented,
-     "FFT⁻¹",   ID_Unimplemented,
-
      RandomGeneratorBits::label, ID_RandomGeneratorBits,
-     RandomGeneratorOrder::label, ID_RandomGeneratorOrder
+     RandomGeneratorOrder::label, ID_RandomGeneratorOrder,
+
+     // The function library: the four distributions of the HP20b, each with
+     // its density, both tails, quantile and random draw in its own menu,
+     // then the thirty distributions and the statistical tests
+     "Normal",  library_section("Probability/Norml"),
+     "Student", library_section("Probability/Student"),
+     "Chi²",    library_section("Probability/Chi2"),
+     "Fisher",  library_section("Probability/Fisher"),
+     "Laws",    library_section("Probability"),
+     "Tests",   library_section("StatTests")
 );
 
 

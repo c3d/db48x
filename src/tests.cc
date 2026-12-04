@@ -16105,6 +16105,16 @@ void tests::library()
 {
     BEGIN(library);
 
+    step("Library entry in a shifted row of a built-in menu")
+        .test(CLEAR, "1…3", ENTER, ID_RangeMenu, RSHIFT, F5)
+        .expect("2±1");
+    step("Library entry in a shifted row, while editing")
+        .test(CLEAR, "1…3", ID_RangeMenu, RSHIFT, F5, ENTER)
+        .expect("2±1");
+    step("Library section in a built-in menu")
+        .test(CLEAR, ID_RangeMenu, RSHIFT, F6, "9.25 0", F3)
+        .expect("0.01");
+
     step("Clear attached libraries")
         .test(CLEAR, ID_FilesMenu, ID_Libs, ID_Detach, ID_Libs)
         .expect("{ }");

@@ -184,7 +184,7 @@ protected:
 
 public:
     static bool       do_collection_menu(config_r cfg, menu_info &mi);
-    static constant_p do_key(config_r cfg, int key);
+    static constant_p do_key(config_r cfg, int key, uint plane = 0);
 
 public:
     OBJECT_DECL(constant);
