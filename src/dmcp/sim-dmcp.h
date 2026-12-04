@@ -66,6 +66,10 @@ extern uint32_t      lcd_buffer[SIM_LCD_BUFSIZE];
 extern bool          shift_held;
 extern bool          alt_held;
 
+// State save requested by the user interface, served by the RPL thread
+void      sim_request_state_save();
+bool      sim_state_save_requested(bool idle);
+
 
 // ============================================================================
 //
