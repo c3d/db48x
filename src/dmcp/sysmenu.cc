@@ -360,6 +360,44 @@ static bool danger_will_robinson(cstring header,
 }
 
 
+static bool state_keep_refused(cstring path, char *kept, size_t size)
+// ----------------------------------------------------------------------------
+//   Keep the state file that failed to load, before a save replaces it
+// ----------------------------------------------------------------------------
+//   When the file that fails to load is the current state file, the next save
+//   writes what little was loaded over it: when switching off, or when Android
+//   suspends the application. Rename it, so that its contents are not lost.
+//   "state/DB48X.48S" becomes "state/DB48X-refused.48S", which can be repaired
+//   on a computer and loaded again.
+{
+    static const char suffix[] = "-refused";
+    const size_t      slen     = sizeof(suffix) - 1;
+
+    cstring current = get_reset_state_file();
+    if (!current || strcmp(path, current) != 0)
+        return false;
+
+    // Find where the extension begins in the file name
+    size_t  len = strlen(path);
+    cstring ext = path + len;
+    for (cstring p = path; *p; p++)
+    {
+        if (*p == '/' || *p == '\\')
+            ext = path + len;
+        else if (*p == '.')
+            ext = p;
+    }
+
+    size_t stem = ext - path;
+    if (len + slen >= size)
+        return false;
+    memcpy(kept, path, stem);
+    memcpy(kept + stem, suffix, slen);
+    memcpy(kept + stem + slen, ext, len - stem + 1);
+    return file::rename(path, kept);
+}
+
+
 static int state_load_callback(cstring path, cstring name, void *data)
 // ----------------------------------------------------------------------------
 //   Callback when a file is selected for loading
@@ -472,9 +510,19 @@ static int state_load_callback(cstring path, cstring name, void *data)
     return MRET_EXIT;
 
 error:
+    // Put the file aside first, before anything can save over it
+    char kept[128];
+    bool renamed = state_keep_refused(path, kept, sizeof(kept));
     ui.draw_error();
     lcd_refresh();
     wait_for_key_press();
+    if (renamed)
+    {
+        ui.draw_message("State load failed",
+                        "The state file was kept as",
+                        file::basename(kept));
+        wait_for_key_press();
+    }
     return 1;
 }
 
