@@ -441,6 +441,12 @@ void power_check(bool running, bool showimage)
             uint tin = sys_current_ms();
             if (last_awake)
                 program::active_time += tin - last_awake;
+#if SIMULATOR
+            // Save the state if the user interface asked for it, e.g. when
+            // Android sends the application to the background. This waits
+            // until no program is running, so that the state is consistent.
+            save_system_state_on_request(!running && !program::running);
+#endif // SIMULATOR
             sys_sleep();
             uint tout = sys_current_ms();
             last_awake = tout;

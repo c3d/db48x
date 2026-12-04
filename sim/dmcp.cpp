@@ -42,6 +42,7 @@
 #include "types.h"
 #include "user_interface.h"
 
+#include <atomic>
 #include <cstring>
 #include <iostream>
 #include <stdarg.h>
@@ -1159,6 +1160,35 @@ static struct timer
     bool     enabled;
 } timers[4];
 
+
+static std::atomic<bool> state_save_request(false);
+static std::atomic<bool> state_save_idle(false);
+
+
+void sim_request_state_save()
+// ----------------------------------------------------------------------------
+//   The user interface asks the RPL thread to save the state
+// ----------------------------------------------------------------------------
+//   The user interface thread must not save the state itself: the RPL thread
+//   may be running a program, and the memory it would read is then changing.
+//   The RPL thread saves the state the next time it is idle.
+{
+    state_save_request = true;
+}
+
+
+bool sim_state_save_requested(bool idle)
+// ----------------------------------------------------------------------------
+//   Check from the RPL thread, before sleeping, if the state must be saved
+// ----------------------------------------------------------------------------
+//   The RPL thread is idle when it waits for a key and runs no program.
+//   The sleep that follows then ends as soon as a request comes in.
+{
+    state_save_idle = idle;
+    return idle && state_save_request.exchange(false);
+}
+
+
 void sys_sleep()
 // ----------------------------------------------------------------------------
 //   Sleep until a key arrives, a timer expires, or a clock wakeup occurs
@@ -1168,6 +1198,8 @@ void sys_sleep()
     uint32_t max = ST(STAT_CLK_WKUP_SECONDS) ? 1000 : 60000;
     while (!test_command && key_empty())
     {
+        if (state_save_idle && state_save_request)
+            goto done;
         uint32_t now = sys_current_ms();
         if (now - entry >= max)
         {
@@ -1181,6 +1213,7 @@ void sys_sleep()
         ui_ms_sleep(tests::running ? 1 : 20);
     }
 done:
+    state_save_idle = false;
     CLR_ST(STAT_SUSPENDED | STAT_OFF | STAT_PGM_END);
 }
 

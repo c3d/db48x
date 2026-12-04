@@ -238,6 +238,29 @@ static bool state_save_variable(object_p name, object_p obj, void *renderer_ptr)
 }
 
 
+static cstring state_save_path(cstring path, char *temp, size_t size)
+// ----------------------------------------------------------------------------
+//   Return the path of the file to write when saving state to the given path
+// ----------------------------------------------------------------------------
+//   On the simulators, the state is written to a temporary file, which only
+//   replaces the state file once it is complete. If the application is stopped
+//   while it saves, e.g. by Android, the previous state file remains whole.
+//   "state/DB48X.48S" is written as "state/DB48X.48S.tmp".
+{
+#if SIMULATOR
+    static const char suffix[] = ".tmp";
+    size_t            len      = strlen(path);
+    if (len + sizeof(suffix) <= size)
+    {
+        memcpy(temp, path, len);
+        memcpy(temp + len, suffix, sizeof(suffix));
+        return temp;
+    }
+#endif // SIMULATOR
+    return path;
+}
+
+
 static int state_save_callback(cstring fpath, cstring fname, void *data)
 // ----------------------------------------------------------------------------
 //   Callback when a file is selected
@@ -250,7 +273,9 @@ static int state_save_callback(cstring fpath, cstring fname, void *data)
     }
 
     // Open save file name
-    file prog(fpath, file::WRITING);
+    char    temp[300];
+    cstring wpath = state_save_path(fpath, temp, sizeof(temp));
+    file    prog(wpath, file::WRITING);
     if (!prog.valid())
     {
         if (data != STATE_IO_SILENT)
@@ -300,6 +325,18 @@ static int state_save_callback(cstring fpath, cstring fname, void *data)
 
     // Restore the settings we had
     Settings = saved;
+
+    // Now that the file is complete, have it replace the previous one
+    prog.close();
+    if (wpath != fpath && !file::rename(wpath, fpath))
+    {
+        if (data != STATE_IO_SILENT)
+        {
+            ui.draw_message("State save failed", "Cannot replace", fpath);
+            wait_for_key_press();
+        }
+        return 1;
+    }
 
     // Store the state file name so that we automatically reload it
     set_reset_state_file(fpath);
@@ -774,6 +811,23 @@ bool save_system_state_silent()
 {
     return save_system_state(STATE_IO_SILENT);
 }
+
+
+#if SIMULATOR
+void save_system_state_on_request(bool idle)
+// ----------------------------------------------------------------------------
+//   Save the system state if the user interface asked for it
+// ----------------------------------------------------------------------------
+//   This is called by the RPL thread before it sleeps. When it is idle, i.e.
+//   it waits for a key and runs no program, it saves a consistent state.
+//   Otherwise, the request is kept until the program ends.
+//   Without a current state file, saving would ask for a file name: skip it.
+{
+    if (sim_state_save_requested(idle))
+        if (is_valid_state_file(get_reset_state_file()))
+            save_system_state_silent();
+}
+#endif // SIMULATOR
 
 
 static void cycle_date()

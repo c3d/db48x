@@ -542,6 +542,9 @@ bool file::rename(cstring from, cstring to)
 // ----------------------------------------------------------------------------
 {
 #ifdef SIMULATOR
+    // Where renaming replaces the existing file, it does so in a single step
+    if (::rename(from, to) == 0)
+        return true;
     ::unlink(to);
     return ::rename(from, to) == 0;
 #else // !SIMULATOR
