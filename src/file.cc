@@ -34,8 +34,9 @@
 #include "text.h"
 #include "utf8.h"
 
-#include <unistd.h>
+#include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 
 
@@ -526,6 +527,21 @@ bool file::unlink(cstring file)
     return ::unlink(file) == 0;
 #else // !SIMULATOR
     return f_unlink(file) == FR_OK;
+#endif // SIMULATOR
+}
+
+
+bool file::rename(cstring from, cstring to)
+// ----------------------------------------------------------------------------
+//   Rename a file, replacing a file that would already have the new name
+// ----------------------------------------------------------------------------
+{
+#ifdef SIMULATOR
+    ::unlink(to);
+    return ::rename(from, to) == 0;
+#else // !SIMULATOR
+    f_unlink(to);
+    return f_rename(from, to) == FR_OK;
 #endif // SIMULATOR
 }
 
