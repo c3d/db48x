@@ -4041,6 +4041,11 @@ void tests::decimal_numerical_functions()
     TFN(tgamma).expect("2.786634540845472367950764212781773");
     TFN(lgamma).expect("1.024834609957313198691092753834887");
     TFN(gamma).expect("2.786634540845472367950764212781773");
+    // Half-integers, from the closed form of Γ(n+½), exact to the last digit
+    TFNA(lgamma, 1.5).expect("-0.1207822376352452223455184457816472");
+    TFNA(lgamma, 50.5).expect("146.519255490720627221891301048635");
+    TFNA(lgamma, 100.5).expect("361.4355404677776215552519127025208");
+    TFNA(tgamma, 2.5).expect("1.329340388179137020473625612505859");
     TFN(cbrt).expect("0.684702127757224161840927732646815");
     TFN(norm).expect("0.321");
 #undef TFN
