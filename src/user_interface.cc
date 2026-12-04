@@ -1460,20 +1460,21 @@ utf8 user_interface::label_for_function_key(size_t *len)
 }
 
 
-utf8 user_interface::label_for_function_key(int key, size_t *len)
+utf8 user_interface::label_for_function_key(int key, size_t *len, uint plane)
 // ----------------------------------------------------------------------------
-//   Return label for given function key
+//   Return label for given function key in the given plane of the menu
 // ----------------------------------------------------------------------------
 {
-    if (key >= KEY_F1 && key <= KEY_F6)
+    if (key >= KEY_F1 && key <= KEY_F6 && plane < NUM_PLANES)
     {
+        uint     idx = key - KEY_F1 + plane * NUM_SOFTKEYS;
         utf8     txt = nullptr;
-        symbol_p sym = label(key - KEY_F1);
+        symbol_p sym = label(idx);
         if (sym)
         {
             txt = sym->value(len);
         }
-        else if (cstring label = label_text(key - KEY_F1))
+        else if (cstring label = label_text(idx))
         {
             txt = utf8(label);
             if (len)
@@ -7831,17 +7832,19 @@ size_t user_interface::insert(size_t offset, unicode c)
 object::result user_interface::insert_softkey(int     key,
                                               cstring before,
                                               cstring after,
-                                              bool    midcursor)
+                                              bool    midcursor,
+                                              uint    plane)
 // ----------------------------------------------------------------------------
 //   Insert the name associated with the key if editing
 // ----------------------------------------------------------------------------
 {
-    if (cstring text = label_text(key - KEY_F1))
+    uint idx = key - KEY_F1 + plane * NUM_SOFTKEYS;
+    if (cstring text = label_text(idx))
     {
         if (*text)
         {
             size_t length = 0;
-            if (symbol_p name = label(key - KEY_F1))
+            if (symbol_p name = label(idx))
             {
                 text = (cstring) name->value(&length);
             }

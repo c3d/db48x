@@ -192,9 +192,10 @@ algebraic_p constant::range() const
         }
         if (value && uncertainty)
         {
-            if (range::adjust_input(ID_drange, value, uncertainty))
-                if (range_p range = range::make(ID_drange, value, uncertainty))
-                    value = range;
+            // The uncertainty of a constant is a standard uncertainty
+            // (CODATA: "one-standard-deviation uncertainty"), not a bound
+            if (range_p range = range::make(ID_uncertain, value, uncertainty))
+                value = range;
             if (uexpr && value)
                 value = unit::make(value, uexpr);
         }
@@ -3566,13 +3567,13 @@ bool constant::do_collection_menu(constant::config_r cfg, menu_info &mi)
 //
 // ============================================================================
 
-constant_p constant::do_key(config_r cfg, int key)
+constant_p constant::do_key(config_r cfg, int key, uint plane)
 // ----------------------------------------------------------------------------
 //   Return a softkey label as a constant value
 // ----------------------------------------------------------------------------
 {
     size_t   len = 0;
-    if (utf8 txt = ui.label_for_function_key(key, &len))
+    if (utf8 txt = ui.label_for_function_key(key, &len, plane))
         return do_lookup(cfg, txt, len, true);
     return nullptr;
 }
