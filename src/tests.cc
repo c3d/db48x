@@ -2654,6 +2654,30 @@ void tests::global_variables()
         .test(CLEAR, "1.42 \"Hello.48b\"", NOSHIFT, G).noerror();
     step("Restore from file as text")
         .test(CLEAR, "\"Hello.48b\" RCL", ENTER).noerror().expect("1.42");
+    step("Save a matrix to a CSV file and read it back")
+        .test(CLEAR, "[[1 2.5 -3][4 5 6]] DUP \"Hello.csv\" STO", ENTER)
+        .noerror()
+        .test("\"Hello.csv\" RCL SAME", ENTER).noerror().expect("True");
+    step("Save a vector to a CSV file and read it back")
+        .test(CLEAR, "[1 2.5 -3] DUP \"Hello.csv\" STO", ENTER).noerror()
+        .test("\"Hello.csv\" RCL SAME", ENTER).noerror().expect("True");
+    step("Save rows of unequal lengths to a CSV file and read them back")
+        .test(CLEAR, "{ { 1 2 3 } { 4 5 } 6 } DUP \"Hello.csv\" STO", ENTER)
+        .noerror()
+        .test("\"Hello.csv\" RCL SAME", ENTER).noerror().expect("True");
+    step("Reading a CSV file of 200 rows gives back every value")
+        .test(CLEAR,
+              "« 1 200 FOR idx idx idx 0.5 + NEXT { 200 2 } →Array » EVAL "
+              "DUP \"Hello.csv\" STO", ENTER).noerror()
+        .test("\"Hello.csv\" RCL SAME", ENTER).noerror().expect("True");
+    step("Reading a CSV file keeps the first row and the last one")
+        .test(CLEAR, "\"Hello.csv\" RCL SIZE", ENTER).noerror()
+        .expect("{ 200 2 }")
+        .test(CLEAR, "\"Hello.csv\" RCL 1 GET 1 GET", ENTER).noerror()
+        .expect("1")
+        .test(CLEAR, "\"Hello.csv\" RCL 200 GET 2 GET", ENTER).noerror()
+        .expect("200.5");
+
     step("Save to file as BMP")
         .test(CLEAR, "'X' cbrt inv 1 + sqrt dup 1 + /", ENTER)
         .test("\"Hello.bmp\" STO", ENTER).noerror();
