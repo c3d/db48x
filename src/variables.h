@@ -163,6 +163,11 @@ struct directory : list
     //   Enumerate all the variables in the directory, return count of true
     // ------------------------------------------------------------------------
 
+    object_p append(object_p name, object_g item);
+    // ------------------------------------------------------------------------
+    //   Append an item in place to a list or array stored in this directory
+    // ------------------------------------------------------------------------
+
     bool order(object_p namelist);
     // ------------------------------------------------------------------------
     //   Reorder variables in the directory

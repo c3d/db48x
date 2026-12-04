@@ -322,11 +322,68 @@ COMMAND_BODY(AddData)
         else if (value->is_real() || value->is_complex())
         {
             value = array::wrap(value);
+            if (!value)
+                return ERROR;   // Out of memory
         }
         else
         {
             rt.type_error();
             return ERROR;
+        }
+
+        // Frequent case: ΣData is an array in the current directory.
+        // Append the row in place, checking only the first row, so that
+        // the time taken does not grow with the data already there.
+        if (directory *dir = rt.variables(0))
+        {
+            object_p name = StatsData::Access::name();
+            if (object_p existing = dir->recall(name))
+            {
+                if (array_p data = existing->as<array>())
+                {
+                    size_t   dsize = 0;
+                    object_p first = data->objects(&dsize);
+                    size_t   dcols = 0;
+                    bool     valid = true;
+                    if (dsize)
+                    {
+                        if (array_p ra = first->as<array>())
+                        {
+                            for (object_p item : *ra)
+                            {
+                                dcols++;
+                                if (!item->is_real() && !item->is_complex())
+                                    valid = false;
+                            }
+                        }
+                        else
+                        {
+                            dcols = 1;
+                            valid = first->is_real() || first->is_complex();
+                        }
+                    }
+                    if (!valid || (dsize && dcols != columns))
+                    {
+                        rt.invalid_stats_data_error();
+                        return ERROR;
+                    }
+
+                    // The data can now fill all the memory: keep enough of
+                    // it free to report the error and to clear the data
+                    const size_t reserve = 2048;
+                    object_g     row     = value;
+                    size_t       need    = row->size() + reserve;
+                    if (rt.available(need) < need)
+                        return ERROR;   // Out of memory
+                    if (dir->append(name, row))
+                    {
+                        rt.drop();
+                        return OK;
+                    }
+                    if (rt.error())
+                        return ERROR;
+                }
+            }
         }
 
         StatsData::Access stats;
