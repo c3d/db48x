@@ -1760,6 +1760,8 @@ void ui_start_buzzer(uint frequency)
 //   Start buzzer at given frequency
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     if (main->buzzerPlaying())
         ui_stop_buzzer();
@@ -1776,6 +1778,8 @@ void ui_stop_buzzer()
 //  Stop buzzer in simulator
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     postToThread([&] { main->stopBuzzer(); });
     while (main->buzzerPlaying())

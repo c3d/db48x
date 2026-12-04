@@ -528,7 +528,7 @@ COMMAND_BODY(Eval)
 //   processor core. Elsewhere, the instances run one after the other. In both
 //   cases, an instance draws its random numbers from a stream of its own.
 
-#if defined(SIMULATOR) && !defined(WASM) && !defined(ANDROID) && !defined(_WIN32)
+#if defined(SIMULATOR) && !defined(WASM) && !defined(_WIN32)
 #  define PARALLEL_FORK 1
 #  include <errno.h>
 #  include <poll.h>
