@@ -773,28 +773,24 @@ MENU(ProbabilitiesMenu,
      "x!",      ID_fact,
      "Ran#",    ID_RandomNumber,
      "Random",  ID_Random,
+     "RSeed",   ID_RandomSeed,
 
      "Γ",        ID_tgamma,
      "ln(Γ)",    ID_lgamma,
      ID_erf,
      ID_erfc,
-     "RSeed",   ID_RandomSeed,
-
-     // LTND: Lower Tail Normal Distribution, see HP20b
-     "Normal",  ID_Unimplemented,
-     "Student", ID_Unimplemented,
-     "Chi²",    ID_Unimplemented,
-     "F-Distr", ID_Unimplemented,
-     "FFT",     ID_Unimplemented,
-
-     "Normal⁻¹",ID_Unimplemented,
-     "Studnt⁻¹",ID_Unimplemented,
-     "Chi²⁻¹",  ID_Unimplemented,
-     "F-Dist⁻¹",ID_Unimplemented,
-     "FFT⁻¹",   ID_Unimplemented,
-
      RandomGeneratorBits::label, ID_RandomGeneratorBits,
-     RandomGeneratorOrder::label, ID_RandomGeneratorOrder
+     RandomGeneratorOrder::label, ID_RandomGeneratorOrder,
+
+     // The function library: the four distributions of the HP20b, each with
+     // its density, both tails, quantile and random draw in its own menu,
+     // then the thirty distributions and the statistical tests
+     "Normal",  library_section("Probability/Norml"),
+     "Student", library_section("Probability/Student"),
+     "Chi²",    library_section("Probability/Chi2"),
+     "Fisher",  library_section("Probability/Fisher"),
+     "Laws",    library_section("Probability"),
+     "Tests",   library_section("StatTests")
 );
 
 
