@@ -2418,6 +2418,8 @@ Upper tail of Binom, the complement of its distribution function. Stack: `nt`, `
 
 Quantile of Binom: the value below which the probability is the one given. Stack: `nt`, `p`, `prob` — or `{ nt p prob }`.
 
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
+
 ```rpl
 20 0.3 0.886668537123 ⓁBinomQ
 @ Expecting 8
@@ -2502,6 +2504,8 @@ Upper tail of Poiss, the complement of its distribution function. Stack: `λ`, `
 ## PoissQ
 
 Quantile of Poiss: the value below which the probability is the one given. Stack: `λ`, `p` — or `{ λ p }`.
+
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
 
 ```rpl
 10 0.583039750193 ⓁPoissQ
@@ -2674,6 +2678,8 @@ Upper tail of Hyper, the complement of its distribution function. Stack: `Np`, `
 ## HyperQ
 
 Quantile of Hyper: the value below which the probability is the one given. Stack: `Np`, `Ks`, `nd`, `p` — or `{ Np Ks nd p }`.
+
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way. A probability of 1 gives the largest value the law can take.
 
 ```rpl
 50 10 5 0.741899979233 ⓁHyperQ
@@ -3016,6 +3022,8 @@ Upper tail of NegBinom, the complement of its distribution function. Stack: `rs`
 ## NegBinomQ
 
 Quantile of NegBinom: the value below which the probability is the one given. Stack: `rs`, `p`, `prob` — or `{ rs p prob }`.
+
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
 
 ```rpl
 3 0.5 0.5 ⓁNegBinomQ
