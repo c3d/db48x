@@ -14,7 +14,8 @@
 @@ (DeleteTag to replay it). The draws stay in ΣData. With the global
 @@ variable MCInstances, an integer K from 2 to 256, the draws are shared
 @@ between K instances run by ParallelEval: worth it for many draws or
-@@ for a law that draws slowly, where the instances run together.
+@@ for a law that draws slowly, where the instances run together. While
+@@ drawing, the screen shows the draws done, the law and its parameters.
 @@ Author & design          : Jean Wilson
 @@ Co-authors & programming  : Claude & Claude Code (Anthropic)
   @ MCInstances: absent or 1, the draws are made here, one after the
@@ -110,17 +111,21 @@
         Ticks 0 0
         → dhhflo dhhfhi dhhdraw dhhtk0 dhhk dhhout
         «
+          @ What is drawn, shown while drawing: some laws draw slowly
+          ClearLCD
+          "DemoHisto: 0 / " dhhcount →Text + " draws" + 1 Disp
+          dhhn " " + dhhr + 2 Disp
           @ The draws, no longer than about 30 s when ExtendedTrials is 0, but
           @ 30 at least: some laws draw slowly on a calculator
           If dhhnin 1 > Then
-            @ Several instances, 10 000 draws at most at a time. An instance
-            @ cannot store anything: it returns { { draws } beyond }, and
-            @ its draws are put into ΣData here.
+            @ Several instances: all the draws at once below 1 000 draws, a
+            @ tenth of them at a time above, so that the count shown moves.
+            @ An instance cannot store anything: it returns
+            @ { { draws } beyond }, and its draws are put into ΣData here.
             Do
-              If dhhcount 1000 ≥ Then
-                "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
-              End
-              dhhcount dhhk - 10000 Min dhhnin / IP
+              dhhcount dhhk -
+              dhhcount If dhhcount 1000 ≥ Then 10 / End
+              Min dhhnin / IP
               30 dhhnin / Ceil
               → dhhnb dhhmin
               «
@@ -150,7 +155,11 @@
                   → dhhc « 1 dhhc Start Σ+ Next dhhk dhhc + 'dhhk' Sto »
                 Next
               »
-            Until dhhcount dhhk - 10000 < End
+              "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
+            Until
+              dhhcount dhhk - dhhnin <
+              dhhext 0 == Ticks dhhtk0 - 30000 > And Or
+            End
             @ What is left, fewer draws than instances, is drawn here
             While
               dhhk dhhcount <
@@ -167,7 +176,7 @@
               If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
               Σ+
               dhhk 1 + 'dhhk' Sto
-              If dhhk 1000 Mod 0 == Then
+              If dhhk dhhcount 10 / Mod 0 == Then
                 "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
               End
             Until
