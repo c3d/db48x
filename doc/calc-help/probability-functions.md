@@ -2930,6 +2930,8 @@ Upper tail of NormTrunc, the complement of its distribution function. Stack: `x0
 
 Quantile of NormTrunc: the value below which the probability is the one given. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `p` — or `{ x0 sc Xmin Xmax p }`.
 
+The quantile is written with the normal one. With F the distribution function of the normal law of mean `x0` and standard deviation `sc`, it is the normal quantile of F(Xmin)+p·(F(Xmax)-F(Xmin)), followed by one step of Newton's method. When the interval lies above the mean, the same is written with the upper tails, which keeps the digits far in the tail. The parameters may carry units.
+
 ```rpl
 0 1 -1 2 0.650880421337 ⓁNormTruncQ
 @ Expecting 0.50000 00000 01
