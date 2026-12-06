@@ -573,6 +573,7 @@ spellings.
 * `OverflowValue`
 * `PackedBitmaps`
 * `Parametric` (`ParametricPlot`)
+* `ParEval` (`ParallelEval`)
 * `PartFrac` (`PartialFractions`)
 * `PartsMenu`
 * `Path` (`DirectoryPath`)
@@ -1596,6 +1597,7 @@ spellings.
 * `OverflowValue`
 * `PackedBitmaps`
 * `Parametric`
+* `ParEval`
 * `PartFrac`
 * `PartsMenu`
 * `Path`
@@ -2619,6 +2621,7 @@ spellings.
 * `OverflowValue`
 * `PackedBitmaps`
 * `Parametric`
+* `ParEval`
 * `PartFrac`
 * `PartsMenu`
 * `Path`

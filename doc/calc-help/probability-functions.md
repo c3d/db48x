@@ -202,14 +202,17 @@ above the plot. The global variable ExtendedTrials asks for more:
 * 2, 3 000 draws whatever the time, in up to 50 classes;
 * 3, 30 000 draws whatever the time, in up to 100 classes.
 
-Purge ExtendedTrials to come back to the time limit. The number of draws done
-is shown every thousand draws. In the simulator or on a phone, all the laws
-draw their 300 values in a few seconds.
+Purge ExtendedTrials to come back to the time limit. While the values are
+drawn, the screen shows the number of draws done, every tenth of them, and
+below it the law and its parameters. In the simulator or on a phone, all the
+laws draw their 300 values in a few seconds.
 
 The global variable MCInstances, an integer from 2 to 256, shares the draws
 between that many instances run by ParallelEval, as it does for MCPropagate.
 Each instance makes its share of the draws with its own random stream, and
-the main program puts them into ΣData. This is worth it for 3 000 or 30 000
+the main program puts them into ΣData. From 3 000 draws, the instances are
+run for a tenth of the draws at a time, so that the number shown moves. This
+is worth it for 3 000 or 30 000
 draws, or for a law that draws slowly, on a machine where the instances run
 together: the simulator or a phone. The instances take a moment to start, so
 that 300 draws of a fast law gain little; on a calculator, where the

@@ -1820,7 +1820,8 @@ MENU(TimeMenu,
      "→Date",   ID_SetDate,
      "ClkAdj",  ID_Unimplemented,
      "Dates",   ID_DateMenu,
-     "Alarms",  ID_AlarmMenu);
+     "Alarms",  ID_AlarmMenu,
+     "ParEval", ID_ParallelEval);
 
 
 MENU(DateMenu,
