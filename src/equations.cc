@@ -3049,8 +3049,9 @@ static const cstring basic_equations[] =
     "}",
 
     "GEV",  "{ "
-    "  'CDF=EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))' "
-    "  'PDF=(IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))^(xi+1))*EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))/sc' "
+    // Beyond the bound x0-sc/xi, the density is 0 and CDF is 0 or 1
+    "  'CDF=IFTE(xi*(X-x0)/sc≤-1;IFTE(xi>0;0;1);EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))))' "
+    "  'PDF=IFTE(xi*(X-x0)/sc≤-1;0;(IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))^(xi+1))*EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))/sc)' "
     "  'CDFc=1-CDF' "
     "  'x0=x0' "
     "  'sc=sc' "
