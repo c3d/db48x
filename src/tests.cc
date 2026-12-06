@@ -4078,6 +4078,20 @@ void tests::decimal_numerical_functions()
         .test(CLEAR, "1E-100 LN", ENTER)
         .expect("-230.2585092994045684017991454684364");
 
+    step("erf and erfc between 2 and 9, where no series converges fast")
+        .test(CLEAR, "2.5 erfc", ENTER)
+        .expect("0.0004069520174449589395642157399749127")
+        .test(CLEAR, "3.01 erfc", ENTER)
+        .expect("0.00002073896363713260595957314132146381")
+        .test(CLEAR, "3.01 erf", ENTER)
+        .expect("0.9999792610363628673940404268586785")
+        .test(CLEAR, "-3.01 erfc", ENTER)
+        .expect("1.999979261036362867394040426858679")
+        .test(CLEAR, "5.5 erfc", ENTER)
+        .expect("7.35784791797439806306836239857009⁳⁻¹⁵")
+        .test(CLEAR, "9.5 erfc", ENTER)
+        .expect("3.769214485654879941677087321047322⁳⁻⁴¹");
+
     step("Restore default 24-digit precision");
     test(CLEAR,
          "STD DEG { PRECISION MantissaSpacing FractionSpacing } PURGE", ENTER)
@@ -4669,6 +4683,16 @@ void tests::high_precision_numerical_functions()
     step("atan2 neg / neg quadrant")
         .test(CLEAR, "-3.21 -1.23 atan2", ENTER)
         .expect("-1.93671 70284 36984 00445 39742 77784 19614 09228 14972 69013 57207 96225 22144 30998 44778 15307 33025 32493 05294 47540 14534 16384 29680 297 r");
+
+    step("erf and erfc between 2 and 17, where no series converges fast")
+        .test(CLEAR, "3.01 erfc", LENGTHY(2000), ENTER)
+        .expect("0.00002 07389 63637 13260 59595 73141 32146 38078 03815 36956 13058 97585 93117 50240 32050 88214 61500 54409 03230 38132 09220 77435 81595 3317")
+        .test(CLEAR, "3.01 erf", LENGTHY(2000), ENTER)
+        .expect("0.99997 92610 36362 86739 40404 26858 67853 61921 96184 63043 86941 02414 06882 49759 67949 11785 38499 45590 96769 61867 90779 22564 18404 6683")
+        .test(CLEAR, "5.5 erfc", LENGTHY(2000), ENTER)
+        .expect("7.35784 79179 74398 06306 83623 98570 09020 82230 84969 45187 60629 92752 92820 03199 10083 20453 06613 38550 81010 31790 95887 28652 16957 758⁳⁻¹⁵")
+        .test(CLEAR, "9.5 erfc", LENGTHY(2000), ENTER)
+        .expect("3.76921 44856 54879 94167 70873 21047 32196 96208 93083 48900 59131 93371 52865 33650 55154 25557 34412 34127 81665 91791 59670 63489 91230 815⁳⁻⁴¹");
 
     step("Restore default 24-digit precision");
     test(CLEAR, "'PRECISION' PURGE STD", ENTER).noerror();
