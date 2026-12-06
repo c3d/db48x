@@ -2588,6 +2588,8 @@ Upper tail of Geom, the complement of its distribution function. Stack: `p`, `X`
 
 Quantile of Geom: the value below which the probability is the one given. Stack: `p`, `prob` — or `{ p prob }`.
 
+The quantile comes from the closed form: it is the smallest integer k for which 1-(1-p)^k reaches the probability asked, that is ln(1-prob)/ln(1-p) rounded up. The result is then checked against the distribution function itself, so that rounding cannot shift it by one. Its cost does not depend on `p`.
+
 ```rpl
 0.3 0.657 ⓁGeomQ
 @ Expecting 3
