@@ -1733,13 +1733,13 @@ Standard deviation of the Beta distribution, computed from its parameters alone.
 
 ## BetaRand
 
-Random draw from the Beta distribution. A uniform variate is drawn and fed to BetaQ, so the draw follows the law by inversion. Stack: `a`, `b` — or `{ a b }`.
+Random draw from the Beta distribution, by rejection: algorithm BA of Cheng (1978). Each trial takes two uniform variates, and a draw takes fewer than 1.5 trials on average when both shapes are above 1. No quantile is computed, so that a draw is much faster than the inversion of the distribution function would be. Stack: `a`, `b` — or `{ a b }`.
 
 Seed the generator with RDZ to make a sequence reproducible; without a seed each run differs.
 
 ```rpl
 42 rdz 2 3 ⓁBetaRand
-@ Expecting 0.48882 28829 11
+@ Expecting 0.51494 03873 73
 ```
 
 ## BetaArgs
@@ -3206,13 +3206,13 @@ Standard deviation of the Fisher distribution, computed from its parameters alon
 
 ## FisherRand
 
-Random draw from the Fisher distribution. A uniform variate is drawn and fed to FisherQ, so the draw follows the law by inversion. Stack: `dfn`, `dfd` — or `{ dfn dfd }`.
+Random draw from the Fisher distribution, by rejection. If B follows the Beta law of shapes dfn/2 and dfd/2, then (dfd/dfn)·B/(1−B) follows the Fisher law, and B is drawn as BetaRand does, by algorithm BA of Cheng (1978). No quantile is computed, so that a draw is much faster than the inversion of the distribution function would be. Stack: `dfn`, `dfd` — or `{ dfn dfd }`.
 
 Seed the generator with RDZ to make a sequence reproducible; without a seed each run differs.
 
 ```rpl
 42 rdz 4 6 ⓁFisherRand
-@ Expecting 1.43440 36535 5
+@ Expecting 1.59240 34097 1
 ```
 
 ## FisherArgs
