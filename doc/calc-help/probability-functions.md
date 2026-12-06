@@ -601,6 +601,10 @@ The law of **maxima**: whatever the underlying law, the largest of many draws
 tends to this one. The shape xi selects the family — Gumbel at zero, Fréchet
 above, reversed Weibull below. The tool of flood and gust engineering.
 
+When xi is not zero, the law has a bound at x0 − sc/xi: a lower bound for a
+positive xi, an upper bound for a negative one. Beyond the bound, the density
+is zero, and the distribution function is 0 or 1.
+
 ![Generalized Extreme Value Distribution](img/GEV_Distribution.bmp)
 
 Parameters: `x0`, `sc`, `xi`, then the point.
@@ -2192,6 +2196,13 @@ Density of the GEV distribution at X. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 
 @ Expecting 0.22406 77286 51
 ```
 
+Beyond the bound of the law, here 1/0.38 = 2.63, the density is zero:
+
+```rpl
+0 1 -0.38 3 ⓁGEVPDF
+@ Expecting 0
+```
+
 ## GEVCDF
 
 Distribution function of GEV: the probability of not exceeding X. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
@@ -2201,6 +2212,20 @@ Distribution function of GEV: the probability of not exceeding X. Stack: `x0`, `
 @ Expecting 0.66906 26526 68
 ```
 
+Above the upper bound of a negative xi, here 2.63, no value can be exceeded:
+
+```rpl
+0 1 -0.38 3 ⓁGEVCDF
+@ Expecting 1
+```
+
+Below the lower bound of a positive xi, here -2, no value is possible:
+
+```rpl
+0 1 0.5 -3 ⓁGEVCDF
+@ Expecting 0
+```
+
 ## GEVCDFc
 
 Upper tail of GEV, the complement of its distribution function. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
@@ -2208,6 +2233,13 @@ Upper tail of GEV, the complement of its distribution function. Stack: `x0`, `sc
 ```rpl
 0 1 0.2 1 ⓁGEVCDFc
 @ Expecting 0.33093 73473 32
+```
+
+Below the lower bound of a positive xi, here -2, every value is above:
+
+```rpl
+0 1 0.5 -3 ⓁGEVCDFc
+@ Expecting 1
 ```
 
 ## GEVQ
