@@ -38,7 +38,7 @@ line, so there is nothing between the values and the result for Undo to return
 to. Nothing in RPL can force a save either — it is a gesture of the editor, not
 of the language.
 
-**Recalling the arguments themselves.** `LastArguments` reports what a call
+**1)** **Recalling the arguments themselves.** LastArguments reports what a call
 consumed, as a list, and unlike Undo it works inside a single command line -
 including a block transferred from this help:
 
@@ -49,7 +49,7 @@ including a block transferred from this help:
 
 The density is left on the stack below.
 
-**Loose or bundled.** Every entry accepts its arguments either way: five bare
+**2)** **Loose or bundled.** Every entry accepts its arguments either way: five bare
 numbers, or one list of five. So the list travels, and can be named:
 
 ```rpl
@@ -64,7 +64,7 @@ A list is checked for length before use, which bare values cannot be. A bundle
 of the wrong size says so and stays on the stack for you to redirect, instead
 of being consumed to compute something nobody asked for.
 
-`<Law>Mu`, `<Law>Sx` and `<Law>Rand` take the parameters alone, so they accept
+**3)** `<Law>Mu`, `<Law>Sx` and `<Law>Rand` take the parameters alone, so they accept
 a bundle of their own size or one element longer, dropping the trailing varying
 argument. A point computed with `ⓁNormlPDF` can therefore be drawn from without
 retyping anything:
@@ -79,7 +79,7 @@ last, so the surplus element is always the one to drop. Anything shorter, or
 longer by more than one, is refused by name.
 
 This is why the entries end by pushing their own arguments and dropping them
-again. Without that suffix `LastArguments` reports the last value the program
+again. Without that suffix LastArguments reports the last value the program
 computed internally - an expression full of `LocalVariable0` - rather than what
 the caller supplied. That is issue #1738. `PhitMu`, `PhitSx` and `PhitRand` take
 no arguments, so there is nothing for them to report.
@@ -140,8 +140,9 @@ entries that answer with names rather than bare numbers.
 Parameters go first and the varying argument last, bare or bundled in a list of
 the right length, whose length is checked before anything is computed.
 
-A first submenu, [LawDemos](#lawdemoslibrary), shows the laws at work on random
-draws.
+Demonstrations of the laws on random draws are in LIB → Demo → Probability:
+[DemoHisto](#demohisto), [DemoWalk](#demowalk) and [DemoMarkov](#demomarkov)
+(see [LawDemos](#lawdemoslibrary)).
 
 Three of these laws are not only models but instruments: [Student](#studentlibrary)
 measures means, [Chi2](#chi2library) measures counts and variances, and
@@ -150,27 +151,28 @@ StatTests section — see [StatTests](#stattestslibrary).
 
 ## LawDemosLibrary
 
-Demonstrations of the distributions on random draws, a new case at each press.
+Demonstrations of the distributions on random draws, in LIB → Demo →
+Probability, a new case at each press.
 Seed the generator with RDZ to replay one.
 
-* DemoHisto: a law at random, or the one given, its histogram and its density.
-* DemoWalk: a Brownian walk and a Lévy flight side by side.
-* DemoMarkov: a Markov chain, its path and its stationary distribution.
+* [DemoHisto](#demohisto): a law at random, or the one given, its histogram
+  and its density.
+* [DemoWalk](#demowalk): a Brownian walk and a Lévy flight side by side.
+* [DemoMarkov](#demomarkov): a Markov chain, its path and its stationary
+  distribution.
 
 
 ## DemoHisto
 
-A law drawn at random among nine — Norml, LgNrm, Expon, Weibl, TriSym, UShape,
-Rayleigh, Logis and Chi2 — with random parameters, or the law given on the
-stack:
+A continuous law drawn at random among twenty-two — Norml, LgNrm, Expon, Weibl,
+Rayleigh, Logis, Pareto, Cauch, UnifCont, TriSym, Chi2, Beta, TriRight,
+TriLeft, TriAsym, UShape, GEV, Gamma, NormTrunc, Student, Fisher and Levy —
+with random parameters, or the law given on the stack:
 
-* a law name alone, such as `"UShape"`: that law, with random parameters.
-  `"Gamma"` and `"Beta"` are accepted too, though never drawn at random: their
-  draws, by inversion, are slow (about 20 seconds for Gamma in the simulator,
-  far longer on a calculator);
+* a law name alone, such as `"UShape"`: that law, with random parameters;
 * a list `{ law { parameters } }`, such as `{ "Expon" { 1.2 } }`: that law with
-  these parameters. Any law of the Probability menu with a Rand and a PDF entry
-  will do.
+  these parameters. Any law of the Probability menu will do. A discrete law,
+  such as `{ "Poiss" { 3 } }`, is drawn with one class for each integer.
 
 Three hundred values are drawn from the law by its Rand entry into ΣData,
 their histogram is drawn in gray by HistogramPlot, in 25 classes whatever the
@@ -180,14 +182,43 @@ class times the density. The law and its parameters are written above, and
 returned on the stack, tagged `law`. The draws stay in ΣData, for Average or
 StandardDeviation.
 
+The plot stops at two fences, three interquartile ranges below the first
+quartile of the law and above the third. For a normal law, two draws in a
+million fall beyond the fences: the plot shows them all. When the tail of the
+law is heavy, many do: about 9 % of the draws of a Cauchy law, and 13 % of
+those of a Lévy law, some of them thousands of times farther than the
+quartiles. Without the fences, their histogram would be a single bar. The
+draws beyond the fences are counted above the plot, and they stay in ΣData
+with the others: for such laws, Average and StandardDeviation change wildly
+from one run to the next.
+
 Some laws draw slowly on a calculator: Norml, LgNrm or Chi2 would
 take several minutes for 300 draws on a DM32. The draws therefore stop after
 about 30 seconds, with 30 of them at least, and the classes follow their
 number: 25 classes for 300 draws, 8 for 30. The number of draws is written
-above the plot. To have the 300 draws whatever the time, store a number other
-than 0 in the global variable ExtendedTrials, for instance
-1 'ExtendedTrials' Sto; purge it to come back to the time limit. In the
-simulator or on a phone, all the laws draw their 300 values in a few seconds.
+above the plot. The global variable ExtendedTrials asks for more:
+
+* 1, the 300 draws whatever the time;
+* 2, 3 000 draws whatever the time, in up to 50 classes;
+* 3, 30 000 draws whatever the time, in up to 100 classes.
+
+Purge ExtendedTrials to come back to the time limit. While the values are
+drawn, the screen shows the number of draws done, every tenth of them, and
+below it the law and its parameters. In the simulator or on a phone, all the
+laws draw their 300 values in a few seconds.
+
+The global variable MCInstances, an integer from 2 to 256, shares the draws
+between that many instances run by ParallelEval, as it does for MCPropagate.
+Each instance makes its share of the draws with its own random stream, and
+the main program puts them into ΣData. From 3 000 draws, the instances are
+run for a tenth of the draws at a time, so that the number shown moves. This
+is worth it for 3 000 or 30 000
+draws, or for a law that draws slowly, on a machine where the instances run
+together: the simulator or a phone. The instances take a moment to start, so
+that 300 draws of a fast law gain little; on a calculator, where the
+instances run one after the other, nothing is gained, and the draws of all
+the instances wait in memory. For a given seed, the draws depend on the
+number of instances. Purge MCInstances to draw as before.
 
 Press again for a new law: the tagged result of the previous run is not taken
 as an argument. To replay the same law on fresh draws, remove the tag first.
@@ -216,12 +247,43 @@ as an argument. To replay the same law on fresh draws, remove the tag first.
 1 RDZ ⓁDemoHisto DeleteTag ⓁDemoHisto
 ```
 
+**5)** A heavy-tailed law: the draws beyond the fences are counted above the
+plot.
+
+```rpl
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+```
+
+**6)** Ten times more draws:
+
+```rpl
+2 'ExtendedTrials' Sto
+{ "Expon" { 1.2 } } ⓁDemoHisto
+'ExtendedTrials' Purge
+```
+
+**7)** A discrete law, one class for each integer:
+
+```rpl
+{ "Poiss" { 3 } } ⓁDemoHisto
+```
+
+**8)** A law that draws slowly, its draws shared between four instances:
+
+```rpl
+4 'MCInstances' Sto
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+'MCInstances' Purge
+```
+
 The bars wander around the curve: with 300 draws, a class that should hold
-12 values holds about 12 ± 3.5, the square root of 12. With the fewer draws of
-a slow law on a calculator, the bars wander more. More draws make the
-histogram closer to the density, in 1/√N. The arc sine law (UShape), with its
-two peaks at the ends, and the exponential law, with its long tail, are the
-most striking.
+12 values holds about 12 ± 3.5, the square root of 12, that is 29 %. With the
+fewer draws of a slow law on a calculator, the bars wander more. More draws
+make the histogram closer to the density, in 1/√N: with 30 000 draws in 100
+classes, a class that should hold 300 values holds about 300 ± 17, that is
+6 %. The arc sine law (UShape), with its two peaks at the ends, the
+exponential law, with its long tail, and the Cauchy law, with its draws far
+beyond the fences, are the most striking.
 
 
 ## DemoWalk
@@ -274,7 +336,7 @@ tunas where prey is sparse, and Brownian ones where it is plentiful.
 
 A Markov chain: the next state depends only on the present one, through a
 matrix of transition probabilities `P`, where `P(i,j)` is the probability of
-going from state `i` to state `j`, each row summing to 1.
+going from state *i* to state `j`, each row summing to 1.
 
 By default, an economy with three states, growth (G), stagnation (S) and
 recession (R), from quarter to quarter:
@@ -682,7 +744,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NormlArgs
 
-Labels a row of values with the parameter names of Norml. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `sx`, `X` — or `{ μ sx X }`.
+Labels a row of values with the parameter names of Norml. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `sx`, `X` — or `{ μ sx X }`.
 
 ```rpl
 0 1 1.5 ⓁNormlArgs 3 →List
@@ -767,7 +829,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LgNrmArgs
 
-Labels a row of values with the parameter names of LgNrm. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μl`, `σl`, `X` — or `{ μl σl X }`.
+Labels a row of values with the parameter names of LgNrm. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μl`, `σl`, `X` — or `{ μl σl X }`.
 
 ```rpl
 0 1 1.5 ⓁLgNrmArgs 3 →List
@@ -852,7 +914,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## ExponArgs
 
-Labels a row of values with the parameter names of Expon. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
+Labels a row of values with the parameter names of Expon. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
 
 ```rpl
 2 0.5 ⓁExponArgs 2 →List
@@ -937,7 +999,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## WeiblArgs
 
-Labels a row of values with the parameter names of Weibl. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `sh`, `λ`, `X` — or `{ sh λ X }`.
+Labels a row of values with the parameter names of Weibl. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `sh`, `λ`, `X` — or `{ sh λ X }`.
 
 ```rpl
 2 1 1 ⓁWeiblArgs 3 →List
@@ -1022,7 +1084,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## RayleighArgs
 
-Labels a row of values with the parameter names of Rayleigh. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `s`, `X` — or `{ s X }`.
+Labels a row of values with the parameter names of Rayleigh. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `s`, `X` — or `{ s X }`.
 
 ```rpl
 1 1 ⓁRayleighArgs 2 →List
@@ -1098,7 +1160,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LogisArgs
 
-Labels a row of values with the parameter names of Logis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `s`, `X` — or `{ μ s X }`.
+Labels a row of values with the parameter names of Logis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `s`, `X` — or `{ μ s X }`.
 
 ```rpl
 0 1 1 ⓁLogisArgs 3 →List
@@ -1193,7 +1255,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## ParetoArgs
 
-Labels a row of values with the parameter names of Pareto. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `xm`, `ap`, `X` — or `{ xm ap X }`.
+Labels a row of values with the parameter names of Pareto. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `xm`, `ap`, `X` — or `{ xm ap X }`.
 
 ```rpl
 1 3 2 ⓁParetoArgs 3 →List
@@ -1278,7 +1340,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## CauchArgs
 
-Labels a row of values with the parameter names of Cauch. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
+Labels a row of values with the parameter names of Cauch. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
 
 ```rpl
 0 1 1 ⓁCauchArgs 3 →List
@@ -1363,7 +1425,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UnifContArgs
 
-Labels a row of values with the parameter names of UnifCont. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UnifCont. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.4 ⓁUnifContArgs 3 →List
@@ -1448,7 +1510,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriSymArgs
 
-Labels a row of values with the parameter names of TriSym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriSym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.3 ⓁTriSymArgs 3 →List
@@ -1533,7 +1595,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## Chi2Args
 
-Labels a row of values with the parameter names of Chi2. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
+Labels a row of values with the parameter names of Chi2. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
 
 ```rpl
 4 3 ⓁChi2Args 2 →List
@@ -1618,7 +1680,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## BetaArgs
 
-Labels a row of values with the parameter names of Beta. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `b`, `X` — or `{ a b X }`.
+Labels a row of values with the parameter names of Beta. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `b`, `X` — or `{ a b X }`.
 
 ```rpl
 2 3 0.4 ⓁBetaArgs 3 →List
@@ -1703,7 +1765,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## PhitArgs
 
-Labels a row of values with the parameter names of Phit. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `X` — or `{ X }`.
+Labels a row of values with the parameter names of Phit. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `X` — or `{ X }`.
 
 ```rpl
 1 ⓁPhitArgs 1 →List
@@ -1788,7 +1850,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriRightArgs
 
-Labels a row of values with the parameter names of TriRight. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriRight. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 3 2 ⓁTriRightArgs 3 →List
@@ -1873,7 +1935,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriLeftArgs
 
-Labels a row of values with the parameter names of TriLeft. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriLeft. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 3 1 ⓁTriLeftArgs 3 →List
@@ -1958,7 +2020,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriAsymArgs
 
-Labels a row of values with the parameter names of TriAsym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `xp`, `X` — or `{ Xmin Xmax xp X }`.
+Labels a row of values with the parameter names of TriAsym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `xp`, `X` — or `{ Xmin Xmax xp X }`.
 
 ```rpl
 0 3 1 0.8 ⓁTriAsymArgs 4 →List
@@ -2043,7 +2105,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UShapeArgs
 
-Labels a row of values with the parameter names of UShape. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UShape. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.25 ⓁUShapeArgs 3 →List
@@ -2128,7 +2190,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GEVArgs
 
-Labels a row of values with the parameter names of GEV. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
+Labels a row of values with the parameter names of GEV. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
 
 ```rpl
 0 1 0.2 1 ⓁGEVArgs 4 →List
@@ -2213,7 +2275,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## BernoulliArgs
 
-Labels a row of values with the parameter names of Bernoulli. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
+Labels a row of values with the parameter names of Bernoulli. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
 
 ```rpl
 0.3 0 ⓁBernoulliArgs 2 →List
@@ -2298,7 +2360,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## BinomArgs
 
-Labels a row of values with the parameter names of Binom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `nt`, `p`, `X` — or `{ nt p X }`.
+Labels a row of values with the parameter names of Binom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `nt`, `p`, `X` — or `{ nt p X }`.
 
 ```rpl
 20 0.3 8 ⓁBinomArgs 3 →List
@@ -2383,7 +2445,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## PoissArgs
 
-Labels a row of values with the parameter names of Poiss. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
+Labels a row of values with the parameter names of Poiss. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
 
 ```rpl
 10 10 ⓁPoissArgs 2 →List
@@ -2468,7 +2530,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GeomArgs
 
-Labels a row of values with the parameter names of Geom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
+Labels a row of values with the parameter names of Geom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
 
 ```rpl
 0.3 3 ⓁGeomArgs 2 →List
@@ -2553,7 +2615,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## HyperArgs
 
-Labels a row of values with the parameter names of Hyper. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Np`, `Ks`, `nd`, `X` — or `{ Np Ks nd X }`.
+Labels a row of values with the parameter names of Hyper. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Np`, `Ks`, `nd`, `X` — or `{ Np Ks nd X }`.
 
 ```rpl
 50 10 5 1 ⓁHyperArgs 4 →List
@@ -2638,7 +2700,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UnifDisArgs
 
-Labels a row of values with the parameter names of UnifDis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UnifDis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 1 6 3 ⓁUnifDisArgs 3 →List
@@ -2723,7 +2785,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GammaArgs
 
-Labels a row of values with the parameter names of Gamma. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `sc`, `X` — or `{ a sc X }`.
+Labels a row of values with the parameter names of Gamma. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `sc`, `X` — or `{ a sc X }`.
 
 ```rpl
 2 3 3 ⓁGammaArgs 3 →List
@@ -2808,7 +2870,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NormTruncArgs
 
-Labels a row of values with the parameter names of NormTrunc. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `X` — or `{ x0 sc Xmin Xmax X }`.
+Labels a row of values with the parameter names of NormTrunc. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `X` — or `{ x0 sc Xmin Xmax X }`.
 
 ```rpl
 0 1 -1 2 0.5 ⓁNormTruncArgs 5 →List
@@ -2893,7 +2955,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NegBinomArgs
 
-Labels a row of values with the parameter names of NegBinom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `rs`, `p`, `X` — or `{ rs p X }`.
+Labels a row of values with the parameter names of NegBinom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `rs`, `p`, `X` — or `{ rs p X }`.
 
 ```rpl
 3 0.5 2 ⓁNegBinomArgs 3 →List
@@ -2978,7 +3040,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## StudentArgs
 
-Labels a row of values with the parameter names of Student. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
+Labels a row of values with the parameter names of Student. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
 
 ```rpl
 4 1 ⓁStudentArgs 2 →List
@@ -3063,7 +3125,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## FisherArgs
 
-Labels a row of values with the parameter names of Fisher. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `dfn`, `dfd`, `X` — or `{ dfn dfd X }`.
+Labels a row of values with the parameter names of Fisher. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `dfn`, `dfd`, `X` — or `{ dfn dfd X }`.
 
 ```rpl
 4 6 1 ⓁFisherArgs 3 →List
@@ -3150,7 +3212,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LevyArgs
 
-Labels a row of values with the parameter names of Levy. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
+Labels a row of values with the parameter names of Levy. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
 
 ```rpl
 0 1 1 ⓁLevyArgs 3 →List
