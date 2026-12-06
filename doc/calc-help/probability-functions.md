@@ -1368,6 +1368,8 @@ Upper tail of Cauch, the complement of its distribution function. Stack: `x0`, `
 
 Quantile of Cauch: the value below which the probability is the one given. Stack: `x0`, `sc`, `p` — or `{ x0 sc p }`.
 
+The quantile of this law has a closed form, x0 + sc·tan(π·(p − 1/2)), which is what is computed, whatever the angle mode. A probability of 0 gives minus the infinity constant, and a probability of 1 gives the infinity constant.
+
 ```rpl
 0 1 0.75 ⓁCauchQ
 @ Expecting 1.
