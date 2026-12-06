@@ -693,8 +693,21 @@ extern "C" void program_main()
                 record(main, "Did key %d last %d", key, last_key);
 
                 // Redraw the LCD unless there is some type-ahead
-                if (key_empty() && !ui.showing_graphics())
-                    redraw_lcd(false);
+                if (key_empty())
+                {
+                    if (ui.showing_graphics())
+                    {
+                        // What a program displayed stays until the next key,
+                        // but not if it ended with an error: the message
+                        // would stay hidden, as if the program still ran
+                        if (rt.error())
+                            redraw_lcd(true);
+                    }
+                    else
+                    {
+                        redraw_lcd(false);
+                    }
+                }
             }
 
             // Record the last keystroke
