@@ -2,11 +2,31 @@
   @ ------------------------------------------------------------
   @  BinomCDF
   @  Distribution function at X.
+  @  The terms are summed from the first one, each coming from the one
+  @  before by a ratio: no factorial, and no large number.
   @  Author & design          : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 3; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 3 ≠ THEN "BinomCDF: needs 3 arguments" DoError END Explode Drop END
-  → ntv pv Xv « ntv 0 + pv 0 + Xv 0 + → nt p X « 'IFTE(X<0;0;IFTE(X≥nt;1;Σ(Jx;0;IP(X);COMB(nt;Jx)*(p^Jx)*((1-p)^(nt-Jx)))))' →Num ntv pv Xv 3 →List Drop » »
+  → ntv pv Xv « ntv 0 + pv 0 + Xv 0 + → nt p X «
+    CASE
+      X 0 < THEN 0 END
+      X nt ≥ THEN 1 END
+      p 0 ≤ THEN 1 END
+      p 1 ≥ THEN 0 END
+      '(1-p)^nt' →Num 'p/(1-p)' →Num 0 X IP
+      → bct bcr bck bcn « bct
+        → bcc «
+          WHILE bck bcn < REPEAT
+            'bct*bcr*(nt-bck)/(bck+1)' →Num 'bct' STO
+            'bck+1' EVAL 'bck' STO
+            'bcc+bct' EVAL 'bcc' STO
+          END
+          bcc
+        »
+      »
+    END
+    0 + ntv pv Xv 3 →List Drop » »
 »
