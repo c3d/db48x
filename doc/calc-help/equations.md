@@ -9261,3 +9261,865 @@ WoS=14.08046_lbf/ft^2 ρa=1.225_kg/m^3 cgeo=4.83333_ft CLα=4.48 Ude=25_ft/s EAS
 @ Expecting [ μgst=17.00619 44568 Kgust=0.67091 00985 81 ngst=2.85575 20902 3 ]
 'ROOT(ⒺGust Load Factor;[μgst;Kgust;ngst];[10;0.5;3])'
 ```
+
+## Meteorology
+
+The `Meteorology` section gathers the calculations of the weather observer:
+the humidity of the air, the indices of comfort in the cold and in the heat,
+the pressure and the stability of the atmosphere, the wind, the sun and the
+rain, in five submenus:
+[Humidity](#humidity),
+[Comfort Indices](#comfort indices),
+[Pressure & Stability](#pressure & stability),
+[Wind](#wind) and
+[Sun & Rain](#sun & rain).
+
+**Units.** The pressures are in hPa, the unit of the weather reports, which
+is also the millibar; every equation also accepts `inHg`, `mmHg` or `kPa`.
+
+**Temperatures.** `°C` and `°F` are units with an offset: `20_°C` is
+293.15 K. The empirical formulas of meteorology are written for a temperature
+in °C: one step of each entry gives it as a plain number, like `Tc`. To get
+a temperature in °C from the solver, give it a guess in °C, like `1_°C`.
+
+**Humidity.** The relative humidity `RH` is a fraction: 0.5 for 50 %, as in
+[Aeronautics](#aeronautics), and the same names are used for the same
+quantities: `RH`, `Tc`, `Tdp`, `Tdc`, `WS`, `QNH`, `Hstn`, `ρa`.
+
+**Angles.** The latitude, the declination and the hour angle are angles:
+`45.5_°`, or `45_°+30_arcmin`.
+
+The 83 variables in the Meteorology section are:
+
+* `Tair`: Air temperature; the outside air temperature `OAT` of Aeronautics
+  (dim.: temperature)
+* `Tc`: Air temperature in °C, as a plain number
+* `TK`: Air temperature in K, as a plain number
+* `es`: Saturation vapor pressure over water (dim.: pressure, in SI: hPa)
+* `esi`: Saturation vapor pressure over ice (dim.: pressure, in SI: hPa)
+* `ev`: Vapor pressure, the partial pressure of the water vapor (dim.: pressure,
+  in SI: hPa)
+* `RH`: Relative humidity, as a fraction: 0.5 for 50 %
+* `Tdp`: Dew point (dim.: temperature)
+* `Tdc`: Dew point in °C, as a plain number
+* `Pair`: Pressure of the air at the place of the measurement, the station
+  pressure (dim.: pressure, in SI: hPa)
+* `wmix`: Mixing ratio, the mass of vapor per mass of dry air (in SI: g/kg)
+* `qsp`: Specific humidity, the mass of vapor per mass of humid air (in SI:
+  g/kg)
+* `ρvap`: Absolute humidity, the mass of vapor per volume of air (dim.:
+  mass/volume, in SI: g/m³)
+* `Tv`: Virtual temperature (dim.: temperature, in SI: K)
+* `ρma`: Density of the humid air (dim.: mass/volume, in SI: kg/m³)
+* `Twb`: Wet-bulb temperature (dim.: temperature)
+* `Twc`: Wet-bulb temperature in °C, as a plain number
+* `WS`: Wind speed, at 10 m above the ground or the sea (dim.: speed)
+* `Vkh`: Wind speed in km/h, as a plain number
+* `Twch`: Wind chill (dim.: temperature, in SI: °C)
+* `Hmdx`: Humidex (dim.: temperature, in SI: °C)
+* `Tvl`: Mean virtual temperature of a layer of air (dim.: temperature)
+* `Hsc`: Scale height (dim.: length, in SI: m)
+* `Plo`, `Pup`: Pressures at the base and at the top of a layer (dim.: pressure,
+  in SI: hPa)
+* `Δz`: Thickness of a layer (dim.: length, in SI: m)
+* `P0`, `T0`: Pressure and temperature at the base level (dim.: pressure;
+  temperature)
+* `Γenv`: Lapse rate of the atmosphere, the decrease of its temperature with the
+  height (dim.: temperature difference/length, in SI: K/km)
+* `zh`: Height above the base level (dim.: length)
+* `kb`: Exponent of the barometric formula
+* `Pz`: Pressure at the height `zh` (dim.: pressure, in SI: hPa)
+* `Hstn`: Elevation of the station (dim.: length)
+* `Tmn`: Mean temperature of the column of air between the station and sea level
+  (dim.: temperature, in SI: K)
+* `Psl`: Sea level pressure (dim.: pressure, in SI: hPa)
+* `QNH`: Altimeter setting (dim.: pressure, in SI: hPa)
+* `θpt`: Potential temperature (dim.: temperature, in SI: K)
+* `rsat`: Saturation mixing ratio, as a fraction: 0.015 for 15 g/kg
+* `Γdry`, `Γsat`: Dry and saturated adiabatic lapse rates (dim.: temperature
+  difference/length, in SI: K/km)
+* `lat`: Latitude, positive to the north
+* `fcor`: Coriolis parameter (dim.: 1/time, in SI: 1/s)
+* `ΔP`: Pressure difference between two isobars (dim.: pressure)
+* `Δn`: Distance between the two isobars (dim.: length)
+* `ρa`: Density of the air (dim.: mass/volume, in SI: kg/m³)
+* `Vgeo`: Geostrophic wind (dim.: speed, in SI: m/s)
+* `Ucar`, `Lcar`: Characteristic speed and size of a flow (dim.: speed; length)
+* `Ro`: Rossby number
+* `WS1`, `WS2`: Wind speeds at the heights `z1` and `z2` (dim.: speed)
+* `z1`, `z2`: Heights above the ground (dim.: length)
+* `z0`: Roughness length of the ground (dim.: length)
+* `dzp`: Zero-plane displacement (dim.: length)
+* `ufr`: Friction velocity (dim.: speed, in SI: m/s)
+* `αw`: Exponent of the power law of the wind
+* `Drot`, `Arot`: Diameter of a rotor and area that it sweeps (dim.: length;
+  area)
+* `Pwd`: Power of the wind through the disk of the rotor (dim.: power, in SI:
+  kW)
+* `Pbetz`: Limit of Betz, the most that a turbine can take (dim.: power, in SI:
+  kW)
+* `Cpw`: Power coefficient of a wind turbine
+* `Ptb`: Power of the turbine (dim.: power, in SI: kW)
+* `Bft`: Beaufort number
+* `Nday`: Day of the year: 1 on January 1, 172 on June 21
+* `δsun`: Declination of the Sun, positive to the north
+* `Hang`: Hour angle of the Sun, 15° per hour, positive after solar noon
+* `hnoon`, `hsun`: Elevation of the Sun above the horizon, at solar noon and at
+  the hour angle `Hang`
+* `H0`, `H0r`: Hour angle of the sunset, without and with the refraction
+* `Dlen`, `Dlenr`: Length of the day, without and with the refraction (dim.:
+  time, in SI: h)
+* `S0`: Solar constant: 1361 W/m² (dim.: power/area)
+* `dr2`: Square of the mean distance of the Sun over its distance on the day
+* `Qday`: Mean insolation of a day at the top of the atmosphere (dim.:
+  power/area, in SI: W/m²)
+* `Rain`: Rain rate (dim.: length/time, in SI: mm/h)
+* `Rmm`: Rain rate in mm/h, as a plain number
+* `dBZ`: Radar reflectivity, in decibels relative to 1 mm⁶/m³
+* `Zrad`: Radar reflectivity factor, in mm⁶/m³, as a plain number
+* `Λmp`: Slope of the distribution of the raindrops (dim.: 1/length, in SI:
+  1/mm)
+* `Ddr`: Diameter of a raindrop (dim.: length, in SI: mm)
+* `Ndr`: Number of raindrops per volume of air and per interval of diameter (in
+  SI: 1/(m³·mm))
+
+* References:
+  [1] O. A. Alduchov and R. E. Eskridge, *Improved Magnus' Form Approximation
+  of Saturation Vapor Pressure*, National Climatic Data Center, NOAA, report
+  DOE/ER/61011-T6, and J. Appl. Meteor. 35 (1996) 601-609 ;
+  [2] National Weather Service, formula sheets of the weather calculator,
+  *Mixing Ratio*, *Virtual Temperature*, *Relative Humidity and Dewpoint
+  Temperature from Temperature and Wet Bulb Temperature* and *Station
+  Pressure*, weather.gov/epz/wxcalc ;
+  [3] R. Stull, *Wet-Bulb Temperature from Relative Humidity and Air
+  Temperature*, J. Appl. Meteor. Climatol. 50 (2011),
+  doi:10.1175/JAMC-D-11-0143.1 ;
+  [4] National Weather Service, *Wind Chill Chart*,
+  weather.gov/safety/cold-wind-chill-chart, for the index of 2001 in °F and
+  mph, and Environment Canada for the same index in °C and km/h ;
+  [5] J. M. Masterton and F. A. Richardson, *Humidex: a method of quantifying
+  human discomfort due to excessive heat and humidity*, Environment Canada,
+  1979 ;
+  [6] *U.S. Standard Atmosphere, 1976*, NOAA, NASA and USAF, Washington,
+  1976 ;
+  [7] the formulas, the constants and the numerical examples of the other
+  entries are those of the articles *Scale height*, *Hypsometric equation*,
+  *Potential temperature*, *Lapse rate*, *Coriolis frequency*, *Geostrophic
+  wind*, *Rossby number*, *Log wind profile*, *Wind profile power law*,
+  *Betz's law*, *Beaufort scale*, *Position of the Sun*, *Sunrise equation*,
+  *Solar irradiance*, *Raindrop size distribution* and *dBZ (meteorology)* of
+  Wikipedia, read in December 2026.
+
+### Humidity
+
+The water vapor in the air: its saturation pressure, the relative humidity and
+the dew point, the mixing ratio and the other measures of the amount of vapor,
+the lightness of humid air, and the psychrometer.
+
+Entries: [Saturation Vapor Pressure](#saturation vapor pressure),
+[Dew Point](#dew point),
+[Mixing Ratio](#mixing ratio),
+[Virtual Temperature](#virtual temperature) and
+[Psychrometer](#psychrometer).
+
+#### Saturation Vapor Pressure
+
+The pressure of the water vapor in equilibrium with a plane surface of water or
+of ice, by the Magnus forms of Alduchov and Eskridge [1].
+
+* Main results: the saturation vapor pressures `es` over water and `esi` over
+  ice, from the air temperature `Tair`.
+* Step: `Tc`, the temperature in °C as a plain number.
+* Over water, the form is within 0.384 % of the reference formulations from −40
+  to 50 °C; below 0 °C, it is the pressure over supercooled water, the one that
+  meteorology uses for the relative humidity. Over ice, it is within 0.213 %
+  from −80 to 0 °C, and has no meaning above.
+* Over ice, the pressure is lower than over supercooled water: in a cloud that
+  holds both, the ice crystals grow and the droplets evaporate.
+
+* To calculate: `[Tc;es]` (Temperature; Saturation pressure over water) at 20 °C:
+```rpl
+Tair=20_°C
+@ Expecting [ Tc=20. es=23.33440 6231 hPa ]
+'ROOT(ⒺSaturation Vapor Pressure;[Tc;es];[1;1_hPa])'
+```
+
+* To calculate: `[Tc;es;esi]` (Temperature; Saturation pressures over supercooled water and over ice) at −20 °C:
+```rpl
+Tair=-20_°C
+@ Expecting [ Tc=-20. es=1.25783 82410 9 hPa esi=1.03126 44365 1 hPa ]
+'ROOT(ⒺSaturation Vapor Pressure;[Tc;es;esi];[1;1_hPa;1_hPa])'
+```
+
+#### Dew Point
+
+The relative humidity is the vapor pressure over its saturation value. The dew
+point is the temperature at which the air, cooled at constant pressure, becomes
+saturated.
+
+* Main results: the vapor pressure `ev` and the dew point `Tdp`, from the air
+  temperature `Tair` and the relative humidity `RH`, given as a fraction (0.5
+  for 50 %); or the relative humidity from the temperature and the dew point.
+* Steps: `Tc` and `Tdc`, the temperature and the dew point in °C as plain
+  numbers, and the saturation pressure `es`.
+
+* To calculate: `[Tc;es;ev;Tdc;Tdp]` (Temperature; Saturation and vapor pressures; Dew point) at 20 °C and 50 % of relative humidity:
+```rpl
+Tair=20_°C RH=0.5
+@ Expecting [ Tc=20. es=23.33440 6231 hPa ev=11.66720 31155 hPa Tdc=9.26110 66305 3 Tdp=9.26110 66305 3 °C ]
+'ROOT(ⒺDew Point;[Tc;es;ev;Tdc;Tdp];[1;1_hPa;1_hPa;1;1_°C])'
+```
+
+* To calculate: `[Tc;es;Tdc;ev;RH]` (Temperature; Saturation pressure; Dew point; Vapor pressure; Relative humidity) at 30 °C with a dew point of 15 °C:
+```rpl
+Tair=30_°C Tdp=15_°C
+@ Expecting [ Tc=30. es=42.36650 2513 hPa Tdc=15. ev=17.01982 81472 hPa RH=0.40172 84207 48 ]
+'ROOT(ⒺDew Point;[Tc;es;Tdc;ev;RH];[1;1_hPa;1;1_hPa;0.5])'
+```
+
+#### Mixing Ratio
+
+Three measures of the amount of water vapor: its mass per mass of dry air, per
+mass of humid air, and per volume.
+
+* Main results: the mixing ratio `wmix`, the specific humidity `qsp` and the
+  absolute humidity `ρvap`, from the air temperature `Tair`, the relative
+  humidity `RH` and the pressure `Pair`.
+* Steps: `Tc`, `es` and the vapor pressure `ev`, which can also be given instead
+  of the relative humidity.
+* The factor 621.97 g/kg is the ratio of the molar masses of water and of dry
+  air [2]. With a relative humidity of 1, `wmix` is the saturation mixing ratio.
+
+* To calculate: `[Tc;es;ev;wmix;qsp;ρvap]` (Temperature; Saturation and vapor pressures; Mixing ratio; Specific and absolute humidity) at 20 °C, 50 % and 1013.25 hPa:
+```rpl
+Tair=20_°C RH=0.5 Pair=1013.25_hPa
+@ Expecting [ Tc=20. es=23.33440 6231 hPa ev=11.66720 31155 hPa wmix=7.24518 26691 9 g/kg qsp=7.19306 75806 2 g/kg ρvap=8.62350 24581 3 g/m↑3 ]
+'ROOT(ⒺMixing Ratio;[Tc;es;ev;wmix;qsp;ρvap];[1;1_hPa;1_hPa;1_(g/kg);1_(g/kg);1_(g/m^3)])'
+```
+
+* To calculate: `[ev;qsp]` (Vapor pressure; Specific humidity) of air at 850 hPa with a mixing ratio of 10 g/kg:
+```rpl
+wmix=10_(g/kg) Pair=850_hPa
+@ Expecting [ ev=13.45000 55382 hPa qsp=9.90099 00990 1 g/kg ]
+'ROOT(ⒺMixing Ratio;[ev;qsp];[1_hPa;1_(g/kg)])'
+```
+
+#### Virtual Temperature
+
+Water vapor is lighter than dry air. The virtual temperature is the temperature
+that dry air would need to have the density of the humid air at the same
+pressure.
+
+* Main results: the virtual temperature `Tv` and the density `ρma` of the humid
+  air, from its temperature `Tair`, its vapor pressure `ev`, given by the Dew
+  Point entry, and its pressure `Pair`.
+* Step: `Tc`, the temperature in °C as a plain number.
+* With a vapor pressure of zero, `ρma` is the density of dry air, of molar mass
+  28.9644 g/mol [6].
+
+* To calculate: `[Tc;Tv;ρma]` (Temperature; Virtual temperature; Density) of air at 30 °C and 1000 hPa with a vapor pressure of 25 hPa:
+```rpl
+Tair=30_°C ev=25_hPa Pair=1000_hPa
+@ Expecting [ Tc=30. Tv=306.04232 9546 K ρma=1.13827 93372 3 kg/m↑3 ]
+'ROOT(ⒺVirtual Temperature;[Tc;Tv;ρma];[1;300_K;1_(kg/m^3)])'
+```
+
+* To calculate: `[Tc;Tv;ρma]` of dry air at the same temperature and pressure, which is 0.9 % denser:
+```rpl
+Tair=30_°C ev=0_hPa Pair=1000_hPa
+@ Expecting [ Tc=30. Tv=303.15 K ρma=1.14913 9568 kg/m↑3 ]
+'ROOT(ⒺVirtual Temperature;[Tc;Tv;ρma];[1;300_K;1_(kg/m^3)])'
+```
+
+#### Psychrometer
+
+A psychrometer is a pair of thermometers, one of which has its bulb kept wet:
+the evaporation cools it, all the more as the air is dry.
+
+* Main results: the vapor pressure `ev` and the relative humidity `RH`, from the
+  air temperature `Tair`, the wet-bulb temperature `Twb` and the pressure `Pair`
+  [2]; or the wet-bulb temperature from the relative humidity.
+* Steps: `Tc` and `Twc`, both temperatures in °C as plain numbers, and the
+  saturation pressure `es`.
+* The dew point then follows from the Dew Point entry.
+
+* To calculate: `[Tc;Twc;ev;es;RH]` (Temperatures; Vapor and saturation pressures; Relative humidity) for a dry bulb at 20 °C and a wet bulb at 13.7 °C, at 1013.25 hPa. The formula of Stull gives this wet-bulb temperature for 50 % [3]:
+```rpl
+Tair=20_°C Twb=13.7_°C Pair=1013.25_hPa
+@ Expecting [ Tc=20. Twc=13.7 ev=11.36821 20264 hPa es=23.33440 6231 hPa RH=0.48718 66853 55 ]
+'ROOT(ⒺPsychrometer;[Tc;Twc;ev;es;RH];[1;1;1_hPa;1_hPa;0.5])'
+```
+
+* To calculate: `[Tc;es;ev;Twc;Twb]` (Temperature; Saturation and vapor pressures; Wet-bulb temperature) at 30 °C and 40 % of relative humidity, at 1013.25 hPa:
+```rpl
+Tair=30_°C RH=0.4 Pair=1013.25_hPa
+@ Expecting [ Tc=30. es=42.36650 2513 hPa ev=16.94660 10052 hPa Twc=20.21292 81217 Twb=20.21292 81217 °C ]
+'ROOT(ⒺPsychrometer;[Tc;es;ev;Twc;Twb];[1;1_hPa;1_hPa;15;1_°C])'
+```
+
+### Comfort Indices
+
+The temperature that the body feels, in the wind of winter and in the humid heat
+of summer. The heat index of the National Weather Service, defined by pieces, is
+a program of the library.
+
+Entries: [Wind Chill](#wind chill) and
+[Humidex](#humidex).
+
+#### Wind Chill
+
+The wind chill index adopted by Canada and the United States in 2001: the
+temperature of calm air that would cool the bare skin of the face as fast as the
+wind does [4].
+
+* Main result: the wind chill `Twch`, from the air temperature `Tair` and the
+  wind speed `WS` at 10 m above the ground.
+* Steps: `Tc`, the temperature in °C, and `Vkh`, the wind speed in km/h, as
+  plain numbers.
+* The index is defined for a temperature of 10 °C (50 °F) or less, and a wind
+  above 4.8 km/h (3 mph).
+
+* To calculate: `[Tc;Vkh;Twch]` (Temperature; Wind speed; Wind chill) at −20 °C in a wind of 30 km/h. The source gives −33 [4]:
+```rpl
+Tair=-20_°C WS=30_km/h
+@ Expecting [ Tc=-20. Vkh=30 Twch=-32.56804 44763 °C ]
+'ROOT(ⒺWind Chill;[Tc;Vkh;Twch];[1;1;1_°C])'
+```
+
+* To calculate: `[Tc;Vkh;Twch]` at 0 °F in a wind of 15 mph. The source gives −19 °F [4]:
+```rpl
+Tair=0_°F WS=15_mph
+@ Expecting [ Tc=-17.77777 77778 Vkh=24.14016 Twch=-19.45106 74216 °F ]
+'ROOT(ⒺWind Chill;[Tc;Vkh;Twch];[1;1;1_°F])'
+```
+
+#### Humidex
+
+The humidex of the Canadian weather service: the temperature of dry air that
+would feel as warm as the humid air does [5].
+
+* Main result: the humidex `Hmdx`, from the air temperature `Tair` and the dew
+  point `Tdp`, given by the Dew Point entry.
+* Steps: `Tc` and `Tdc`, both temperatures in °C as plain numbers.
+* From 30 to 39, some discomfort; from 40 to 45, great discomfort; above 45,
+  danger.
+
+* To calculate: `[Tc;Tdc;Hmdx]` (Temperature; Dew point; Humidex) at 30 °C with a dew point of 15 °C. The source gives 34 [5]:
+```rpl
+Tair=30_°C Tdp=15_°C
+@ Expecting [ Tc=30. Tdc=15. Hmdx=33.96900 40506 °C ]
+'ROOT(ⒺHumidex;[Tc;Tdc;Hmdx];[1;1;1_°C])'
+```
+
+* To calculate: `[Tc;Tdc;Hmdx]` at 30 °C with a dew point of 25 °C. The source gives 42 [5]:
+```rpl
+Tair=30_°C Tdp=25_°C
+@ Expecting [ Tc=30. Tdc=25. Hmdx=42.33840 99159 °C ]
+'ROOT(ⒺHumidex;[Tc;Tdc;Hmdx];[1;1;1_°C])'
+```
+
+### Pressure & Stability
+
+The pressure along the vertical, its reduction to sea level, and the temperature
+of the air that rises: the potential temperature and the adiabatic lapse rates.
+The height of the cloud base is the [Cloud Base](#cloud base) entry of
+[Aeronautics](#aeronautics).
+
+Entries: [Hypsometric Equation](#hypsometric equation),
+[Barometric Formula](#barometric formula),
+[Sea Level Pressure](#sea level pressure),
+[Altimeter Setting](#altimeter setting),
+[Potential Temperature](#potential temperature) and
+[Lapse Rates](#lapse rates).
+
+#### Hypsometric Equation
+
+The thickness of a layer of air between two pressures depends only on its mean
+temperature: warm air takes more room.
+
+* Main results: the scale height `Hsc` and the thickness `Δz` of the layer
+  between the pressures `Plo` at its base and `Pup` at its top, from its mean
+  virtual temperature `Tvl`; or the pressure at a height above a level of known
+  pressure.
+* The scale height is the height over which the pressure is divided by e: 8 000
+  m at 273 K [7].
+
+* To calculate: `[Hsc;Δz]` (Scale height; Thickness) of the layer from 1000 to 500 hPa, with a mean virtual temperature of 0 °C:
+```rpl
+Tvl=0_°C Plo=1000_hPa Pup=500_hPa
+@ Expecting [ Hsc=7 995.58377 185 m Δz=5 542.11634 839 m ]
+'ROOT(ⒺHypsometric Equation;[Hsc;Δz];[1_m;1_m])'
+```
+
+* To calculate: `[Hsc;Pup]` (Scale height; Pressure) 1 500 m above a level at 1013.25 hPa, in air at 10 °C:
+```rpl
+Tvl=10_°C Plo=1013.25_hPa Δz=1500_m
+@ Expecting [ Hsc=8 288.30146 439 m Pup=845.51025 0909 hPa ]
+'ROOT(ⒺHypsometric Equation;[Hsc;Pup];[1_m;1_hPa])'
+```
+
+#### Barometric Formula
+
+The pressure at a height, in air whose temperature decreases steadily with the
+height.
+
+* Main result: the pressure `Pz` at the height `zh` above a level where the
+  pressure is `P0` and the temperature `T0`, with a lapse rate `Γenv`.
+* Step: the exponent `kb`. The number 34.1632 K/km is the standard gravity times
+  the molar mass of the air over the gas constant, with the values of the
+  standard atmosphere [6].
+* The standard atmosphere has 1013.25 hPa and 288.15 K at sea level, and 6.5
+  K/km up to 11 km.
+
+* To calculate: `[kb;Pz]` (Exponent; Pressure) at 11 km in the standard atmosphere. The standard gives 226.321 hPa [6]:
+```rpl
+P0=1013.25_hPa T0=288.15_K Γenv=6.5_K/km zh=11_km
+@ Expecting [ kb=5.25587 69230 8 Pz=226.32058 7465 hPa ]
+'ROOT(ⒺBarometric Formula;[kb;Pz];[1;1_hPa])'
+```
+
+* To calculate: `[kb;zh]` (Exponent; Height) of the level at 700 hPa, above a ground at 1000 hPa and 25 °C, with the standard lapse rate:
+```rpl
+P0=1000_hPa T0=25_°C Γenv=6.5_K/km Pz=700_hPa
+@ Expecting [ kb=5.25587 69230 8 zh=3.00951 23643 9 km ]
+'ROOT(ⒺBarometric Formula;[kb;zh];[1;1_km])'
+```
+
+#### Sea Level Pressure
+
+The pressures of the weather map are reduced to sea level, to compare stations
+at different elevations: the weight of a column of air, from the station down to
+sea level, is added.
+
+* Main result: the sea level pressure `Psl`, from the pressure `Pair` and the
+  temperature `Tair` at the station, of elevation `Hstn`.
+* Steps: `Tc`; the mean temperature `Tmn` of the column, with the standard lapse
+  rate of 6.5 K/km; its scale height `Hsc`.
+* The weather services use the mean of the temperature over the last 12 hours,
+  and a correction for the humidity: their reduction differs slightly.
+
+* To calculate: `[Tc;Tmn;Hsc;Psl]` (Temperature; Mean temperature; Scale height; Sea level pressure) for a station at 1 609 m, where the pressure is 835 hPa and the temperature 10 °C:
+```rpl
+Pair=835_hPa Tair=10_°C Hstn=1609_m
+@ Expecting [ Tc=10. Tmn=288.37925 K Hsc=8 441.37086 377 m Psl=1 010.33837 22 hPa ]
+'ROOT(ⒺSea Level Pressure;[Tc;Tmn;Hsc;Psl];[1;300_K;1_m;1_hPa])'
+```
+
+* To calculate: `[Tc;Tmn;Hsc;Pair]` (Temperature; Mean temperature; Scale height; Station pressure) at 500 m and 20 °C, under a sea level pressure of 1020 hPa:
+```rpl
+Psl=1020_hPa Tair=20_°C Hstn=500_m
+@ Expecting [ Tc=20. Tmn=294.775 K Hsc=8 628.58578 197 m Pair=962.57403 5115 hPa ]
+'ROOT(ⒺSea Level Pressure;[Tc;Tmn;Hsc;Pair];[1;300_K;1_m;1_hPa])'
+```
+
+#### Altimeter Setting
+
+The altimeter setting is the pressure that makes an altimeter on the ground show
+the elevation of the station: a reduction to sea level through the standard
+atmosphere, whatever the temperature.
+
+* Main result: the station pressure `Pair`, from the altimeter setting `QNH` and
+  the elevation `Hstn` of the station [2]; or the altimeter setting from the
+  station pressure.
+
+* To calculate: `Pair` (Station pressure) at 5 000 ft, for an altimeter setting of 30.00 inHg:
+```rpl
+QNH=30_inHg Hstn=5000_ft
+@ Expecting Pair=24.95881 53325 inHg
+'ROOT(ⒺAltimeter Setting;Pair;1_inHg)'
+```
+
+* To calculate: `QNH` (Altimeter setting) for a station at 1 500 m where the pressure is 850 hPa:
+```rpl
+Pair=850_hPa Hstn=1500_m
+@ Expecting QNH=1 018.67598 471 hPa
+'ROOT(ⒺAltimeter Setting;QNH;1_hPa)'
+```
+
+#### Potential Temperature
+
+The temperature that the air would have if it were brought to 1000 hPa without
+exchanging heat. Dry air that rises or sinks keeps its potential temperature.
+
+* Main result: the potential temperature `θpt`, from the temperature `Tair` and
+  the pressure `Pair` of the air; or the temperature that the air takes at
+  another pressure.
+* Step: `Tc`, the temperature in °C as a plain number.
+* A layer is stable when its potential temperature increases with the height.
+
+* To calculate: `[Tc;θpt]` (Temperature; Potential temperature) of air at 0 °C and 700 hPa:
+```rpl
+Tair=0_°C Pair=700_hPa
+@ Expecting [ Tc=0 θpt=302.48452 7925 K ]
+'ROOT(ⒺPotential Temperature;[Tc;θpt];[1;300_K])'
+```
+
+* To calculate: `[Tc;Tair]` (Temperature) of air with a potential temperature of 300 K, brought to 850 hPa:
+```rpl
+θpt=300_K Pair=850_hPa
+@ Expecting [ Tc=13.22497 71032 Tair=13.22497 71032 °C ]
+'ROOT(ⒺPotential Temperature;[Tc;Tair];[1;1_°C])'
+```
+
+#### Lapse Rates
+
+The cooling of the air that rises: 9.8 K/km as long as it is not saturated, and
+less in a cloud, where the condensation releases heat.
+
+* Main results: the dry adiabatic lapse rate `Γdry` and the saturated adiabatic
+  lapse rate `Γsat`, from the temperature `Tair` and the pressure `Pair` of the
+  saturated air.
+* Steps: `Tc` and `TK`, the temperature in °C and in K as plain numbers; the
+  saturation pressure `es`; the saturation mixing ratio `rsat`, as a fraction.
+* The numbers are the gravity, 9.8067 m/s², the heat of vaporization of water, 2
+  501 000 J/kg, the heat capacity of dry air, 1003.5 J/(kg·K), and the gas
+  constants of dry air and of water vapor, 287 and 461.5 J/(kg·K) [7].
+* A layer whose temperature decreases faster than `Γdry` is unstable; slower
+  than `Γsat`, it is stable; between the two, it is unstable only for saturated
+  air.
+
+* To calculate: `[Tc;TK;es;rsat;Γdry;Γsat]` (Temperatures; Saturation pressure and mixing ratio; Dry and saturated lapse rates) at 20 °C and 1000 hPa:
+```rpl
+Tair=20_°C Pair=1000_hPa
+@ Expecting [ Tc=20. TK=293.15 es=23.33440 6231 hPa rsat=0.01486 07678 7 Γdry=9.77249 62630 8 K/km Γsat=4.22398 75048 4 K/km ]
+'ROOT(ⒺLapse Rates;[Tc;TK;es;rsat;Γdry;Γsat];[1;1;1_hPa;1;1_(K/km);1_(K/km)])'
+```
+
+* To calculate: `[Tc;TK;es;rsat;Γdry;Γsat]` at −20 °C and 500 hPa, where the air holds little vapor: the saturated lapse rate comes close to the dry one:
+```rpl
+Tair=-20_°C Pair=500_hPa
+@ Expecting [ Tc=-20. TK=253.15 es=1.25783 82410 9 hPa rsat=1.56869 71063 3⁳⁻³ Γdry=9.77249 62630 8 K/km Γsat=7.74094 39249 7 K/km ]
+'ROOT(ⒺLapse Rates;[Tc;TK;es;rsat;Γdry;Γsat];[1;1;1_hPa;1;1_(K/km);1_(K/km)])'
+```
+
+### Wind
+
+The wind of the weather map, from the pressure gradient and the rotation of the
+Earth; the increase of the wind with the height above the ground; its power; and
+the Beaufort scale.
+
+Entries: [Geostrophic Wind](#geostrophic wind),
+[Rossby Number](#rossby number),
+[Log Wind Profile](#log wind profile),
+[Wind Power Law](#wind power law),
+[Wind Power](#wind power) and
+[Beaufort Scale](#beaufort scale).
+
+#### Geostrophic Wind
+
+Away from the ground and from the equator, the wind blows along the isobars, at
+the speed for which the Coriolis force balances the pressure gradient.
+
+* Main results: the Coriolis parameter `fcor` at the latitude `lat`, and the
+  geostrophic wind `Vgeo` for a pressure difference `ΔP` over a distance `Δn`
+  across the isobars, in air of density `ρa`.
+* In the northern hemisphere, the wind leaves the low pressures on its left.
+  Near the ground, the friction slows it down and turns it toward the low
+  pressures.
+
+* To calculate: `[fcor;Vgeo]` (Coriolis parameter; Geostrophic wind) at 45° of latitude, for isobars 4 hPa apart drawn 400 km apart:
+```rpl
+lat=45_° ΔP=4_hPa Δn=400_km ρa=1.2_kg/m^3
+@ Expecting [ fcor=1.03125 86718 2⁳⁻⁴ s⁻¹ Vgeo=8.08074 01295 8 m/s ]
+'ROOT(ⒺGeostrophic Wind;[fcor;Vgeo];[1_(1/s);1_(m/s)])'
+```
+
+* To calculate: `[fcor;Δn]` (Coriolis parameter; Distance between isobars 4 hPa apart) for a geostrophic wind of 50 knots at 60° of latitude:
+```rpl
+lat=60_° ΔP=4_hPa Vgeo=50_knot ρa=1.2_kg/m^3
+@ Expecting [ fcor=1.26302 87693 9⁳⁻⁴ s⁻¹ Δn=102.60228 1096 km ]
+'ROOT(ⒺGeostrophic Wind;[fcor;Δn];[1_(1/s);1_km])'
+```
+
+#### Rossby Number
+
+The Rossby number compares the inertia of a flow with the Coriolis force: small,
+the rotation of the Earth governs the flow; large, it does not matter.
+
+* Main result: the Rossby number `Ro`, from the speed `Ucar` and the size `Lcar`
+  that are characteristic of the flow, and the latitude `lat`.
+* It is about 0.1 to 1 for the low-pressure systems, and about 1 000 for a
+  tornado [7].
+
+* To calculate: `[fcor;Ro]` (Coriolis parameter; Rossby number) of a depression of 1 000 km with winds of 10 m/s, at 45° of latitude:
+```rpl
+lat=45_° Ucar=10_m/s Lcar=1000_km
+@ Expecting [ fcor=1.03125 86718 2⁳⁻⁴ s⁻¹ Ro=0.09696 88815 55 ]
+'ROOT(ⒺRossby Number;[fcor;Ro];[1_(1/s);1])'
+```
+
+* To calculate: `[fcor;Ro]` of a tornado of 100 m with winds of 50 m/s, at 35° of latitude:
+```rpl
+lat=35_° Ucar=50_m/s Lcar=100_m
+@ Expecting [ fcor=8.36515 34630 3⁳⁻⁵ s⁻¹ Ro=5 977.17665 563 ]
+'ROOT(ⒺRossby Number;[fcor;Ro];[1_(1/s);1])'
+```
+
+#### Log Wind Profile
+
+Near the ground, in a neutral atmosphere, the wind speed grows as the logarithm
+of the height, the faster as the ground is rough.
+
+* Main results: the wind speed `WS2` at the height `z2`, from the speed `WS1`
+  measured at the height `z1`, and the friction velocity `ufr`, over a ground of
+  roughness length `z0` and of zero-plane displacement `dzp`.
+* The roughness length is 0.001 to 0.005 m over snow or desert, 0.01 to 0.05 m
+  over grassland, 0.1 to 0.25 m over crops, and 0.5 to 1 m over a forest. The
+  displacement is zero over low vegetation, and two thirds to three quarters of
+  the height of the obstacles over a forest or a town [7].
+* The profile holds in the lowest 100 m.
+
+* To calculate: `[WS2;ufr]` (Wind speed; Friction velocity) at 80 m over grassland, with 5 m/s measured at 10 m:
+```rpl
+WS1=5_m/s z1=10_m z2=80_m z0=0.03_m dzp=0_m
+@ Expecting [ WS2=6.78980 06170 2 m/s ufr=0.35289 19848 28 m/s ]
+'ROOT(ⒺLog Wind Profile;[WS2;ufr];[1_(m/s);1_(m/s)])'
+```
+
+* To calculate: `[WS2;ufr]` at 60 m over a forest of 30 m, with 4 m/s measured at 40 m:
+```rpl
+WS1=4_m/s z1=40_m z2=60_m z0=1_m dzp=20_m
+@ Expecting [ WS2=4.92551 28526 4 m/s ufr=0.54744 54491 4 m/s ]
+'ROOT(ⒺLog Wind Profile;[WS2;ufr];[1_(m/s);1_(m/s)])'
+```
+
+#### Wind Power Law
+
+The engineers of wind power prefer a power law to the logarithm: it needs one
+number only, the exponent.
+
+* Main result: the wind speed `WS2` at the height `z2`, from the speed `WS1` at
+  the height `z1` and the exponent `αw`; or the exponent from two measurements.
+* In a neutral atmosphere, the exponent is about 1/7, or 0.143, over open land,
+  and 0.11 over open water [7].
+
+* To calculate: `WS2` (Wind speed) at 80 m over open land, with 5 m/s measured at 10 m:
+```rpl
+WS1=5_m/s z1=10_m z2=80_m αw=0.143
+@ Expecting WS2=6.73150 03463 8 m/s
+'ROOT(ⒺWind Power Law;WS2;1_(m/s))'
+```
+
+* To calculate: `αw` (Exponent) of a site where the wind is 5 m/s at 10 m and 7 m/s at 80 m:
+```rpl
+WS1=5_m/s z1=10_m WS2=7_m/s z2=80_m
+@ Expecting αw=0.16180 89423 9
+'ROOT(ⒺWind Power Law;αw;0.2)'
+```
+
+#### Wind Power
+
+The power of the wind through the disk of a rotor grows as the cube of its
+speed. A turbine cannot take more than 16/27 of it, the limit of Betz.
+
+* Main results: the area `Arot` swept by a rotor of diameter `Drot`, the power
+  `Pwd` of the wind of speed `WS` through it, in air of density `ρa`, the limit
+  of Betz `Pbetz`, and the power `Ptb` of a turbine of power coefficient `Cpw`.
+* The large modern turbines reach a power coefficient of 0.45 to 0.50 [7].
+
+* To calculate: `[Arot;Pwd;Pbetz;Ptb]` (Swept area; Power of the wind; Limit of Betz; Power of the turbine) for a rotor of 100 m in a wind of 10 m/s, with a power coefficient of 0.45:
+```rpl
+Drot=100_m WS=10_m/s ρa=1.225_kg/m^3 Cpw=0.45
+@ Expecting [ Arot=7 853.98163 397 m↑2 Pwd=4 810.56375 081 kW Pbetz=2 850.70444 492 kW Ptb=2 164.75368 786 kW ]
+'ROOT(ⒺWind Power;[Arot;Pwd;Pbetz;Ptb];[1_m^2;1_kW;1_kW;1_kW])'
+```
+
+* To calculate: `[Arot;Pwd;Pbetz;Cpw]` (Swept area; Power of the wind; Limit of Betz; Power coefficient) of a turbine of 80 m that delivers 2 MW in a wind of 12 m/s:
+```rpl
+Drot=80_m WS=12_m/s ρa=1.225_kg/m^3 Ptb=2000_kW
+@ Expecting [ Arot=5 026.54824 574 m↑2 Pwd=5 320.09866 33 kW Pbetz=3 152.65105 973 kW Cpw=0.37593 28776 74 ]
+'ROOT(ⒺWind Power;[Arot;Pwd;Pbetz;Cpw];[1_m^2;1_kW;1_kW;0.5])'
+```
+
+#### Beaufort Scale
+
+The scale of Admiral Beaufort, from 0 for a calm to 12 for a hurricane, and the
+empirical relation that gives the wind speed at 10 m above the sea.
+
+* Main result: the wind speed `WS` for a Beaufort number `Bft`; or the Beaufort
+  number, to be rounded, for a wind speed.
+* Force 4, moderate breeze, starts at 11 knots; force 6, strong breeze, at 22;
+  force 8, gale, at 34; force 10, storm, at 48; force 12, hurricane, at 64 knots
+  [7].
+
+* To calculate: `WS` (Wind speed) for a Beaufort number of 9.5, the limit between forces 9 and 10. The source gives 24.5 m/s [7]:
+```rpl
+Bft=9.5
+@ Expecting WS=24.47888 80058 m/s
+'ROOT(ⒺBeaufort Scale;WS;1_(m/s))'
+```
+
+* To calculate: `Bft` (Beaufort number) for a wind of 50 knots: force 10:
+```rpl
+WS=50_knot
+@ Expecting Bft=9.81901 98724 1
+'ROOT(ⒺBeaufort Scale;Bft;5)'
+```
+
+### Sun & Rain
+
+The height of the Sun and the length of the day through the year, the energy
+that the Sun brings to the top of the atmosphere, and the rain seen by a weather
+radar.
+
+Entries: [Solar Declination](#solar declination),
+[Sun Elevation](#sun elevation),
+[Day Length](#day length),
+[Insolation](#insolation),
+[Radar Rain Rate](#radar rain rate) and
+[Raindrop Sizes](#raindrop sizes).
+
+#### Solar Declination
+
+The declination of the Sun, its angular distance north of the celestial equator,
+from the day of the year.
+
+* Main result: the declination `δsun` for the day `Nday` of the year, counted
+  from 1 on January 1.
+* The error is less than 0.2° [7]. The numbers are the sine of the obliquity,
+  23.44°, the mean motion of the Earth, 0.98565° per day, and its equation of
+  the center, 1.914°.
+
+* To calculate: `δsun` (Declination) on June 21, day 172:
+```rpl
+Nday=172
+@ Expecting δsun=23.43994 27625 °
+'ROOT(ⒺSolar Declination;δsun;1_°)'
+```
+
+* To calculate: `δsun` on November 1, day 305:
+```rpl
+Nday=305
+@ Expecting δsun=-14.43357 27301 °
+'ROOT(ⒺSolar Declination;δsun;1_°)'
+```
+
+#### Sun Elevation
+
+The height of the Sun above the horizon, at solar noon and at any other time of
+the day.
+
+* Main results: the elevation `hnoon` of the Sun at solar noon and its elevation
+  `hsun` at the hour angle `Hang`, from the latitude `lat` and the declination
+  `δsun`, given by the Solar Declination entry.
+* The hour angle is 15° per hour from solar noon. The refraction of the
+  atmosphere is neglected.
+* The form of `hnoon` holds where the Sun culminates in the south, north of the
+  tropics.
+
+* To calculate: `[hnoon;hsun]` (Elevation at noon; Elevation) of the Sun at the latitude of Montréal, at the summer solstice, 3 hours after solar noon:
+```rpl
+lat=45.5_° δsun=23.44_° Hang=45_°
+@ Expecting [ hnoon=67.94 ° hsun=47.59875 90577 ° ]
+'ROOT(ⒺSun Elevation;[hnoon;hsun];[1_°;1_°])'
+```
+
+* To calculate: `[hnoon;hsun]` at the winter solstice, 2 hours before solar noon:
+```rpl
+lat=45.5_° δsun=-23.44_° Hang=-30_°
+@ Expecting [ hnoon=21.06 ° hsun=15.85421 41119 ° ]
+'ROOT(ⒺSun Elevation;[hnoon;hsun];[1_°;1_°])'
+```
+
+#### Day Length
+
+The time between sunrise and sunset, from the latitude and the declination of
+the Sun.
+
+* Main results: the hour angle `H0` of the sunset and the length `Dlen` of the
+  day, for the center of the Sun on a horizon without atmosphere; the same,
+  `H0r` and `Dlenr`, for the upper limb of the Sun seen through the refraction,
+  0.833° below the horizon [7].
+* Beyond the polar circles, the Sun does not rise or does not set for a part of
+  the year: the equations then have no solution.
+
+* To calculate: `[H0;Dlen;H0r;Dlenr]` (Hour angle of the sunset; Length of the day; The same with the refraction) at the latitude of Montréal, at the summer solstice:
+```rpl
+lat=45.5_° δsun=23.44_°
+@ Expecting [ H0=116.18058 3095 ° Dlen=15.49074 44127 h H0r=117.63317 7871 ° Dlenr=15.68442 37161 h ]
+'ROOT(ⒺDay Length;[H0;Dlen;H0r;Dlenr];[1_°;1_h;1_°;1_h])'
+```
+
+* To calculate: `[H0;Dlen;H0r;Dlenr]` at the winter solstice:
+```rpl
+lat=45.5_° δsun=-23.44_°
+@ Expecting [ H0=63.81941 6905 ° Dlen=8.50925 55873 4 h H0r=65.25412 29173 ° Dlenr=8.70054 97223 1 h ]
+'ROOT(ⒺDay Length;[H0;Dlen;H0r;Dlenr];[1_°;1_h;1_°;1_h])'
+```
+
+#### Insolation
+
+The power that the Sun brings to a horizontal surface at the top of the
+atmosphere, averaged over the 24 hours of a day.
+
+* Main result: the mean insolation `Qday` of the day, from the latitude `lat`,
+  the declination `δsun`, the solar constant `S0`, 1361 W/m², and the factor
+  `dr2`, the square of the mean distance of the Sun over its distance on that
+  day: 1.034 in early January, 0.967 in early July [7].
+* Step: the hour angle `H0` of the sunset.
+* Over the whole Earth and the whole year, the mean is a quarter of the solar
+  constant, 340 W/m².
+
+* To calculate: `[H0;Qday]` (Hour angle of the sunset; Mean insolation) at the latitude of Montréal, at the summer solstice:
+```rpl
+lat=45.5_° δsun=23.44_° S0=1361_W/m^2 dr2=0.967
+@ Expecting [ H0=116.18058 3095 ° Qday=482.77116 5395 W/m↑2 ]
+'ROOT(ⒺInsolation;[H0;Qday];[1_°;1_(W/m^2)])'
+```
+
+* To calculate: `[H0;Qday]` at the equator, at an equinox, at the mean distance of the Sun:
+```rpl
+lat=0_° δsun=0_° S0=1361_W/m^2 dr2=1
+@ Expecting [ H0=90. ° Qday=433.21975 5096 W/m↑2 ]
+'ROOT(ⒺInsolation;[H0;Qday];[1_°;1_(W/m^2)])'
+```
+
+#### Radar Rain Rate
+
+A weather radar measures the reflectivity of the rain. The relation of Marshall
+and Palmer turns it into a rain rate.
+
+* Main results: the rain rate `Rain` for a reflectivity `dBZ`, in decibels; or
+  the reflectivity for a rain rate.
+* Steps: `Rmm`, the rain rate in mm/h as a plain number, and `Zrad`, the
+  reflectivity factor in mm⁶/m³.
+* The relation is for the widespread rain of the middle latitudes; showers and
+  snow follow other relations.
+
+* To calculate: `[Zrad;Rmm;Rain]` (Reflectivity factor; Rain rate) for 40 dBZ. The source gives 11.53 mm/h [7]:
+```rpl
+dBZ=40
+@ Expecting [ Zrad=10 000 Rmm=11.53071 53908 Rain=11.53071 53908 mm/h ]
+'ROOT(ⒺRadar Rain Rate;[Zrad;Rmm;Rain];[1;1;1_(mm/h)])'
+```
+
+* To calculate: `[Rmm;Zrad;dBZ]` (Rain rate; Reflectivity factor; Reflectivity) of a heavy rain of 25 mm/h:
+```rpl
+Rain=25_mm/h
+@ Expecting [ Rmm=25 Zrad=34 493.24153 65 dBZ=45.37734 00954 ]
+'ROOT(ⒺRadar Rain Rate;[Rmm;Zrad;dBZ];[1;1;30])'
+```
+
+#### Raindrop Sizes
+
+The distribution of Marshall and Palmer: the number of raindrops decreases
+exponentially with their diameter, the slower as the rain is heavy.
+
+* Main results: the slope `Λmp` of the distribution for a rain rate `Rain`, and
+  the number `Ndr` of drops of diameter `Ddr`, per cubic meter of air and per
+  millimeter of diameter [7].
+* Step: `Rmm`, the rain rate in mm/h as a plain number.
+
+* To calculate: `[Rmm;Λmp;Ndr]` (Rain rate; Slope; Number of drops) of 2 mm in a rain of 10 mm/h:
+```rpl
+Rain=10_mm/h Ddr=2_mm
+@ Expecting [ Rmm=10 Λmp=2.52803 95076 3 mm⁻¹ Ndr=50.96391 35793 (m↑3·mm)⁻¹ ]
+'ROOT(ⒺRaindrop Sizes;[Rmm;Λmp;Ndr];[1;1_(1/mm);1_(1/(m^3*mm))])'
+```
+
+* To calculate: `[Rmm;Λmp;Ndr]` of 2 mm in a drizzle of 1 mm/h:
+```rpl
+Rain=1_mm/h Ddr=2_mm
+@ Expecting [ Rmm=1 Λmp=4.1 mm⁻¹ Ndr=2.19722 85597 8 (m↑3·mm)⁻¹ ]
+'ROOT(ⒺRaindrop Sizes;[Rmm;Λmp;Ndr];[1;1_(1/mm);1_(1/(m^3*mm))])'
+```

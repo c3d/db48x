@@ -2864,6 +2864,150 @@ static const cstring basic_equations[] =
     "  '(ngst-1)·2·(WoS_Pa)=Kgust·(1.225_(kg/m^3))·(Ude_(ft/s))·(EAS_knot)·CLα' "
     "}",
 
+    // ------------------------------------------------------------------------
+    "Meteorology", nullptr,
+    // ------------------------------------------------------------------------
+    // Humidity, comfort indices, pressure and stability, wind, sun and rain.
+    // Pressures are in hPa. The empirical formulas take temperatures in °C as
+    // plain numbers: one step converts each of them, as in Aeronautics. The
+    // relative humidity RH is a fraction. Saturation vapor pressure: Magnus
+    // forms of Alduchov and Eskridge, over water (-40 to 50 °C) and over ice.
+    // Dry air: 28.9644 g/mol, as in the U.S. Standard Atmosphere 1976.
+    "Meteorology/Humidity", nullptr,
+    "Saturation Vapor Pressure",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(esi_hPa)=(6.1121_hPa)·EXP(22.587·Tc/(Tc+273.86))' "
+    "}",
+    "Dew Point",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "  '(ev_hPa)=(6.1094_hPa)·EXP(17.625·Tdc/(Tdc+243.04))' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "}",
+    "Mixing Ratio",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "  '(wmix_(g/kg))=(621.97_(g/kg))·(ev_hPa)/((Pair_hPa)-(ev_hPa))' "
+    "  '(qsp_(g/kg))=(621.97_(g/kg))·(ev_hPa)/((Pair_hPa)-0.37803·(ev_hPa))' "
+    "  '(ρvap_(g/m^3))=(ev_Pa)·(18.01528_(g/mol))/(ⒸR·(Tair_K))' "
+    "}",
+    "Virtual Temperature",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(Tv_K)=(1_K)·(Tc+273.15)/(1-0.37803·(ev_hPa)/(Pair_hPa))' "
+    "  '(ρma_(kg/m^3))=(Pair_Pa)·(28.9644_(g/mol))/(ⒸR·(Tv_K))' "
+    "}",
+    // One equation holds the saturation pressure at the wet bulb, so that
+    // the solver finds the wet-bulb temperature from the vapor pressure
+    "Psychrometer",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Twc=(Twb_K)/(1_K)-273.15' "
+    "  '(ev_hPa)=(6.1094_hPa)·EXP(17.625·Twc/(Twc+243.04))-0.00066·(1+0.00115·Twc)·(Pair_hPa)·(Tc-Twc)' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "}",
+    "Meteorology/Comfort Indices", nullptr,
+    // Index of 2001, in its Canadian form: °C and km/h at 10 m
+    "Wind Chill",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Vkh=(WS_(km/h))/(1_(km/h))' "
+    "  '(Twch_°C)=(1_°C)·(13.12+0.6215·Tc-11.37·Vkh^0.16+0.3965·Tc·Vkh^0.16)' "
+    "}",
+    "Humidex",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "  '(Hmdx_°C)=(1_°C)·(Tc+0.5555·(6.11·EXP(5417.7530·(1/273.16-1/(Tdc+273.15)))-10))' "
+    "}",
+    "Meteorology/Pressure & Stability", nullptr,
+    "Hypsometric Equation",  "{ "
+    "  '(Hsc_m)=ⒸR·(Tvl_K)/((28.9644_(g/mol))·Ⓒg)' "
+    "  '(Δz_m)=(Hsc_m)·LN((Plo_hPa)/(Pup_hPa))' "
+    "}",
+    // 34.1632 K/km = g0·M0/R* of the U.S. Standard Atmosphere 1976
+    "Barometric Formula",  "{ "
+    "  'kb=34.1632/((Γenv_(K/km))/(1_(K/km)))' "
+    "  '(Pz_hPa)=(P0_hPa)·(1-(Γenv_(K/km))·(zh_km)/(T0_K))^kb' "
+    "}",
+    "Sea Level Pressure",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(Tmn_K)=(1_K)·(Tc+273.15)+(3.25_(K/km))·(Hstn_km)' "
+    "  '(Hsc_m)=ⒸR·(Tmn_K)/((28.9644_(g/mol))·Ⓒg)' "
+    "  '(Psl_hPa)=(Pair_hPa)·EXP((Hstn_m)/(Hsc_m))' "
+    "}",
+    "Altimeter Setting",  "{ "
+    "  '(Pair_hPa)=(QNH_hPa)·((288-0.0065·(Hstn_m)/(1_m))/288)^5.2561' "
+    "}",
+    "Potential Temperature",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(θpt_K)=(1_K)·(Tc+273.15)·((1000_hPa)/(Pair_hPa))^0.286' "
+    "}",
+    // Plain numbers: g = 9.8067 m/s², Hv = 2501000 J/kg, cpd = 1003.5,
+    // Rsd = 287 and Rsw = 461.5 J/(kg·K); 9806.7 is g in m/s² per km
+    "Lapse Rates",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'TK=Tc+273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  'rsat=0.622·(es_hPa)/((Pair_hPa)-(es_hPa))' "
+    "  '(Γdry_(K/km))=(9806.7_(K/km))/1003.5' "
+    "  '(Γsat_(K/km))=(9806.7_(K/km))·(1+2501000·rsat/(287·TK))/(1003.5+2501000^2·rsat/(461.5·(TK)^2))' "
+    "}",
+    "Meteorology/Wind", nullptr,
+    "Geostrophic Wind",  "{ "
+    "  '(fcor_(1/s))=2·(7.2921E-5_(1/s))·SIN(lat_°)' "
+    "  '(Vgeo_(m/s))=(ΔP_Pa)/((fcor_(1/s))·(ρa_(kg/m^3))·(Δn_m))' "
+    "}",
+    "Rossby Number",  "{ "
+    "  '(fcor_(1/s))=2·(7.2921E-5_(1/s))·SIN(lat_°)' "
+    "  'Ro·(Lcar_m)·(fcor_(1/s))=(Ucar_(m/s))' "
+    "}",
+    "Log Wind Profile",  "{ "
+    "  '(WS2_(m/s))·LN(((z1_m)-(dzp_m))/(z0_m))=(WS1_(m/s))·LN(((z2_m)-(dzp_m))/(z0_m))' "
+    "  '(ufr_(m/s))·LN(((z1_m)-(dzp_m))/(z0_m))=0.41·(WS1_(m/s))' "
+    "}",
+    "Wind Power Law",  "{ "
+    "  '(WS2_(m/s))=(WS1_(m/s))·((z2_m)/(z1_m))^αw' "
+    "}",
+    "Wind Power",  "{ "
+    "  '(Arot_m^2)=Ⓒπ·(Drot_m)^2/4' "
+    "  '(Pwd_kW)=0.5·(ρa_(kg/m^3))·(Arot_m^2)·(WS_(m/s))^3' "
+    "  '(Pbetz_kW)=(16/27)·(Pwd_kW)' "
+    "  '(Ptb_kW)=Cpw·(Pwd_kW)' "
+    "}",
+    "Beaufort Scale",  "{ "
+    "  '(WS_(m/s))=(0.836_(m/s))·Bft^1.5' "
+    "}",
+    "Meteorology/Sun & Rain", nullptr,
+    "Solar Declination",  "{ "
+    "  '(δsun_°)=-ASIN(0.39779·COS((0.98565_°)·(Nday+10)+(1.914_°)·SIN((0.98565_°)·(Nday-2))))' "
+    "}",
+    "Sun Elevation",  "{ "
+    "  '(hnoon_°)=90_°-(lat_°)+(δsun_°)' "
+    "  '(hsun_°)=ASIN(SIN(lat_°)·SIN(δsun_°)+COS(lat_°)·COS(δsun_°)·COS(Hang_°))' "
+    "}",
+    // Explicit forms with ACOS: one root only, between 0° and 180°
+    "Day Length",  "{ "
+    "  '(H0_°)=ACOS(-TAN(lat_°)·TAN(δsun_°))' "
+    "  '(Dlen_h)=2·(H0_°)/(15_°/h)' "
+    "  '(H0r_°)=ACOS((SIN(-0.833_°)-SIN(lat_°)·SIN(δsun_°))/(COS(lat_°)·COS(δsun_°)))' "
+    "  '(Dlenr_h)=2·(H0r_°)/(15_°/h)' "
+    "}",
+    "Insolation",  "{ "
+    "  '(H0_°)=ACOS(-TAN(lat_°)·TAN(δsun_°))' "
+    "  '(Qday_(W/m^2))=(S0_(W/m^2))/Ⓒπ·dr2·((H0_r)/(1_r)·SIN(lat_°)·SIN(δsun_°)+COS(lat_°)·COS(δsun_°)·SIN(H0_°))' "
+    "}",
+    "Radar Rain Rate",  "{ "
+    "  'Rmm=(Rain_(mm/h))/(1_(mm/h))' "
+    "  'Zrad=200·Rmm^1.6' "
+    "  'Zrad=10^(dBZ/10)' "
+    "}",
+    "Raindrop Sizes",  "{ "
+    "  'Rmm=(Rain_(mm/h))/(1_(mm/h))' "
+    "  '(Λmp_(1/mm))=(4.1_(1/mm))·Rmm^-0.21' "
+    "  '(Ndr_(1/(m^3*mm)))=(8000_(1/(m^3*mm)))·EXP(-(Λmp_(1/mm))·(Ddr_mm))' "
+    "}",
+
     // As of 24-11-12: Total 695 vars, 614 eqns, 163 sims in 18 sections (eqns: 614/315=1.95; vars: 693/397=1.75 )
     // As of 24-12-11: Total 724 vars, 644 eqns, 182 sims in 158 subsections, 18 sections (644/315=2.04; 724/397=1.82)
     // As of 24-12-18: Total 725 vars, 669 eqns, 188 sims in 158 subsections, 18 sections (669/315=2.12; 725/397=1.83)

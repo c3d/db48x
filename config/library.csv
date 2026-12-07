@@ -747,3 +747,8 @@
 	"PendulumG",	"=/library/Phyphox/PendulumG.48s"
 	"SensorPeriod",	"=/library/Phyphox/SensorPeriod.48s"
 	"PendulumData",	"=/library/Phyphox/PendulumData.48s"
+
+"Meteorology"
+
+	"HeatIndex",	"=/library/Meteorology/HeatIndex.48s"
+	"WetBulb",	"=/library/Meteorology/WetBulb.48s"
