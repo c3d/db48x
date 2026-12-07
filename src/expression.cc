@@ -2947,8 +2947,12 @@ EVAL_BODY(funcall)
 //   Function calls get evaluated immediately
 // ----------------------------------------------------------------------------
 {
+    // Building the arguments allocates memory, which may run the garbage
+    // collector and move this function call: keep a pointer that it updates
+    funcall_g self = o;
+
     // Check syntax L(I) for arrays or lists
-    if (array_g fcall = o->args())
+    if (array_g fcall = self->args())
     {
         if (object_g callee = fcall->head())
         {
@@ -2958,7 +2962,7 @@ EVAL_BODY(funcall)
                 if (!callee)
                 {
                     // Undefined function: keep 'G(2)' symbolic like HP does
-                    return rt.push(o) ? OK : ERROR;
+                    return rt.push(+self) ? OK : ERROR;
                 }
             }
             else if (local_p loc = callee->as<local>())
@@ -2997,7 +3001,7 @@ EVAL_BODY(funcall)
         return ERROR;
     }
 
-    return o->run(false);
+    return self->run(false);
 }
 
 
