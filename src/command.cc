@@ -37,6 +37,7 @@
 #include "equations.h"
 #include "fraction.h"
 #include "integer.h"
+#include "list.h"
 #include "main.h"
 #include "parser.h"
 #include "polynomial.h"
@@ -45,6 +46,7 @@
 #include "runtime.h"
 #include "settings.h"
 #include "stack.h"
+#include "stats.h"
 #include "symbol.h"
 #include "sysmenu.h"
 #include "tag.h"
@@ -511,6 +513,355 @@ COMMAND_BODY(Eval)
     if (object_p x = rt.pop())
         return program::run(x);
     return ERROR;
+}
+
+
+
+// ============================================================================
+//
+//   Parallel evaluation
+//
+// ============================================================================
+//   ParallelEval evaluates the same program in several instances, and returns
+//   the list of what the instances gave. Where the system can duplicate a
+//   process, each instance is a copy of the calculator running on its own
+//   processor core. Elsewhere, the instances run one after the other. In both
+//   cases, an instance draws its random numbers from a stream of its own.
+
+#if defined(SIMULATOR) && !defined(WASM) && !defined(_WIN32)
+#  define PARALLEL_FORK 1
+#  include <errno.h>
+#  include <poll.h>
+#  include <signal.h>
+#  include <stdlib.h>
+#  include <sys/wait.h>
+#  include <unistd.h>
+#  ifdef __linux__
+#    include <sys/prctl.h>
+#  endif // __linux__
+#else
+#  define PARALLEL_FORK 0
+#endif
+
+enum { PARALLEL_MAX = 256 };
+
+
+static object::result parallel_instance(object_g prog, ularge base, uint index)
+// ----------------------------------------------------------------------------
+//   Evaluate one instance, leaving exactly one object on the stack
+// ----------------------------------------------------------------------------
+//   What the program leaves on the stack is the result of the instance. If it
+//   leaves anything but one object, the result is the list of what it left.
+{
+    size_t depth = rt.depth();
+    random_stream(base, index);
+    object::result ok = program::run(+prog, true);
+    if (ok == object::OK && rt.error())
+        ok = object::ERROR;
+    if (ok == object::OK)
+    {
+        size_t now = rt.depth();
+        uint   left = now > depth ? now - depth : 0;
+        if (left != 1)
+            ok = list::push_list_from_stack(left);
+    }
+    return ok;
+}
+
+
+#if PARALLEL_FORK
+struct parallel_child
+// ----------------------------------------------------------------------------
+//   What the parent knows about one of the instances
+// ----------------------------------------------------------------------------
+{
+    pid_t  pid;                 // Process running the instance
+    int    fd;                  // Pipe the instance writes its result to
+    byte  *data;                // Status byte followed by result or message
+    size_t size;                // Size received so far
+    size_t capacity;            // Size allocated for data
+};
+
+
+static void parallel_write(int fd, const byte *bytes, size_t len)
+// ----------------------------------------------------------------------------
+//   Write the given bytes to the pipe, dealing with partial writes
+// ----------------------------------------------------------------------------
+{
+    while (len)
+    {
+        ssize_t done = write(fd, bytes, len);
+        if (done < 0)
+        {
+            if (errno == EINTR)
+                continue;
+            _exit(2);
+        }
+        bytes += done;
+        len -= done;
+    }
+}
+
+
+static void parallel_child_run(object_g prog, ularge base, uint index,
+                               int fd, pid_t parent)
+// ----------------------------------------------------------------------------
+//   Body of an instance: evaluate, send the result to the parent, and exit
+// ----------------------------------------------------------------------------
+//   The instance is a copy of the whole calculator, but only the thread that
+//   runs RPL exists in it. It must not touch the user interface, and it must
+//   not outlive the calculator that started it.
+{
+    ui_forked();
+#ifdef __linux__
+    prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif // __linux__
+    if (getppid() != parent)
+        _exit(4);
+
+    object::result ok     = parallel_instance(prog, base, index);
+    byte           status = 'R';
+    const byte    *bytes  = nullptr;
+    size_t         len    = 0;
+    if (ok == object::OK && rt.depth())
+    {
+        object_p top = rt.top();
+        bytes = (const byte *) top;
+        len = top->size();
+    }
+    else
+    {
+        utf8 msg = rt.error();
+        if (!msg)
+            msg = utf8("Parallel instance failed");
+        status = 'E';
+        bytes = msg;
+        len = strlen(cstring(msg));
+    }
+    parallel_write(fd, &status, 1);
+    parallel_write(fd, bytes, len);
+    _exit(0);
+}
+
+
+static bool parallel_read(parallel_child &child)
+// ----------------------------------------------------------------------------
+//   Read what an instance has written, return false once it is finished
+// ----------------------------------------------------------------------------
+{
+    enum { CHUNK = 65536 };
+    if (child.capacity - child.size < CHUNK)
+    {
+        size_t capacity = child.capacity ? 2 * child.capacity : 2 * CHUNK;
+        byte  *data     = (byte *) realloc(child.data, capacity);
+        if (!data)
+            return false;
+        child.data = data;
+        child.capacity = capacity;
+    }
+    ssize_t got = read(child.fd, child.data + child.size, CHUNK);
+    if (got > 0)
+    {
+        child.size += got;
+        return true;
+    }
+    return got < 0 && (errno == EINTR || errno == EAGAIN);
+}
+
+
+static object::result parallel_fork(object_g prog, ularge base, uint count)
+// ----------------------------------------------------------------------------
+//   Run the instances as copies of the process, and collect their results
+// ----------------------------------------------------------------------------
+{
+    static char    message[128];
+    parallel_child *children =
+        (parallel_child *) calloc(count, sizeof(parallel_child));
+    struct pollfd *fds = (struct pollfd *) calloc(count, sizeof(struct pollfd));
+    cstring        failure  = nullptr;
+    uint           started  = 0;
+    uint           running  = 0;
+    bool           stopped  = false;
+    size_t         total    = 0;
+    list_g         result;
+
+    pid_t          parent   = getpid();
+
+    if (!children || !fds)
+        failure = "Out of memory";
+
+    // Start the instances
+    for (uint i = 0; !failure && i < count; i++)
+    {
+        int ends[2];
+        if (pipe(ends) < 0)
+        {
+            failure = "Unable to start parallel instance";
+            break;
+        }
+        pid_t pid = fork();
+        if (pid < 0)
+        {
+            close(ends[0]);
+            close(ends[1]);
+            failure = "Unable to start parallel instance";
+            break;
+        }
+        if (pid == 0)
+        {
+            close(ends[0]);
+            parallel_child_run(prog, base, i, ends[1], parent);
+            _exit(3);
+        }
+        close(ends[1]);
+        children[i].pid = pid;
+        children[i].fd = ends[0];
+        started++;
+        running++;
+    }
+
+    // Collect what they send, until all are finished or the user interrupts
+    while (!failure && running)
+    {
+        for (uint i = 0; i < started; i++)
+        {
+            fds[i].fd = children[i].fd;
+            fds[i].events = POLLIN;
+            fds[i].revents = 0;
+        }
+        int ready = poll(fds, started, 10);
+        if (ready > 0)
+        {
+            for (uint i = 0; i < started; i++)
+            {
+                parallel_child &child = children[i];
+                if (fds[i].revents && !parallel_read(child))
+                {
+                    close(child.fd);
+                    child.fd = -1;
+                    running--;
+
+                    // An error in an instance stops the others
+                    if (child.size && child.data[0] == 'E' && !failure)
+                    {
+                        size_t len = child.size - 1;
+                        if (len >= sizeof(message))
+                            len = sizeof(message) - 1;
+                        memcpy(message, child.data + 1, len);
+                        message[len] = 0;
+                        failure = message;
+                    }
+                }
+            }
+        }
+        if (program::interrupted())
+        {
+            stopped = true;
+            break;
+        }
+    }
+
+    // Stop instances that are still running, and wait for all of them
+    for (uint i = 0; i < started; i++)
+    {
+        int status = 0;
+        if (children[i].fd >= 0)
+        {
+            kill(children[i].pid, SIGKILL);
+            close(children[i].fd);
+            children[i].fd = -1;
+        }
+        while (waitpid(children[i].pid, &status, 0) < 0 && errno == EINTR)
+            ;
+        if (failure || stopped)
+            continue;
+        parallel_child &child = children[i];
+        if (!WIFEXITED(status) || WEXITSTATUS(status) ||
+            !child.size || child.data[0] != 'R')
+            failure = "Parallel instance stopped unexpectedly";
+        else
+            total += child.size - 1;
+    }
+
+    // Build the list of results, the only copy made in the RPL memory
+    if (!failure && !stopped)
+    {
+        if (byte *payload = (byte *) malloc(total ? total : 1))
+        {
+            byte *dst = payload;
+            for (uint i = 0; i < count; i++)
+            {
+                size_t len = children[i].size - 1;
+                memcpy(dst, children[i].data + 1, len);
+                dst += len;
+            }
+            result = list::make(object::ID_list, gcbytes(payload), total);
+            free(payload);
+        }
+        else
+        {
+            failure = "Out of memory";
+        }
+    }
+
+    for (uint i = 0; i < started; i++)
+        free(children[i].data);
+    free(children);
+    free(fds);
+
+    if (stopped)
+    {
+        rt.interrupted_error();
+        return object::ERROR;
+    }
+    if (failure)
+    {
+        rt.error(failure);
+        return object::ERROR;
+    }
+    if (!result || !rt.push(+result))
+        return object::ERROR;
+    return object::OK;
+}
+#endif // PARALLEL_FORK
+
+
+COMMAND_BODY(ParallelEval)
+// ----------------------------------------------------------------------------
+//   Evaluate a program in several instances, return the list of results
+// ----------------------------------------------------------------------------
+{
+    uint32_t count = uint32_arg(0);
+    if (rt.error())
+        return ERROR;
+    if (count < 1 || count > PARALLEL_MAX)
+    {
+        rt.value_error();
+        return ERROR;
+    }
+    object_g prog = rt.stack(1);
+    if (!prog || !rt.drop(2))
+        return ERROR;
+
+    ularge base = random_stream_base();
+    result ok   = ERROR;
+
+#if PARALLEL_FORK
+    ok = parallel_fork(prog, base, count);
+#else // !PARALLEL_FORK
+    size_t depth = rt.depth();
+    ok = OK;
+    for (uint i = 0; ok == OK && i < count; i++)
+        ok = parallel_instance(prog, base, i);
+    if (ok == OK)
+        ok = list::push_list_from_stack(count);
+    else if (rt.depth() > depth)
+        rt.drop(rt.depth() - depth);
+#endif // PARALLEL_FORK
+
+    // Leave the generator on a stream that no instance used
+    random_stream(base, count);
+    return ok;
 }
 
 
