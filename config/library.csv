@@ -719,3 +719,8 @@
 	"MolarMass",	"=/library/Chemistry/MolarMass.48s"
 	"MolarMassσ",	"=/library/Chemistry/MolarMassSigma.48s"
 	"Formula",	"=/library/Chemistry/Formula.48s"
+
+"Meteorology"
+
+	"HeatIndex",	"=/library/Meteorology/HeatIndex.48s"
+	"WetBulb",	"=/library/Meteorology/WetBulb.48s"

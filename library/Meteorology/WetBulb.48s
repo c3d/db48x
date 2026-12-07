@@ -1,0 +1,38 @@
+«
+@@ ============================================================
+@@ WetBulb — the wet-bulb temperature from the temperature and the
+@@ relative humidity, by the formula of Stull (2011)
+@@
+@@ Input:  the air temperature, with a unit of temperature, or a
+@@         plain number of °C; the relative humidity, as a fraction
+@@         (0.5 for 50 %).
+@@ Output: the wet-bulb temperature, in the unit of the temperature.
+@@ Method: an empirical fit, at the pressure of 1013.25 hPa, valid
+@@ from 5 to 99 % of relative humidity and from −20 to 50 °C, within
+@@ −1 to +0.65 °C. At another pressure, use the Psychrometer entry
+@@ of the Equation Library.
+@@ Angle mode and angle units setting are restored before returning.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  → tin hin
+  «
+    IF hin 0 < hin 1 > OR THEN
+      "WetBulb: the humidity is a fraction, 0.5 for 50 %" DoError
+    END
+    tin IF DUP TypeName "unit" == THEN 1_°C CONVERT UVAL END →Num
+    hin 100 * →Num
+    'AngleMode' RCL 'SetAngleUnits' RCL
+    RAD NoAngleUnits
+    → tc hpc amode aunits
+    «
+      tc 0.151977 hpc 8.313659 + √ * ATAN *
+      tc hpc + ATAN +
+      hpc 1.676331 - ATAN -
+      0.00391838 hpc 1.5 ^ * 0.023101 hpc * ATAN * +
+      4.686035 -
+      amode EVAL IF aunits THEN SetAngleUnits ELSE NoAngleUnits END
+      IF tin TypeName "unit" == THEN 1_°C * tin CONVERT END
+    »
+  »
+»
