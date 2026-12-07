@@ -3014,6 +3014,113 @@ static const cstring basic_equations[] =
     "  '(Ndr_(1/(m^3*mm)))=(8000_(1/(m^3*mm)))·EXP(-(Λmp_(1/mm))·(Ddr_mm))' "
     "}",
 
+    // ------------------------------------------------------------------------
+    "Climatology", nullptr,
+    // ------------------------------------------------------------------------
+    // Radiative balance, forcing and sensitivity, carbon and methane budgets,
+    // emission metrics, Kaya identity and sea level. Absolute temperatures
+    // and warmings are in K. The abundances of the gases are plain numbers,
+    // in ppm for CO2 and in ppb for CH4 and N2O, since ppm and ppb are not
+    // units.
+    "Climatology/Radiative Balance", nullptr,
+    "Equilibrium Temperature",  "{ "
+    "  '(Fabs_(W/m^2))=(S0_(W/m^2))·(1-Abond)/4' "
+    "  '(Fabs_(W/m^2))=Ⓒσ·(Te_K)^4' "
+    "}",
+    "Greenhouse Layer",  "{ "
+    "  '(Ts_K)=(Te_K)·(2/(2-εatm))^0.25' "
+    "  '(Tatm_K)=(Ts_K)/2^0.25' "
+    "}",
+    "Greenhouse Layers",  "{ "
+    "  '(Ts_K)=(Te_K)·(Nlay+1)^0.25' "
+    "}",
+    "Climatology/Forcing & Sensitivity", nullptr,
+    "CO2 Forcing",  "{ "
+    "  '(ΔFc_(W/m^2))=(5.35_(W/m^2))·LN(Cco2/Cref)' "
+    "}",
+    // Expressions of IPCC AR6 (Meinshausen et al. 2020), as published by NOAA
+    // for its Annual Greenhouse Gas Index: abundances of 1750 are 278.3 ppm,
+    // 729.2 ppb and 270.1 ppb; 1.05, 0.86 and 1.07 make the forcings effective
+    "CO2 Effective Forcing",  "{ "
+    "  'αc=5.2488-2.48E-7·(Cco2-278.3)^2+7.59E-4·(Cco2-278.3)-2.15E-3·Nn2o^0.5' "
+    "  '(ΔFc_(W/m^2))=(1.05_(W/m^2))·αc·LN(Cco2/278.3)' "
+    "}",
+    "Methane Forcing",  "{ "
+    "  '(ΔFm_(W/m^2))=(0.86_(W/m^2))·(0.045194-8.96E-5·Mch4^0.5-1.25E-4·Nn2o^0.5)·(Mch4^0.5-729.2^0.5)' "
+    "}",
+    "Nitrous Oxide Forcing",  "{ "
+    "  '(ΔFn_(W/m^2))=(1.07_(W/m^2))·(0.12173-3.42E-4·Cco2^0.5+2.546E-4·Nn2o^0.5-2.44E-4·Mch4^0.5)·(Nn2o^0.5-270.1^0.5)' "
+    "}",
+    "Climate Sensitivity",  "{ "
+    "  '(λcs_(K*m^2/W))=(ECS_K)/(F2x_(W/m^2))' "
+    "  '(ΔTeq_K)=(λcs_(K*m^2/W))·(ΔF_(W/m^2))' "
+    "}",
+    // IPCC AR6 WGI, Box 7.1 (equation 7.1) and section 7.5.2.1
+    "Energy Budget",  "{ "
+    "  '(ΔN_(W/m^2))=(ΔF_(W/m^2))+(αfb_(W/(m^2*K)))·(ΔT_K)' "
+    "  '(ECS_K)=-(F2x_(W/m^2))/(αfb_(W/(m^2*K)))' "
+    "  '(TCR_K)=(F2x_(W/m^2))·(ΔT_K)/(ΔF_(W/m^2))' "
+    "}",
+    // One-box model: 4.184E6 J/(m^3.K) is the heat capacity of water
+    "Warming Response",  "{ "
+    "  '(λcs_(K*m^2/W))=(ECS_K)/(F2x_(W/m^2))' "
+    "  '(Chc_(J/(m^2*K)))=(4.184E6_(J/(m^3*K)))·(hmix_m)' "
+    "  '(τcl_yr)=(Chc_(J/(m^2*K)))·(λcs_(K*m^2/W))' "
+    "  '(ΔTs_K)=(λcs_(K*m^2/W))·(ΔF_(W/m^2))·(1-EXP(-(tyr_yr)/(τcl_yr)))' "
+    "}",
+    "Climatology/Carbon & Methane", nullptr,
+    // Global Carbon Budget: 1 ppm = 2.124 GtC, 1 GtC = 3.664 GtCO2
+    "Carbon Units",  "{ "
+    "  '(mC_Gt)=(2.124_Gt)·ΔCppm' "
+    "  '(mCO2_Gt)=3.664·(mC_Gt)' "
+    "}",
+    "Carbon Budget",  "{ "
+    "  '(Efos_(Gt/yr))+(Eluc_(Gt/yr))=(Gatm_(Gt/yr))+(Soc_(Gt/yr))+(Sld_(Gt/yr))+(Bim_(Gt/yr))' "
+    "  'AF·((Efos_(Gt/yr))+(Eluc_(Gt/yr)))=(Gatm_(Gt/yr))' "
+    "}",
+    "Remaining Carbon Budget",  "{ "
+    "  '(tleft_yr)=(Brem_Gt)/(Eann_(Gt/yr))' "
+    "}",
+    // TCRE of IPCC AR6 WGI (SPM D.1.1): 0.45 K per 1000 GtCO2 is 0.45_mK/Gt
+    "Cumulative Emissions",  "{ "
+    "  '(ΔTce_K)=(TCRE_(mK/Gt))·(Ecum_Gt)' "
+    "}",
+    "Methane Budget",  "{ "
+    "  '(dBch4_(Tg/yr))=(Ech4_(Tg/yr))-(Lch4_(Tg/yr))' "
+    "  '(Bch4_Tg)=(kch4_Tg)·Mch4' "
+    "  '(τch4_yr)=(Bch4_Tg)/(Lch4_(Tg/yr))' "
+    "  '(dBch4_(Tg/yr))=(kch4_Tg)·(Mgro_(1/yr))' "
+    "}",
+    "Methane Decay",  "{ "
+    "  'Mex=Mex0·EXP(-(tyr_yr)/(τpert_yr))' "
+    "}",
+    "Climatology/Emission Metrics", nullptr,
+    "CO2 Equivalent",  "{ "
+    "  '(mCO2e_Gt)=GWP·(mgas_Tg)' "
+    "}",
+    // GWP* as in IPCC AR6 WGI, section 7.6.1.4, footnote 2 (Smith et al. 2021)
+    "Warming Equivalent",  "{ "
+    "  '(Ewe_(Gt/yr))=GWP·(0.28·(Eslg_(Tg/yr))+4.24·((Eslg_(Tg/yr))-(Eold_(Tg/yr))))' "
+    "}",
+    "Climatology/Kaya", nullptr,
+    // Plain numbers: persons, $/person/yr, MJ/$, kg/MJ; 1E-12 turns kg into Gt
+    "Kaya Identity",  "{ "
+    "  '(Fco2_(Gt/yr))=(1E-12_(Gt/yr))·Pop·gpc·eint·cint' "
+    "}",
+    "Kaya Growth",  "{ "
+    "  'gFco2=gPop+ggpc+geint+gcint' "
+    "  'Xend=Xini·(1+gX/100)^nyr' "
+    "}",
+    "Climatology/Sea Level", nullptr,
+    "Ocean Thermal Expansion",  "{ "
+    "  '(Δhsl_mm)=(αsw_(1/K))·(ΔTw_K)·(hw_m)' "
+    "}",
+    "Ice Melt",  "{ "
+    "  '(Aoc_km^2)=4·Ⓒπ·foc·(Rpl_km)^2' "
+    "  '(mice_Gt)=(1000_kg/m^3)·(Aoc_km^2)·(Δsl_mm)' "
+    "  '(mice_Gt)=(ρice_(kg/m^3))·(Vice_km^3)' "
+    "}",
+
     // As of 24-11-12: Total 695 vars, 614 eqns, 163 sims in 18 sections (eqns: 614/315=1.95; vars: 693/397=1.75 )
     // As of 24-12-11: Total 724 vars, 644 eqns, 182 sims in 158 subsections, 18 sections (644/315=2.04; 724/397=1.82)
     // As of 24-12-18: Total 725 vars, 669 eqns, 188 sims in 158 subsections, 18 sections (669/315=2.12; 725/397=1.83)

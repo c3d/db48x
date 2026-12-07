@@ -1,0 +1,28 @@
+«
+@@ YearGrowth — the mean growth per year of a series of annual means
+@@ between two years, with its standard uncertainty.
+@@ Level 3: the series, as for YearValue: an array of rows
+@@ [ year value σ ] such as MaunaLoaCO2, or the name of a CSV file of
+@@ annual means of the NOAA in the data directory.
+@@ Level 2: the first year. Level 1: the last year.
+@@ Returns the difference of the two values divided by the number of
+@@ years, as growth±σu; the uncertainties of the two values are combined
+@@ as independent.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  → ygser ygya ygyb
+  «
+    If ygya ygyb = Then
+      "YearGrowth: the two years must differ" DoError
+    End
+    ygser
+    If Dup TypeName "text" == Then ⓁReadAnnual End
+    → ygtab
+    «
+      ygtab ygyb ⓁYearValue
+      ygtab ygya ⓁYearValue
+      -
+      ygyb ygya - /
+    »
+  »
+»

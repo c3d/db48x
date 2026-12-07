@@ -752,3 +752,12 @@
 
 	"HeatIndex",	"=/library/Meteorology/HeatIndex.48s"
 	"WetBulb",	"=/library/Meteorology/WetBulb.48s"
+
+"Climatology"
+
+	"MaunaLoaCO2",	"=/library/Climatology/MaunaLoaCO2.48s"
+	"YearValue",	"=/library/Climatology/YearValue.48s"
+	"YearGrowth",	"=/library/Climatology/YearGrowth.48s"
+	"YearSpan",	"=/library/Climatology/YearSpan.48s"
+	"ExcessFit",	"=/library/Climatology/ExcessFit.48s"
+	"ReadAnnual",	"=/library/Climatology/ReadAnnual.48s"

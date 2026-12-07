@@ -10154,3 +10154,801 @@ Rain=1_mm/h Ddr=2_mm
 @ Expecting [ Rmm=1 Λmp=4.1 mm⁻¹ Ndr=2.19722 85597 8 (m↑3·mm)⁻¹ ]
 'ROOT(ⒺRaindrop Sizes;[Rmm;Λmp;Ndr];[1;1_(1/mm);1_(1/(m^3*mm))])'
 ```
+
+## Climatology
+
+The `Climatology` section gathers the simple models that explain the
+climate of a planet and its change: the balance of radiation, the forcing
+of the greenhouse gases and the warming that answers it, the budgets of
+carbon and of methane, the metrics that compare the gases, the Kaya
+identity and the rise of the sea level, in six submenus:
+[Radiative Balance](#radiative balance),
+[Forcing & Sensitivity](#forcing & sensitivity),
+[Carbon & Methane](#carbon & methane),
+[Emission Metrics](#emission metrics),
+[Kaya](#kaya) and
+[Sea Level](#sea level).
+
+**Temperatures.** The temperatures of this section are absolute, and the
+warmings are temperature differences: enter both in K. A warming of 3 °C
+is `3_K`, since `3_°C` is the temperature 276.15 K.
+
+**Abundances.** The abundances of the gases are mole fractions in dry
+air, entered as plain numbers: in ppm for CO₂, in ppb for methane and for
+nitrous oxide.
+
+**Masses.** `Gt` is the gigatonne and `Tg` the teragram, a million
+tonnes. A budget of carbon is counted in gigatonnes of carbon, GtC, or of
+carbon dioxide, GtCO₂: both are `Gt`, and each entry says which one it
+takes.
+
+**Numbers of the sources.** The examples take the published values, which
+are revised every year. The equations stay; the numbers are those of the
+sources read in December 2026.
+
+The 87 variables in the Climatology section are:
+
+* `S0`: Solar irradiance at the distance of the planet: 1361 W/m² for the Earth
+  (dim.: power/area)
+* `Abond`: Bond albedo, the fraction of the light that the planet sends back to
+  space
+* `Fabs`: Absorbed flux, averaged on the sphere (dim.: power/area, in SI: W/m²)
+* `Te`: Equilibrium temperature (dim.: temperature, in SI: K)
+* `Ts`: Temperature of the surface (dim.: temperature, in SI: K)
+* `Tatm`: Temperature of the layer of atmosphere (dim.: temperature, in SI: K)
+* `εatm`: Emissivity of the layer of atmosphere in the infrared, between 0 and 1
+* `Nlay`: Number of opaque layers
+* `Cco2`, `Cref`: Abundance of CO₂ and reference abundance, in ppm, as plain
+  numbers
+* `Mch4`: Abundance of methane, in ppb, as a plain number
+* `Nn2o`: Abundance of nitrous oxide, in ppb, as a plain number
+* `αc`: Coefficient of the logarithm in the forcing of CO₂
+* `ΔFc`, `ΔFm`, `ΔFn`: Radiative forcing of CO₂, of methane and of nitrous oxide
+  (dim.: power/area, in SI: W/m²)
+* `ΔF`: Radiative forcing (dim.: power/area, in SI: W/m²)
+* `F2x`: Forcing of a doubling of the CO₂: 3.93 W/m² (dim.: power/area)
+* `ECS`: Equilibrium climate sensitivity (dim.: temperature difference, in SI:
+  K)
+* `λcs`: Climate sensitivity parameter (in SI: K·m²/W)
+* `ΔTeq`: Warming at equilibrium (dim.: temperature difference, in SI: K)
+* `ΔN`: Imbalance of energy at the top of the atmosphere (dim.: power/area, in
+  SI: W/m²)
+* `ΔT`: Warming of the surface (dim.: temperature difference, in SI: K)
+* `αfb`: Net feedback parameter, negative for a stable climate (in SI: W/(m²·K))
+* `TCR`: Transient climate response (dim.: temperature difference, in SI: K)
+* `hmix`: Depth of the layer of the ocean that warms (dim.: length)
+* `Chc`: Heat capacity of that layer per unit area (in SI: J/(m²·K))
+* `τcl`: Time constant of the warming (dim.: time, in SI: yr)
+* `tyr`: Time (dim.: time, in SI: yr)
+* `ΔTs`: Warming of the surface after the time `tyr` (dim.: temperature
+  difference, in SI: K)
+* `ΔCppm`: Change of the abundance of CO₂, in ppm, as a plain number
+* `mC`, `mCO2`: Mass of carbon and mass of carbon dioxide (dim.: mass, in SI:
+  Gt)
+* `Efos`, `Eluc`: Emissions of carbon from fossil fuels and from land-use change
+  (dim.: mass/time, in SI: Gt/yr)
+* `Gatm`: Growth of the carbon of the atmosphere (dim.: mass/time, in SI: Gt/yr)
+* `Soc`, `Sld`: Ocean sink and land sink of carbon (dim.: mass/time, in SI:
+  Gt/yr)
+* `Bim`: Budget imbalance (dim.: mass/time, in SI: Gt/yr)
+* `AF`: Airborne fraction
+* `Brem`: Remaining carbon budget (dim.: mass, in SI: Gt)
+* `Eann`: Emissions of a year (dim.: mass/time, in SI: Gt/yr)
+* `tleft`: Time that the remaining budget lasts (dim.: time, in SI: yr)
+* `TCRE`: Transient climate response to cumulative emissions of CO₂: 0.45 mK/Gt
+  (dim.: temperature difference/mass)
+* `Ecum`: Cumulative emissions of CO₂ (dim.: mass, in SI: Gt)
+* `ΔTce`: Warming caused by the cumulative emissions (dim.: temperature
+  difference, in SI: K)
+* `Ech4`, `Lch4`: Emissions and loss of methane (dim.: mass/time, in SI: Tg/yr)
+* `Bch4`: Mass of methane in the atmosphere (dim.: mass, in SI: Tg)
+* `dBch4`: Growth of the mass of methane (dim.: mass/time, in SI: Tg/yr)
+* `kch4`: Mass of methane per ppb of abundance: about 2.75 Tg (dim.: mass)
+* `τch4`: Lifetime of methane in the atmosphere (dim.: time, in SI: yr)
+* `Mgro`: Growth of the abundance of methane, in ppb per year (dim.: 1/time, in
+  SI: 1/yr)
+* `Mex0`, `Mex`: Excess of methane at the start and after the time `tyr`
+* `τpert`: Perturbation lifetime of methane: 11.8 years (dim.: time)
+* `GWP`: Global warming potential of a gas, relative to CO₂
+* `mgas`: Mass of the gas (dim.: mass)
+* `mCO2e`: Mass of CO₂ equivalent (dim.: mass, in SI: Gt)
+* `Eslg`, `Eold`: Emissions of a gas of short lifetime, now and twenty years
+  earlier (dim.: mass/time, in SI: Tg/yr)
+* `Ewe`: Warming-equivalent emissions of CO₂ (dim.: mass/time, in SI: Gt/yr)
+* `Fco2`: Emissions of CO₂ (dim.: mass/time, in SI: Gt/yr)
+* `Pop`: Population
+* `gpc`: Gross domestic product per person, in dollars per year, as a plain
+  number
+* `eint`: Energy intensity of the economy, in MJ per dollar, as a plain number
+* `cint`: Carbon intensity of the energy, in kg of CO₂ per MJ, as a plain number
+* `gFco2`, `gPop`, `ggpc`, `geint`, `gcint`: Growth rates of the emissions, of
+  the population, of the product per person, of the energy intensity and of the
+  carbon intensity, in percent per year
+* `Xini`, `Xend`: Values of a quantity at the start and at the end of a period
+* `gX`: Mean growth rate of that quantity, in percent per year
+* `nyr`: Number of years of the period
+* `αsw`: Coefficient of volume expansion of the water (dim.: 1/temperature
+  difference, in SI: 1/K)
+* `ΔTw`: Warming of the layer of water (dim.: temperature difference, in SI: K)
+* `hw`: Thickness of the layer of water (dim.: length)
+* `Δhsl`: Rise of the sea level by thermal expansion (dim.: length, in SI: mm)
+* `Rpl`: Radius of the planet: 6371 km for the Earth (dim.: length)
+* `foc`: Fraction of the planet that the ocean covers: 0.71
+* `Aoc`: Area of the ocean (dim.: area, in SI: km²)
+* `mice`: Mass of the melted ice (dim.: mass, in SI: Gt)
+* `Δsl`: Rise of the sea level by the melting of ice (dim.: length, in SI: mm)
+* `ρice`: Density of the ice: 917 kg/m³ (dim.: mass/volume)
+* `Vice`: Volume of the ice (dim.: volume, in SI: km³)
+
+* References:
+  [1] D. R. Williams, *Planetary Fact Sheets* of the Earth, of Venus and
+  of Mars, NASA Goddard Space Flight Center,
+  nssdc.gsfc.nasa.gov/planetary/factsheet ;
+  [2] NOAA Global Monitoring Laboratory, *The NOAA Annual Greenhouse Gas
+  Index (AGGI)*, updated in the fall of 2026, gml.noaa.gov/aggi, for the
+  expressions of the Sixth Assessment Report of the IPCC and for the
+  abundances and the forcings of 2025 ;
+  [3] P. Friedlingstein et al., *Global Carbon Budget 2025*, Earth Syst.
+  Sci. Data 18 (2026) 3211-3288, doi:10.5194/essd-18-3211-2026 ;
+  [4] M. Saunois et al., *Global Methane Budget 2000-2020*, Earth Syst.
+  Sci. Data 17 (2025) 1873-1958, doi:10.5194/essd-17-1873-2025 ;
+  [5] World Bank Open Data, indicators *Population, total* and *GDP per
+  capita (constant 2015 US$)* of the world, data.worldbank.org ;
+  [6] National Snow and Ice Data Center, *Ice Sheet Quick Facts*,
+  nsidc.org ; NASA Sea Level Change, *Ice Melt*, sealevel.nasa.gov ;
+  NOAA, *Ocean and coasts*, noaa.gov/education ;
+  [7] the formulas and the numerical examples of the other entries are
+  those of the articles *Idealized greenhouse model*, *Radiative forcing*,
+  *Climate sensitivity*, *Kaya identity* and *Thermal expansion* of
+  Wikipedia, read in December 2026 ;
+  [8] IPCC, *Climate Change 2021: The Physical Science Basis*,
+  Contribution of Working Group I to the Sixth Assessment Report,
+  Cambridge University Press, 2021: *Summary for Policymakers* (A.4.4,
+  D.1.1, table SPM.2) and chapter 7, *The Earth's Energy Budget, Climate
+  Feedbacks and Climate Sensitivity* (box 7.1, sections 7.5.2 and 7.6.1,
+  table 7.15), ipcc.ch/report/ar6/wg1. Only figures and formulas are
+  taken.
+
+### Radiative Balance
+
+The temperature of a planet that radiates to space what it absorbs from its
+star, and the warming of its surface by an atmosphere that absorbs the infrared
+radiation: the greenhouse effect, with one layer and with several.
+
+Entries: [Equilibrium Temperature](#equilibrium temperature),
+[Greenhouse Layer](#greenhouse layer) and
+[Greenhouse Layers](#greenhouse layers).
+
+#### Equilibrium Temperature
+
+A planet absorbs the light of its star on a disk and radiates from its whole
+sphere, four times larger. Its equilibrium temperature is the one of the black
+body that radiates what it absorbs.
+
+* Main results: the absorbed flux `Fabs`, averaged on the sphere, and the
+  equilibrium temperature `Te`, from the solar irradiance `S0` at the distance
+  of the planet and from its Bond albedo `Abond`.
+* It is the temperature seen from space, not the one of the ground: 255 K for
+  the Earth, whose surface is at 288 K, and 227 K for Venus, whose surface is at
+  737 K [1].
+
+* To calculate: `[Fabs;Te]` (Absorbed flux; Equilibrium temperature) of the Earth, with the irradiance and the Bond albedo of its fact sheet. The sheet prints 254.0 K, the value for an albedo of 0.306 [1]:
+```rpl
+S0=1361.0_W/m^2 Abond=0.294
+@ Expecting [ Fabs=240.2165 W/m↑2 Te=255.12191 9945 K ]
+'ROOT(ⒺEquilibrium Temperature;[Fabs;Te];[1_W/m^2;1_K])'
+```
+
+* To calculate: `[Fabs;Te]` of Venus, twice as close to the Sun but much brighter. The sheet gives 226.6 K [1]:
+```rpl
+S0=2601.3_W/m^2 Abond=0.77
+@ Expecting [ Fabs=149.57475 W/m↑2 Te=226.62699 345 K ]
+'ROOT(ⒺEquilibrium Temperature;[Fabs;Te];[1_W/m^2;1_K])'
+```
+
+* To calculate: `[Fabs;Te]` of Mars. The sheet gives 209.8 K [1]:
+```rpl
+S0=586.2_W/m^2 Abond=0.250
+@ Expecting [ Fabs=109.9125 W/m↑2 Te=209.82577 5729 K ]
+'ROOT(ⒺEquilibrium Temperature;[Fabs;Te];[1_W/m^2;1_K])'
+```
+
+#### Greenhouse Layer
+
+The simplest model of the greenhouse effect: one layer of atmosphere,
+transparent to the light of the Sun, that absorbs a fraction of the infrared
+radiation of the ground and sends half of it back down [7].
+
+* Main results: the temperature `Ts` of the surface and the temperature `Tatm`
+  of the layer, from the equilibrium temperature `Te` and the emissivity `εatm`
+  of the layer, between 0 and 1.
+* The temperatures of this section are absolute: enter them in K.
+* An emissivity of 0.78 gives the mean temperature of the surface of the Earth.
+  A layer that absorbs everything gives the most that one layer can do, a factor
+  1.189.
+
+* To calculate: `[Ts;Tatm]` (Surface; Atmosphere) for an equilibrium temperature of 254.8 K and an emissivity of 0.78. The source gives 288.3 K for the surface [7]:
+```rpl
+Te=254.8_K εatm=0.78
+@ Expecting [ Ts=288.31481 8859 K Tatm=242.44289 7643 K ]
+'ROOT(ⒺGreenhouse Layer;[Ts;Tatm];[1_K;1_K])'
+```
+
+* To calculate: `[εatm;Tatm]` (Emissivity; Atmosphere), the emissivity that warms the surface to 288 K from the 255.1 K of the first example:
+```rpl
+Te=255.1_K Ts=288_K
+@ Expecting [ εatm=0.76887 57693 3 Tatm=242.17816 7593 K ]
+'ROOT(ⒺGreenhouse Layer;[εatm;Tatm];[0.5;1_K])'
+```
+
+#### Greenhouse Layers
+
+Several layers, each of which absorbs all the infrared radiation of the one
+below: every layer adds once the absorbed flux to what the surface receives.
+
+* Main result: the temperature `Ts` of the surface under `Nlay` opaque layers,
+  from the equilibrium temperature `Te`; or the number of layers that a surface
+  temperature takes.
+* The number of layers need not be whole: it measures the infrared thickness of
+  an atmosphere.
+
+* To calculate: `Ts` (Surface) under one opaque layer, for an equilibrium temperature of 254.8 K. The source gives 303.0 K [7]:
+```rpl
+Te=254.8_K Nlay=1
+@ Expecting Ts=303.00997 2903 K
+'ROOT(ⒺGreenhouse Layers;Ts;1_K)'
+```
+
+* To calculate: `Nlay` (Number of layers) that the surface of Venus takes, at 737 K for an equilibrium temperature of 226.6 K [1]:
+```rpl
+Te=226.6_K Ts=737_K
+@ Expecting Nlay=110.90006 2559
+'ROOT(ⒺGreenhouse Layers;Nlay;10)'
+```
+
+### Forcing & Sensitivity
+
+The radiative forcing of the greenhouse gases, in watts per square meter of the
+Earth, from their abundance in the atmosphere, and the warming that answers a
+forcing: at equilibrium, and on the way to it.
+
+Entries: [CO2 Forcing](#co2 forcing),
+[CO2 Effective Forcing](#co2 effective forcing),
+[Methane Forcing](#methane forcing),
+[Nitrous Oxide Forcing](#nitrous oxide forcing),
+[Climate Sensitivity](#climate sensitivity),
+[Energy Budget](#energy budget) and
+[Warming Response](#warming response).
+
+#### CO2 Forcing
+
+The forcing of carbon dioxide grows as the logarithm of its abundance: every
+doubling adds the same 3.7 W/m². This is the simple expression of 1998 [7].
+
+* Main result: the forcing `ΔFc` of an abundance `Cco2` of CO₂ relative to a
+  reference abundance `Cref`, both in ppm; or the abundance that gives a
+  forcing.
+* The abundances are mole fractions in dry air, entered as plain numbers: 425.62
+  for 425.62 ppm.
+
+* To calculate: `ΔFc` (Forcing) of a doubling of the 278 ppm of 1750. The source gives 3.71 W/m² [7]:
+```rpl
+Cref=278 Cco2=556
+@ Expecting ΔFc=3.70833 7416 W/m↑2
+'ROOT(ⒺCO2 Forcing;ΔFc;1_W/m^2)'
+```
+
+* To calculate: `ΔFc` of the 425.62 ppm of 2025, relative to the 278.3 ppm of 1750 [2]:
+```rpl
+Cref=278.3 Cco2=425.62
+@ Expecting ΔFc=2.27293 28456 7 W/m↑2
+'ROOT(ⒺCO2 Forcing;ΔFc;1_W/m^2)'
+```
+
+#### CO2 Effective Forcing
+
+The expression of the Sixth Assessment Report of the IPCC, as the NOAA uses it
+for its greenhouse gas index: the coefficient of the logarithm depends a little
+on the abundance of CO₂ and on the one of N₂O, whose absorption bands overlap
+[2].
+
+* Main result: the effective radiative forcing `ΔFc` of CO₂ since 1750, from its
+  abundance `Cco2`, in ppm, and from the abundance `Nn2o` of nitrous oxide, in
+  ppb.
+* Step: the coefficient `αc` of the logarithm.
+* The reference abundances are those of 1750: 278.3 ppm of CO₂, 729.2 ppb of CH₄
+  and 270.1 ppb of N₂O.
+
+* To calculate: `[αc;ΔFc]` (Coefficient; Forcing) for the abundances of 2025. The source gives 2.372 W/m² [2]:
+```rpl
+Cco2=425.62 Nn2o=338.86
+@ Expecting [ αc=5.31565 59674 7 ΔFc=2.37125 89714 W/m↑2 ]
+'ROOT(ⒺCO2 Effective Forcing;[αc;ΔFc];[1;1_W/m^2])'
+```
+
+* To calculate: `[αc;ΔFc]` for a doubling of the CO₂ of 1750, the N₂O staying at its value of 1750. The report gives 3.93 ± 0.47 W/m² [8]:
+```rpl
+Cco2=556.6 Nn2o=270.1
+@ Expecting [ αc=5.40548 72326 8 ΔFc=3.93413 81466 3 W/m↑2 ]
+'ROOT(ⒺCO2 Effective Forcing;[αc;ΔFc];[1;1_W/m^2])'
+```
+
+#### Methane Forcing
+
+The forcing of methane grows as the square root of its abundance, with a
+correction for its own abundance and for the one of N₂O [2].
+
+* Main result: the effective radiative forcing `ΔFm` of methane since 1750, from
+  its abundance `Mch4` and from the abundance `Nn2o` of nitrous oxide, both in
+  ppb.
+
+* To calculate: `ΔFm` (Forcing) for the abundances of 2025. The source gives 0.569 W/m² [2]:
+```rpl
+Mch4=1936.03 Nn2o=338.86
+@ Expecting ΔFm=0.56934 44139 68 W/m↑2
+'ROOT(ⒺMethane Forcing;ΔFm;1_W/m^2)'
+```
+
+* To calculate: `Mch4` (Abundance) that would halve this forcing, the N₂O staying where it is:
+```rpl
+ΔFm=0.2847_W/m^2 Nn2o=338.86
+@ Expecting Mch4=1 248.68801 805
+'ROOT(ⒺMethane Forcing;Mch4;1200)'
+```
+
+#### Nitrous Oxide Forcing
+
+The forcing of nitrous oxide, with the overlap of its absorption bands with
+those of CO₂ and of methane [2].
+
+* Main result: the effective radiative forcing `ΔFn` of N₂O since 1750, from its
+  abundance `Nn2o`, in ppb, and from the abundances `Cco2`, in ppm, and `Mch4`,
+  in ppb.
+
+* To calculate: `ΔFn` (Forcing) for the abundances of 2025. The source gives 0.229 W/m² [2]:
+```rpl
+Cco2=425.62 Mch4=1936.03 Nn2o=338.86
+@ Expecting ΔFn=0.22936 93796 05 W/m↑2
+'ROOT(ⒺNitrous Oxide Forcing;ΔFn;1_W/m^2)'
+```
+
+* To calculate: `ΔFn` for the same N₂O, with the CO₂ and the methane of 1750: the overlap takes away one tenth of the forcing:
+```rpl
+Cco2=278.3 Mch4=729.2 Nn2o=338.86
+@ Expecting ΔFn=0.24097 76905 66 W/m↑2
+'ROOT(ⒺNitrous Oxide Forcing;ΔFn;1_W/m^2)'
+```
+
+#### Climate Sensitivity
+
+The equilibrium climate sensitivity is the warming of the surface, once the
+climate has settled, for a doubling of the CO₂. A forcing warms in proportion
+[7].
+
+* Main results: the sensitivity parameter `λcs`, in kelvins per W/m², and the
+  warming `ΔTeq` at equilibrium for a forcing `ΔF`, from the equilibrium climate
+  sensitivity `ECS` and the forcing `F2x` of a doubling.
+* The warmings are temperature differences: enter them in K.
+* The Sixth Assessment Report of the IPCC gives a best estimate of 3 K for the
+  sensitivity, a likely range from 2.5 to 4 K and a very likely range from 2 to
+  5 K [8].
+
+* To calculate: `[λcs;ΔTeq]` (Sensitivity parameter; Warming at equilibrium) for the 3.587 W/m² of all the long-lived greenhouse gases in 2025 [2], with a sensitivity of 3 K. The aerosols, which cool, are left out:
+```rpl
+ECS=3_K F2x=3.93_W/m^2 ΔF=3.587_W/m^2
+@ Expecting [ λcs=0.76335 87786 26 K·m↑2/W ΔTeq=2.73816 79389 3 K ]
+'ROOT(ⒺClimate Sensitivity;[λcs;ΔTeq];[1_(K*m^2/W);1_K])'
+```
+
+* To calculate: `[λcs;ΔF]` (Sensitivity parameter; Forcing) that warms by 1.5 K at equilibrium, at the low end of the sensitivity:
+```rpl
+ECS=2.5_K F2x=3.93_W/m^2 ΔTeq=1.5_K
+@ Expecting [ λcs=0.63613 23155 22 K·m↑2/W ΔF=2.358 W/m↑2 ]
+'ROOT(ⒺClimate Sensitivity;[λcs;ΔF];[1_(K*m^2/W);1_W/m^2])'
+```
+
+#### Energy Budget
+
+The energy budget of the Earth as the IPCC writes it: a forcing leaves an
+imbalance at the top of the atmosphere, which the warming of the surface reduces
+through the feedbacks. Measured over the industrial era, the three terms give an
+estimate of the sensitivity [8].
+
+* Main results: the net feedback parameter `αfb`, negative for a stable climate,
+  from the imbalance `ΔN`, the forcing `ΔF` and the warming `ΔT`; the
+  equilibrium climate sensitivity `ECS`, the warming at which the imbalance of a
+  doubling vanishes; and the transient climate response `TCR`, the warming at
+  the time of a doubling that takes 70 years.
+* The report assesses a feedback parameter of −1.16 W/(m²·K) from the
+  understanding of the processes, with a very likely range from −1.81 to −0.51,
+  and a transient response of 1.8 K, likely between 1.4 and 2.2 K.
+
+* To calculate: `[αfb;ECS;TCR]` (Feedback parameter; Sensitivity; Transient response) from the changes between 1850-1900 and 2006-2019: an imbalance of 0.59 W/m², a forcing of 2.20 W/m² and a warming of 1.03 K. With the uncertainties, the report finds 2.5 K, between 1.6 and 4.8, and 1.9 K, between 1.3 and 2.7 [8]:
+```rpl
+ΔN=0.59_W/m^2 ΔF=2.20_W/m^2 ΔT=1.03_K F2x=3.93_W/m^2
+@ Expecting [ αfb=-1.56310 67961 2 W/(m↑2·K) ECS=2.51422 36024 8 K TCR=1.83995 45454 5 K ]
+'ROOT(ⒺEnergy Budget;[αfb;ECS;TCR];[-1_W/(m^2*K);1_K;1_K])'
+```
+
+* To calculate: `[ΔN;ECS]` (Imbalance; Sensitivity) with the feedback parameter of −1.16 W/(m²·K): the imbalance that is left when the surface has warmed by 2 K under a doubling of the CO₂, and the warming at which it vanishes:
+```rpl
+αfb=-1.16_W/(m^2*K) ΔF=3.93_W/m^2 F2x=3.93_W/m^2 ΔT=2_K
+@ Expecting [ ΔN=1.61 W/m↑2 ECS=3.38793 10344 8 K ]
+'ROOT(ⒺEnergy Budget;[ΔN;ECS];[1_W/m^2;1_K])'
+```
+
+#### Warming Response
+
+The ocean delays the warming. In the simplest model, one layer of water of
+uniform temperature takes up the heat, and the surface approaches its
+equilibrium with a time constant.
+
+* Main results: the time constant `τcl` and the warming `ΔTs` after a time `tyr`
+  under a constant forcing `ΔF`, from the depth `hmix` of the layer of water
+  that warms.
+* Steps: the sensitivity parameter `λcs` and the heat capacity `Chc` of the
+  layer per unit area, with 4.184 MJ/(m³·K) for water.
+* This is an illustration, not a projection: the deep ocean goes on taking heat
+  for centuries, which one layer does not show.
+
+* To calculate: `[λcs;Chc;τcl;ΔTs]` (Sensitivity parameter; Heat capacity; Time constant; Warming) ten years after a doubling of the CO₂, for a layer of 100 m and a sensitivity of 3 K:
+```rpl
+ECS=3_K F2x=3.93_W/m^2 ΔF=3.93_W/m^2 hmix=100_m tyr=10_yr
+@ Expecting [ λcs=0.76335 87786 26 K·m↑2/W Chc=418 400 000. J/(m↑2·K) τcl=10.12105 30111 yr ΔTs=1.88308 23376 9 K ]
+'ROOT(ⒺWarming Response;[λcs;Chc;τcl;ΔTs];[1_(K*m^2/W);1_(J/(m^2*K));1_yr;1_K])'
+```
+
+* To calculate: `[λcs;Chc;τcl;tyr]` (Sensitivity parameter; Heat capacity; Time constant; Time) to reach 2 K under the same forcing, with a layer of 300 m:
+```rpl
+ECS=3_K F2x=3.93_W/m^2 ΔF=3.93_W/m^2 hmix=300_m ΔTs=2_K
+@ Expecting [ λcs=0.76335 87786 26 K·m↑2/W Chc=1.2552⁳⁹ J/(m↑2·K) τcl=30.36315 90332 yr tyr=33.35733 96366 yr ]
+'ROOT(ⒺWarming Response;[λcs;Chc;τcl;tyr];[1_(K*m^2/W);1_(J/(m^2*K));1_yr;10_yr])'
+```
+
+### Carbon & Methane
+
+The budgets of the two main greenhouse gases that human activities emit: where
+the carbon dioxide goes, how long the emissions can last, and the balance
+between the sources and the sinks of methane.
+
+Entries: [Carbon Units](#carbon units),
+[Carbon Budget](#carbon budget),
+[Remaining Carbon Budget](#remaining carbon budget),
+[Cumulative Emissions](#cumulative emissions),
+[Methane Budget](#methane budget) and
+[Methane Decay](#methane decay).
+
+#### Carbon Units
+
+The carbon of the atmosphere is counted in three ways: in ppm of CO₂, in
+gigatonnes of carbon, GtC, and in gigatonnes of carbon dioxide, GtCO₂ [3].
+
+* Main results: the mass of carbon `mC` and the mass of carbon dioxide `mCO2`
+  for a change `ΔCppm` of the abundance of CO₂ in the atmosphere, in ppm; or the
+  reverse.
+* One ppm is 2.124 GtC, and one tonne of carbon makes 3.664 tonnes of CO₂.
+
+* To calculate: `[mC;mCO2]` (Carbon; Carbon dioxide) for 1 ppm:
+```rpl
+ΔCppm=1
+@ Expecting [ mC=2.124 Gt mCO2=7.78233 6 Gt ]
+'ROOT(ⒺCarbon Units;[mC;mCO2];[1_Gt;1_Gt])'
+```
+
+* To calculate: `[ΔCppm;mCO2]` for the 7.9 GtC that the atmosphere gained in 2024. The source gives 3.73 ppm [3]:
+```rpl
+mC=7.9_Gt
+@ Expecting [ ΔCppm=3.71939 73634 7 mCO2=28.9456 Gt ]
+'ROOT(ⒺCarbon Units;[ΔCppm;mCO2];[1;1_Gt])'
+```
+
+#### Carbon Budget
+
+The carbon budget of a year: what the fossil fuels and the changes of land use
+emit either stays in the atmosphere or is taken up by the ocean and by the land
+[3].
+
+* Main results: the budget imbalance `Bim`, what the independent estimates of
+  the five terms leave unexplained, and the airborne fraction `AF`, the share of
+  the emissions that stays in the atmosphere.
+* The terms are the fossil emissions `Efos`, the emissions `Eluc` of land-use
+  change, the growth `Gatm` of the atmosphere, the ocean sink `Soc` and the land
+  sink `Sld`, in gigatonnes of carbon per year.
+
+* To calculate: `[Bim;AF]` (Imbalance; Airborne fraction) of the decade 2015-2024 [3]:
+```rpl
+Efos=9.8_Gt/yr Eluc=1.4_Gt/yr Gatm=5.6_Gt/yr Soc=3.2_Gt/yr Sld=2.4_Gt/yr
+@ Expecting [ Bim=0 Gt/yr AF=0.5 ]
+'ROOT(ⒺCarbon Budget;[Bim;AF];[1_Gt/yr;0.5])'
+```
+
+* To calculate: `[Bim;AF]` of 2024, a year when the land took up little. The source gives −1.7 GtC, from terms that are not rounded [3]:
+```rpl
+Efos=10.3_Gt/yr Eluc=1.3_Gt/yr Gatm=7.9_Gt/yr Soc=3.4_Gt/yr Sld=1.9_Gt/yr
+@ Expecting [ Bim=-1.6 Gt/yr AF=0.68103 44827 59 ]
+'ROOT(ⒺCarbon Budget;[Bim;AF];[1_Gt/yr;0.5])'
+```
+
+#### Remaining Carbon Budget
+
+The warming follows the sum of all the CO₂ emitted: a limit of warming leaves a
+budget of emissions, and the emissions of a year tell how long it lasts [3].
+
+* Main result: the time `tleft` that a remaining budget `Brem` lasts at constant
+  emissions `Eann`, here in gigatonnes of CO₂.
+* The Sixth Assessment Report of the IPCC counted, from the beginning of 2020
+  and for one chance in two, 500 GtCO₂ for 1.5 °C, 850 for 1.7 °C and 1350 for 2
+  °C [8].
+
+* To calculate: `tleft` (Time left) for the 170 GtCO₂ left at the beginning of 2026 for one chance in two to stay under 1.5 °C, at the 42.2 GtCO₂ of 2025. The source says around 4 years [3]:
+```rpl
+Brem=170_Gt Eann=42.2_Gt/yr
+@ Expecting tleft=4.02843 60189 6 yr
+'ROOT(ⒺRemaining Carbon Budget;tleft;1_yr)'
+```
+
+* To calculate: `tleft` for the 1055 GtCO₂ left for 2 °C. The source says 25 years [3]:
+```rpl
+Brem=1055_Gt Eann=42.2_Gt/yr
+@ Expecting tleft=25. yr
+'ROOT(ⒺRemaining Carbon Budget;tleft;1_yr)'
+```
+
+#### Cumulative Emissions
+
+The warming is nearly proportional to the sum of all the CO₂ ever emitted. The
+ratio is the transient climate response to cumulative emissions of CO₂, the
+TCRE: 0.45 °C for 1000 GtCO₂, likely between 0.27 and 0.63 °C [8].
+
+* Main result: the warming `ΔTce` that cumulative emissions `Ecum` cause, here
+  in gigatonnes of CO₂, for a response `TCRE`; or the emissions that a warming
+  allows.
+* The response is entered in millikelvins per gigatonne: 0.45 °C for 1000 GtCO₂
+  is `0.45_mK/Gt`.
+* This is why the warming only stops when the net emissions of CO₂ reach zero.
+
+* To calculate: `ΔTce` (Warming) for the 2390 GtCO₂ emitted from 1850 to 2019. The report attributes 1.07 °C to human activities, all gases together [8]:
+```rpl
+TCRE=0.45_mK/Gt Ecum=2390_Gt
+@ Expecting ΔTce=1.0755 K
+'ROOT(ⒺCumulative Emissions;ΔTce;1_K)'
+```
+
+* To calculate: `Ecum` (Cumulative emissions) of CO₂ alone for the 0.43 K that were left to 1.5 °C. The report keeps 500 GtCO₂ of them, once the warming of the other gases is counted [8]:
+```rpl
+TCRE=0.45_mK/Gt ΔTce=0.43_K
+@ Expecting Ecum=955.55555 5556 Gt
+'ROOT(ⒺCumulative Emissions;Ecum;1_Gt)'
+```
+
+#### Methane Budget
+
+Methane is destroyed in the atmosphere within about ten years: its abundance
+follows the balance between the emissions and this loss [4].
+
+* Main results: the growth `dBch4` of the mass of methane in the atmosphere,
+  from the emissions `Ech4` and the loss `Lch4`; the mass `Bch4` for an
+  abundance `Mch4`, in ppb; the lifetime `τch4`; and the growth `Mgro` of the
+  abundance, in ppb per year.
+* The mass per ppb `kch4` is close to 2.75 Tg.
+
+* To calculate: `[dBch4;Bch4;τch4;Mgro]` (Growth of the mass; Mass; Lifetime; Growth of the abundance) for the emissions and the loss of the decade 2010-2019, and the 1912 ppb of 2022. The source gives a growth of 7.6 ppb per year [4]:
+```rpl
+Ech4=575_Tg/yr Lch4=554_Tg/yr kch4=2.75_Tg Mch4=1912
+@ Expecting [ dBch4=21 Tg/yr Bch4=5 258. Tg τch4=9.49097 47292 4 yr Mgro=7.63636 36363 6 yr⁻¹ ]
+'ROOT(ⒺMethane Budget;[dBch4;Bch4;τch4;Mgro];[1_Tg/yr;1_Tg;1_yr;1_(1/yr)])'
+```
+
+* To calculate: `[dBch4;Bch4;Lch4;Ech4]`, the emissions that would hold the abundance at 1912 ppb, with a lifetime of 9.5 years:
+```rpl
+Mgro=0_1/yr τch4=9.5_yr kch4=2.75_Tg Mch4=1912
+@ Expecting [ dBch4=0. Tg/yr Bch4=5 258. Tg Lch4=553.47368 4211 Tg/yr Ech4=553.47368 4211 Tg/yr ]
+'ROOT(ⒺMethane Budget;[dBch4;Bch4;Lch4;Ech4];[1_Tg/yr;1_Tg;1_Tg/yr;1_Tg/yr])'
+```
+
+#### Methane Decay
+
+An excess of methane decays with a perturbation lifetime that is longer than the
+lifetime of a molecule, because methane slows down its own destruction: 11.8 ±
+1.8 years [8].
+
+* Main result: what is left `Mex` of an excess `Mex0` after a time `tyr`, for a
+  perturbation lifetime `τpert`; or the time that a decay takes.
+
+* To calculate: `Mex` (Excess left) of an excess of 100 after 20 years:
+```rpl
+Mex0=100 τpert=11.8_yr tyr=20_yr
+@ Expecting Mex=18.36147 88944
+'ROOT(ⒺMethane Decay;Mex;10)'
+```
+
+* To calculate: `tyr` (Time) for the excess to halve:
+```rpl
+Mex0=100 Mex=50 τpert=11.8_yr
+@ Expecting tyr=8.17913 67306 1 yr
+'ROOT(ⒺMethane Decay;tyr;10_yr)'
+```
+
+### Emission Metrics
+
+How the emissions of the other greenhouse gases are counted as emissions of CO₂:
+with the global warming potential, and with the warming-equivalent emissions
+that suit the gases of short lifetime.
+
+Entries: [CO2 Equivalent](#co2 equivalent) and
+[Warming Equivalent](#warming equivalent).
+
+#### CO2 Equivalent
+
+The global warming potential of a gas compares the energy that one tonne of it
+traps over a time horizon with the one that one tonne of CO₂ traps. It turns a
+mass of gas into a mass of CO₂ equivalent.
+
+* Main result: the mass `mCO2e` of CO₂ equivalent for a mass `mgas` of a gas of
+  global warming potential `GWP`.
+* The Sixth Assessment Report of the IPCC gives, over 20, 100 and 500 years:
+  82.5, 29.8 and 10.0 for the methane of fossil origin; 79.7, 27.0 and 7.2 for
+  the other methane; 273, 273 and 130 for nitrous oxide [8].
+* These potentials are uncertain: 27.0 ± 11 and 79.7 ± 25.8 for methane, 273 ±
+  130 for nitrous oxide over 100 years. The choice of the horizon weighs even
+  more, since methane stays 11.8 years in the atmosphere and nitrous oxide 109
+  years.
+
+* To calculate: `mCO2e` (CO₂ equivalent) of the 575 Tg of methane emitted every year from 2010 to 2019 [4], over 100 years:
+```rpl
+GWP=27.0 mgas=575_Tg
+@ Expecting mCO2e=15.525 Gt
+'ROOT(ⒺCO2 Equivalent;mCO2e;1_Gt)'
+```
+
+* To calculate: `mCO2e` of the same methane over 20 years: more than the 42.4 Gt of CO₂ emitted in 2024 [3]:
+```rpl
+GWP=79.7 mgas=575_Tg
+@ Expecting mCO2e=45.8275 Gt
+'ROOT(ⒺCO2 Equivalent;mCO2e;1_Gt)'
+```
+
+#### Warming Equivalent
+
+A gas of short lifetime warms through the change of its emissions more than
+through their amount: constant emissions keep the abundance constant, where
+constant emissions of CO₂ keep adding. The metric called GWP* counts 28 % of the
+emissions, and 4.24 times their change over the last twenty years [8].
+
+* Main result: the warming-equivalent emissions `Ewe` of CO₂, from the emissions
+  `Eslg` of the gas now, from its emissions `Eold` twenty years earlier and from
+  its global warming potential `GWP` over 100 years.
+* For constant emissions of methane, the potential over 100 years alone counts
+  3.6 times too much; for a new source, it counts 4.5 times too little during
+  twenty years.
+
+* To calculate: `Ewe` (Warming-equivalent emissions) of 575 Tg of methane a year, constant for twenty years: 28 % of the 15.5 Gt of the previous entry:
+```rpl
+GWP=27.0 Eslg=575_Tg/yr Eold=575_Tg/yr
+@ Expecting Ewe=4.347 Gt/yr
+'ROOT(ⒺWarming Equivalent;Ewe;1_Gt/yr)'
+```
+
+* To calculate: `Eold` (Emissions twenty years earlier) for which the same emissions add no warming: a decrease of 6 % in twenty years is enough:
+```rpl
+GWP=27.0 Eslg=575_Tg/yr Ewe=0_Gt/yr
+@ Expecting Eold=612.97169 8113 Tg/yr
+'ROOT(ⒺWarming Equivalent;Eold;500_Tg/yr)'
+```
+
+### Kaya
+
+The identity of Yoichi Kaya splits the emissions of CO₂ into four factors that
+policies address one by one: the population, the wealth of each person, the
+energy that the wealth takes and the carbon that the energy emits.
+
+Entries: [Kaya Identity](#kaya identity) and
+[Kaya Growth](#kaya growth).
+
+#### Kaya Identity
+
+The emissions are the product of the population, of the gross domestic product
+per person, of the energy intensity of the economy and of the carbon intensity
+of the energy [7].
+
+* Main result: the emissions `Fco2` of CO₂, from the population `Pop`, the
+  product per person `gpc`, in dollars per year, the energy intensity `eint`, in
+  megajoules per dollar, and the carbon intensity `cint`, in kilograms of CO₂
+  per megajoule; or any one of the four factors.
+
+* To calculate: `eint` (Energy intensity) of the world in 2018: 33.7 Gt of CO₂ [7], 7.696 billion people and 10 822.57 dollars of 2015 per person [5], 58.0 kg of CO₂ per gigajoule [7]:
+```rpl
+Fco2=33.7_Gt/yr Pop=7696159728 gpc=10822.57 cint=0.0580
+@ Expecting eint=6.97585 47824 1
+'ROOT(ⒺKaya Identity;eint;5)'
+```
+
+* To calculate: `eint` in 1978: 18.0 Gt of CO₂, 4.283 billion people, 5 843.07 dollars per person and 66.3 kg of CO₂ per gigajoule:
+```rpl
+Fco2=18.0_Gt/yr Pop=4283309396 gpc=5843.07 cint=0.0663
+@ Expecting eint=10.84771 93731
+'ROOT(ⒺKaya Identity;eint;5)'
+```
+
+#### Kaya Growth
+
+The growth rate of the emissions is close to the sum of the growth rates of the
+four factors, as long as they are small.
+
+* Main results: the growth rate `gFco2` of the emissions from those of the
+  population `gPop`, of the product per person `ggpc`, of the energy intensity
+  `geint` and of the carbon intensity `gcint`, in percent per year; and the mean
+  growth rate `gX` of a quantity that goes from `Xini` to `Xend` in `nyr` years.
+
+* To calculate: `gX` (Mean growth rate) of the population from 1978 to 2018 [5]:
+```rpl
+Xini=4283309396 Xend=7696159728 nyr=40
+@ Expecting gX=1.47577 23905
+'ROOT(ⒺKaya Growth;gX;1)'
+```
+
+* To calculate: `gFco2` (Growth of the emissions) from 1978 to 2018, from the mean growth rates of the four factors found in the same way. The emissions themselves grew by 1.58 % per year:
+```rpl
+gPop=1.476 ggpc=1.553 geint=-1.098 gcint=-0.334
+@ Expecting gFco2=1.597
+'ROOT(ⒺKaya Growth;gFco2;1)'
+```
+
+### Sea Level
+
+The two causes of the rise of the sea level: the water expands as it warms, and
+the ice of the land melts into the ocean.
+
+Entries: [Ocean Thermal Expansion](#ocean thermal expansion) and
+[Ice Melt](#ice melt).
+
+#### Ocean Thermal Expansion
+
+A layer of water that warms gets thicker, in proportion to its thickness, to its
+warming and to its coefficient of thermal expansion.
+
+* Main result: the rise `Δhsl` of the surface for a warming `ΔTw` of a layer of
+  thickness `hw`, with a coefficient of volume expansion `αsw`.
+* The coefficient of water is 207·10⁻⁶ per kelvin at 20 °C [7]. It is smaller in
+  cold water, and larger under pressure.
+
+* To calculate: `Δhsl` (Rise) for a warming of 0.5 K of the upper 700 m of the ocean:
+```rpl
+αsw=207E-6_1/K ΔTw=0.5_K hw=700_m
+@ Expecting Δhsl=72.45 mm
+'ROOT(ⒺOcean Thermal Expansion;Δhsl;1_mm)'
+```
+
+* To calculate: `ΔTw` (Warming) of the same layer that raises the sea level by 10 cm:
+```rpl
+αsw=207E-6_1/K Δhsl=100_mm hw=700_m
+@ Expecting ΔTw=0.69013 11249 14 K
+'ROOT(ⒺOcean Thermal Expansion;ΔTw;1_K)'
+```
+
+#### Ice Melt
+
+The ice of the land that melts spreads over the ocean, which covers 71 % of the
+Earth: about 360 gigatonnes of ice raise the sea level by one millimeter [6].
+
+* Main results: the area `Aoc` of the ocean, from the radius `Rpl` of the planet
+  and the fraction `foc` that the ocean covers; the rise `Δsl` of the sea level
+  for a mass `mice` of melted ice; and the volume `Vice` of that ice, of density
+  `ρice`.
+* Ice that already floats, or that rests below the sea level, does not count:
+  the 30 million km³ of ice of Antarctica would raise the sea by 58 m, not by 76
+  m.
+
+* To calculate: `[Aoc;Δsl;Vice]` (Ocean area; Sea level rise; Volume of ice) for the 270 Gt that Greenland and the 150 Gt that Antarctica lose every year. The source says nearly 1.2 mm [6]:
+```rpl
+foc=0.71 Rpl=6371_km mice=420_Gt ρice=917_kg/m^3
+@ Expecting [ Aoc=362 145 775.056 km↑2 Δsl=1.15975 39690 6 mm Vice=458.01526 7176 km↑3 ]
+'ROOT(ⒺIce Melt;[Aoc;Δsl;Vice];[1_km^2;1_mm;1_km^3])'
+```
+
+* To calculate: `[Aoc;mice;Vice]` (Ocean area; Mass; Volume of ice) for the 7.4 m that the whole ice sheet of Greenland would add. The source gives a volume of 2.9 million km³ [6]:
+```rpl
+foc=0.71 Rpl=6371_km Δsl=7.4_m ρice=917_kg/m^3
+@ Expecting [ Aoc=362 145 775.056 km↑2 mice=2 679 878.73541 Gt Vice=2 922 441.36904 km↑3 ]
+'ROOT(ⒺIce Melt;[Aoc;mice;Vice];[1_km^2;1_Gt;1_km^3])'
+```
