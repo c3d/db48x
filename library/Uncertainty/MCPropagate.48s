@@ -34,8 +34,16 @@
 @@ instances run by ParallelEval, at the same time where the
 @@ system allows it (computer, phone), one after the other on a
 @@ calculator. Each instance makes the same number of draws, so
-@@ that N is rounded up to a multiple of K. For a given seed, the
-@@ result depends on K, and is the same on all the machines.
+@@ that N is rounded up to a multiple of K. From 1 000 draws, the
+@@ instances are run for a tenth of the draws at a time. For a
+@@ given seed, the result depends on K, and is the same on all
+@@ the machines.
+@@ Progress: when a global variable MCProgress holds a number
+@@ other than 0, the screen shows while drawing the number of
+@@ draws done, then the mean with its standard deviation and the
+@@ 95 % interval so far, rounded to two digits of the standard
+@@ deviation. What a program shows stays until the next key: the
+@@ results on the stack appear after it.
 @@ Method: a program specialized for
 @@ the model is compiled once, then run by batches. The normal
 @@ draws use the polar method, which needs no angle mode.
@@ -54,8 +62,10 @@
   If Dup 1 < Over 256 > Or Then
     Drop "MCPropagate: MCInstances is not an integer from 1 to 256" DoError
   End
+  @ The progress is shown when a global variable MCProgress asks for it
+  IfErr 'MCProgress' Rcl Then Drop 0 End Abs 0 >
   "" "" { }
-  → mdl vn vl ndr nin dcl drw prm
+  → mdl vn vl ndr nin shw dcl drw prm
   «
     @ One declaration, one draw recipe and three parameters per input
     1 vl Size For i
@@ -257,12 +267,26 @@
           Ticks
           → yu pg nn ymn sdv done s1 s2 s3 s4 wmn wm2 yrf tk0
           «
+            @ When asked for, the count of draws is shown while drawing, with
+            @ the mean, the standard deviation and the interval reached so far
+            If shw Then
+              ClearLCD
+              "MCPropagate: 0"
+              If ndr 0 > Then " / " + ndr nin / Ceil nin * →Text + Else " draws" + End
+              1 Disp
+              If nin 1 > Then nin →Text " instances" + 4 Disp End
+            End
             Do
               If nin 1 > Then
                 @ Several instances: each one makes the same number of draws,
                 @ with its own random stream, and returns its four sums. An
                 @ instance cannot change the variables of this program.
-                If ndr 0 > Then ndr nn - nin / Ceil Else 500 End
+                @ All the draws at once below 1 000 draws; a tenth of them at
+                @ a time from there, so that the count shown moves
+                If ndr 0 > Then
+                  ndr nn - nin / Ceil
+                  If ndr 1000 ≥ Then ndr nin / Ceil 10 / Ceil Min End
+                Else 500 End
                 → nb
                 «
                   «
@@ -318,6 +342,29 @@
                 If nn 1 > Then
                   wm2 nn 1 - / 0 Max √ 'sdv' Store
                 End
+              End
+              @ The progress: the count, then the mean and the interval so far,
+              @ rounded to two digits of the standard deviation, a whole number
+              @ being shown without its decimal point. Disp does not erase the
+              @ end of its line: the spaces do
+              If shw Then
+                "MCPropagate: " nn →Text +
+                If ndr 0 > Then " / " + ndr nin / Ceil nin * →Text + Else " draws" + End
+                "   " + 1 Disp
+                ymn sdv
+                If Dup 0 > Then -2 Rnd Dup UnRot StdRnd Swap End
+                If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
+                If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
+                →σRange
+                If yu TypeName "unit" == Then yu →Unit End
+                →Text "        " + 2 Disp
+                ymn 1.96 sdv * - ymn 1.96 sdv * +
+                If sdv 0 > Then sdv -2 Rnd Swap Over StdRnd UnRot StdRnd Swap End
+                If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
+                If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
+                →Range
+                If yu TypeName "unit" == Then yu →Unit End
+                →Text "95%: " Swap + "        " + 3 Disp
               End
               If ndr 0 > Then
                 If nn ndr ≥ Then 1 'done' Store End

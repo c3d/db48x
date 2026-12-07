@@ -659,6 +659,15 @@ stable to two significant digits of the uncertainty, after 20 000 draws, or
 after one minute, whichever comes first. A distribution with a long tail may
 never be stable: N then tells where it stopped.
 
+A long run can show its progress: store 1 in a global variable MCProgress.
+While it draws, MCPropagate then shows on the screen the number of draws done,
+out of the number asked for, and below it the mean with its standard deviation
+and the 95 % interval reached so far, both rounded to two digits of the
+standard deviation. The count moves every 500 draws with one instance, and the
+figures settle as it grows. What a program shows stays on the screen until the next key: press
+any key to see the three results on the stack, with all their digits. Purge
+MCProgress to compute without showing anything.
+
 The draws can be shared between several instances of the calculator: store in
 a global variable MCInstances an integer K from 2 to 256. The instances are run
 by ParallelEval. On a computer or a phone, they run at the same time, each on
@@ -666,14 +675,17 @@ its own processor core: on a computer with enough cores, 8 instances make
 40 000 draws in 4 seconds instead of 34. On a calculator, they run one after
 the other and nothing is gained. Each instance makes the same number of draws,
 so that N is rounded up to a multiple of K; with M = 0, the result is checked
-every 500 draws per instance. For a given seed, the result depends on K, but
+every 500 draws per instance. From 1 000 draws, the instances are run for a
+tenth of the draws at a time, so that the count shown moves. For a given seed, the result depends on K, but
 is the same on all the machines. An input given by a program must then leave
 its draw on the stack without changing any variable. Purge MCInstances to
 return to a single instance.
 
 Each run gives a slightly different result, and this is how to judge its
 stability. The examples below first set the seed of the random generator, so
-that they always give the same result; leave that line out for real use.
+that they always give the same result; leave that line out for real use. The
+result shown under each example is the first level of the stack, the mean and
+its standard deviation; N and the 95 % interval are on the two levels above.
 
 **1)** One distribution alone: the model is the variable itself. A
 rectangular distribution between 9 and 11 has a mean of 10 and a standard
@@ -771,7 +783,16 @@ from it by what two runs of 2 000 draws usually differ:
 4 'MCInstances' STO 12345 RDZ
 'a+b' { a b } { 10±σ1 20±σ2 } 2000 ⓁMCPropagate
 'MCInstances' PURGE
-@ Expecting 29.96769 12357±σ2.20815 17600 4
+@ Expecting 29.96479 48067±σ2.22057 29875 2
+```
+
+**11)** The same sum again, with its progress shown. The screen keeps the
+count, the mean and the interval until a key is pressed:
+
+```rpl
+1 'MCProgress' STO 12345 RDZ
+'a+b' { a b } { 10±σ1 20±σ2 } 2000 ⓁMCPropagate
+'MCProgress' PURGE
 ```
 
 A model given as a program takes its values from the stack, and the list of
