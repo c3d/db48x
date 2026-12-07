@@ -1857,12 +1857,18 @@ decimal_p decimal::subtract(decimal_r x, decimal_r y)
     }
 
     // Check if a carry remains above top, e.g. 0.5 - 0.6 = -0.1
+    // The complement is to 1000 for the lowest non-zero kigit, and to 999
+    // for those above it. The zero kigits below it remain zero: the
+    // complement to 1000 of zero is not a valid kigit, which gave an error
+    // for 0.123456 - 0.124456 and zero for 0.500001 - 0.600001
     if (carry)
     {
         ko = rs;
         uint rev = 1000;
         while (ko --> 0)
         {
+            if (rev == 1000 && rb[ko] == 0)
+                continue;
             rb[ko] = rev - rb[ko];
             rev = 999;
         }

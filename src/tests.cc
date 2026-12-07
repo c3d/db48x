@@ -3929,6 +3929,17 @@ void tests::decimal_numerical_functions()
         .test(CLEAR, "1.23 COS -2.34", ID_subtract).expect("2.6742377271245025982395472454976645")
         .test(CLEAR, "-1.23 TAN 2.34", ID_subtract).expect("-5.159815734268151974808881834909673")
         .test(CLEAR, "-1.23 TANH -2.34", ID_subtract).expect("1.4974206743410704571092791084983491");
+    step("Subtraction changing sign when the low digits cancel")
+        .test(CLEAR, "0.123456 0.124456", ID_subtract).expect("-0.001")
+        .test(CLEAR, "0.500001 0.600001", ID_subtract).expect("-0.1")
+        .test(CLEAR, "-0.123456 -0.124456", ID_subtract).expect("0.001")
+        .test(CLEAR, "0.123456 -0.124456", ID_add).expect("-0.001")
+        .test(CLEAR, "0.123456789 0.124456789", ID_subtract).expect("-0.001")
+        .test(CLEAR, "1.250000001 3.500000001", ID_subtract).expect("-2.25")
+        .test(CLEAR, "0.870869918216182521123260 0.870869918216182521124260",
+              ID_subtract, "1E21", ID_multiply).expect("-1.")
+        .test(CLEAR, "0.500001 0.600001", ID_subtract,
+              "0.25", ID_add).expect("0.15");
     step("Multiplication")
         .test(CLEAR, "1.23 2.34", ID_multiply).expect("2.8782")
         .test(CLEAR, "1.23 -2.34", ID_multiply).expect("-2.8782")
