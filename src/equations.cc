@@ -3489,17 +3489,16 @@ const equation::config equation::equations =
 
 // ==========================================================================
 //   Equation Library - census
-//   As of 2026-11-23, with all the pull requests open on that day merged,
-//   up to the Chemistry section and its figures, Aeronautics/Design (#1862) and
-//   Celestial Navigation (#1875). The HP 50g has 315 equations and 397
-//   variables.
+//   As of 2026-12-07, with all the pull requests open on that day merged, up
+//   to the Meteorology (#1933) and Climatology (#1936) sections. The HP 50g
+//   has 315 equations and 397 variables.
 // --------------------------------------------------------------------------
-//     Sections                             27
-//     Subsections                         450
-//     Equations                          1684   (5.35 x HP 50g)
-//     Variables                          1650   (4.16 x HP 50g)
-//     Simulations (ROOT examples)         531
-//     Figures of the help                 172
+//     Sections                             28
+//     Subsections                         509
+//     Equations                          1798   (5.71 x HP 50g)
+//     Variables                          1821   (4.59 x HP 50g)
+//     Simulations (ROOT examples)         628
+//     Figures of the help                 177
 // --------------------------------------------------------------------------
 //   Variables by section
 //   (from doc/calc-help/equations.md; each name is counted once per section
@@ -3537,8 +3536,44 @@ const equation::config equation::equations =
 //     Flight Management                    84
 //     Performance                          78
 //     Design                              103
+//     Meteorology                          84
+//     Climatology                          87
 // --------------------------------------------------------------------------
-//     GRAND TOTAL                        1650
+//     GRAND TOTAL                        1821
+// ==========================================================================
+//   Function Library - census
+//   As of 2026-12-07, on the same tree. A worked example is a block of code
+//   of the help that calls at least one entry of the library; it is counted
+//   in the section of the first entry it calls, and it is checked when the
+//   test suite compares its result with the expected one.
+// --------------------------------------------------------------------------
+//     Sections                             17
+//     Submenus                             70
+//     Entries                             507
+//     Worked examples of the help         657
+//       checked by the test suite         589
+// --------------------------------------------------------------------------
+//     Section                    Entries  Examples   Checked
+// --------------------------------------------------------------------------
+//     Secrets                          2         0         0
+//     Physics                          2         0         0
+//     Astronomy                       38        48        39
+//     Astronautics                    21        10        10
+//     Demo                            51        28         4
+//     Probability                    267       277       276
+//     StatTests                       17        17        17
+//     Uncertainty                     36       156       125
+//     Missions                         9         9         9
+//     Configs                          4         0         0
+//     Navigation                      25        40        40
+//     Celestial Navigation             6         9         9
+//     Aeronautics                     10        24        22
+//     Chemistry                        8        10         9
+//     Phyphox                          3        11        11
+//     Meteorology                      2         9         9
+//     Climatology                      6         9         9
+// --------------------------------------------------------------------------
+//     TOTAL                          507       657       589
 // ==========================================================================
 
 // ============================================================================
