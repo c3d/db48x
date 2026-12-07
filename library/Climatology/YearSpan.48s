@@ -1,0 +1,28 @@
+«
+@@ YearSpan — the part of a series of annual means between two years.
+@@ Level 3: the series, as for YearValue: an array of rows
+@@ [ year value σ ] with one row per year, such as MaunaLoaCO2, or the
+@@ name of a CSV file of annual means of the NOAA in the data directory.
+@@ Level 2: the first year. Level 1: the last year.
+@@ Returns the array of the rows of these years, both included.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  → ysser ysya ysyb
+  «
+    ysser
+    If Dup TypeName "text" == Then ⓁReadAnnual End
+    → ystab
+    «
+      ysya ystab 1 Get 1 Get - 1 +
+      ysyb ystab 1 Get 1 Get - 1 +
+      → yska yskb
+      «
+        If yska 1 < yskb ystab Size 1 Get > Or yska yskb > Or
+           yska FP 0 ≠ Or yskb FP 0 ≠ Or Then
+          "YearSpan: no such years in the series" DoError
+        End
+        ystab yska yskb Sub
+      »
+    »
+  »
+»
