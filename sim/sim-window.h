@@ -159,6 +159,9 @@ class MainWindow : public QMainWindow
 
     int                            pendingExitCode = 0;
     bool                           shutdownRequested = false;
+#ifdef ANDROID
+    bool                           wasSuspended = false;
+#endif
 
     enum { SAMPLE_RATE = 20000, SAMPLE_COUNT = SAMPLE_RATE };
 public:

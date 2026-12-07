@@ -535,14 +535,19 @@ void MainWindow::handleAppStateChange(Qt::ApplicationState state)
         record(sim_window, "Foreground: show/raise/invalidate geometry=%dx%d",
                width(), height());
 
-        // Mark every pixel as dirty so the RPL thread redraws everything.
-        SimScreen::invalidate();
-        key_push(0);
+        if (wasSuspended)
+        {
+            wasSuspended = false;
+            // Mark every pixel as dirty so the RPL thread redraws everything.
+            SimScreen::invalidate();
+            key_push(0);
+        }
     }
     else if ((state == Qt::ApplicationSuspended ||
               state == Qt::ApplicationHidden) &&
              !isSaved) // Check both suspend and hidden + avoid double save
     {
+        wasSuspended = true;
         record(sim_window, "Background: auto-save state=%d", int(state));
         // Call the core DB48X save function directly
         // (This function is defined in sysmenu.cc)
