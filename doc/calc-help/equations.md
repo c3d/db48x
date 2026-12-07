@@ -9289,7 +9289,7 @@ quantities: `RH`, `Tc`, `Tdp`, `Tdc`, `WS`, `QNH`, `Hstn`, `ρa`.
 **Angles.** The latitude, the declination and the hour angle are angles:
 `45.5_°`, or `45_°+30_arcmin`.
 
-The 83 variables in the Meteorology section are:
+The 84 variables in the Meteorology section are:
 
 * `Tair`: Air temperature; the outside air temperature `OAT` of Aeronautics
   (dim.: temperature)
@@ -9338,6 +9338,7 @@ The 83 variables in the Meteorology section are:
 * `rsat`: Saturation mixing ratio, as a fraction: 0.015 for 15 g/kg
 * `Γdry`, `Γsat`: Dry and saturated adiabatic lapse rates (dim.: temperature
   difference/length, in SI: K/km)
+* `Hcb`: Height of the cloud base above the ground (dim.: length, in SI: m)
 * `lat`: Latitude, positive to the north
 * `fcor`: Coriolis parameter (dim.: 1/time, in SI: 1/s)
 * `ΔP`: Pressure difference between two isobars (dim.: pressure)
@@ -9404,11 +9405,12 @@ The 83 variables in the Meteorology section are:
   1976 ;
   [7] the formulas, the constants and the numerical examples of the other
   entries are those of the articles *Scale height*, *Hypsometric equation*,
-  *Potential temperature*, *Lapse rate*, *Coriolis frequency*, *Geostrophic
-  wind*, *Rossby number*, *Log wind profile*, *Wind profile power law*,
-  *Betz's law*, *Beaufort scale*, *Position of the Sun*, *Sunrise equation*,
-  *Solar irradiance*, *Raindrop size distribution* and *dBZ (meteorology)* of
-  Wikipedia, read in December 2026.
+  *Potential temperature*, *Lapse rate*, *Lifting condensation level*,
+  *Coriolis frequency*, *Geostrophic wind*, *Rossby number*, *Log wind
+  profile*, *Wind profile power law*, *Betz's law*, *Beaufort scale*,
+  *Position of the Sun*, *Sunrise equation*, *Solar irradiance*, *Raindrop
+  size distribution* and *dBZ (meteorology)* of Wikipedia, read in December
+  2026.
 
 ### Humidity
 
@@ -9621,16 +9623,17 @@ Tair=30_°C Tdp=25_°C
 ### Pressure & Stability
 
 The pressure along the vertical, its reduction to sea level, and the temperature
-of the air that rises: the potential temperature and the adiabatic lapse rates.
-The height of the cloud base is the [Cloud Base](#cloud base) entry of
-[Aeronautics](#aeronautics).
+of the air that rises: the potential temperature and the adiabatic lapse rates,
+and the height where its clouds form. For pilots, in feet, that height is also
+the [Cloud Base](#cloud base) entry of [Aeronautics](#aeronautics).
 
 Entries: [Hypsometric Equation](#hypsometric equation),
 [Barometric Formula](#barometric formula),
 [Sea Level Pressure](#sea level pressure),
 [Altimeter Setting](#altimeter setting),
-[Potential Temperature](#potential temperature) and
-[Lapse Rates](#lapse rates).
+[Potential Temperature](#potential temperature),
+[Lapse Rates](#lapse rates) and
+[Cloud Base Height](#cloud base height).
 
 #### Hypsometric Equation
 
@@ -9790,6 +9793,34 @@ Tair=20_°C Pair=1000_hPa
 Tair=-20_°C Pair=500_hPa
 @ Expecting [ Tc=-20. TK=253.15 es=1.25783 82410 9 hPa rsat=1.56869 71063 3⁳⁻³ Γdry=9.77249 62630 8 K/km Γsat=7.74094 39249 7 K/km ]
 'ROOT(ⒺLapse Rates;[Tc;TK;es;rsat;Γdry;Γsat];[1;1;1_hPa;1;1_(K/km);1_(K/km)])'
+```
+
+#### Cloud Base Height
+
+The height where the air that rises from the ground becomes saturated, the
+lifting condensation level: it is the base of the cumulus clouds of a fair
+afternoon. The rule of Espy gives it from the spread between the temperature and
+the dew point, 125 m per degree [7].
+
+* Main result: the height `Hcb` of the cloud base above the ground, from the
+  temperature `Tair` and the dew point `Tdp` measured at the ground.
+* Steps: `Tc` and `Tdc`, the two temperatures in °C as plain numbers.
+* The rule is for the clouds made by the air that the ground heats, not for a
+  layer of stratus that the wind brings. The Cloud Base entry of Aeronautics is
+  the same rule for pilots, in feet.
+
+* To calculate: `[Tc;Tdc;Hcb]` (Temperature; Dew point; Cloud base) for 25 °C and a dew point of 15 °C:
+```rpl
+Tair=25_°C Tdp=15_°C
+@ Expecting [ Tc=25. Tdc=15. Hcb=1 250. m ]
+'ROOT(ⒺCloud Base Height;[Tc;Tdc;Hcb];[1;1;1_m])'
+```
+
+* To calculate: `[Tc;Tdc;Tdp]` (Temperature; Dew point), the dew point that puts the cloud base at 1500 m when it is 20 °C at the ground:
+```rpl
+Tair=20_°C Hcb=1500_m
+@ Expecting [ Tc=20. Tdc=8. Tdp=8. °C ]
+'ROOT(ⒺCloud Base Height;[Tc;Tdc;Tdp];[1;1;1_°C])'
 ```
 
 ### Wind

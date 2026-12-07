@@ -2953,6 +2953,12 @@ static const cstring basic_equations[] =
     "  '(Γdry_(K/km))=(9806.7_(K/km))/1003.5' "
     "  '(Γsat_(K/km))=(9806.7_(K/km))·(1+2501000·rsat/(287·TK))/(1003.5+2501000^2·rsat/(461.5·(TK)^2))' "
     "}",
+    // Rule of Espy, in meters; Cloud Base of Aeronautics is the same in feet
+    "Cloud Base Height",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "  '(Hcb_m)=(125_m)·(Tc-Tdc)' "
+    "}",
     "Meteorology/Wind", nullptr,
     "Geostrophic Wind",  "{ "
     "  '(fcor_(1/s))=2·(7.2921E-5_(1/s))·SIN(lat_°)' "
