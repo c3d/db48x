@@ -1412,6 +1412,8 @@ Upper tail of TriSym, the complement of its distribution function. Stack: `Xmin`
 
 Quantile of TriSym: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmin+(Xmax-Xmin)·√(p/2) up to p = 1/2, and Xmax-(Xmax-Xmin)·√((1-p)/2) above. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 1 0.18 ⓁTriSymQ
 @ Expecting 0.3
@@ -1752,6 +1754,8 @@ Upper tail of TriRight, the complement of its distribution function. Stack: `Xmi
 
 Quantile of TriRight: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmin+(Xmax-Xmin)·√p. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 3 0.444444444444 ⓁTriRightQ
 @ Expecting 2.
@@ -1837,6 +1841,8 @@ Upper tail of TriLeft, the complement of its distribution function. Stack: `Xmin
 
 Quantile of TriLeft: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmax-(Xmax-Xmin)·√(1-p). A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 3 0.555555555556 ⓁTriLeftQ
 @ Expecting 1.
@@ -1921,6 +1927,8 @@ Upper tail of TriAsym, the complement of its distribution function. Stack: `Xmin
 ## TriAsymQ
 
 Quantile of TriAsym: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `xp`, `p` — or `{ Xmin Xmax xp p }`.
+
+The quantile comes from the closed form: Xmin+√(p·(Xmax-Xmin)·(xp-Xmin)) up to the probability of the mode, (xp-Xmin)/(Xmax-Xmin), and Xmax-√((1-p)·(Xmax-Xmin)·(Xmax-xp)) above. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
 
 ```rpl
 0 3 1 0.213333333333 ⓁTriAsymQ
