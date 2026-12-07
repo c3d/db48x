@@ -34,18 +34,21 @@
   → dhhnin dhht
   «
   Case
-    dhht "list" == Then Dup 1 Get Swap 2 Get End
-    dhht "text" == Then { } End
+    dhht "list" == Then
+      Dup 1 Get Over 2 Get Rot
+      If Dup Size 3 ≥ Then 3 Get Else Drop 0 End
+    End
+    dhht "text" == Then { } 0 End
     { "Norml" "LgNrm" "Expon" "Weibl" "Rayleigh" "Logis" "Pareto" "Cauch"
       "UnifCont" "TriSym" "Chi2" "Beta" "TriRight" "TriLeft" "TriAsym"
       "UShape" "GEV" "Gamma" "NormTrunc" "Student" "Fisher" "Levy" }
-    Dup Size RAND * IP R→I 1 + Get { }
+    Dup Size RAND * IP R→I 1 + Get { } 0
   End
   @ ExtendedTrials: 0 or absent, 300 draws within about 30 s; 1, 300 draws
   @ whatever the time; 2, 3 000 draws; 3, 30 000 draws
   IfErr 'ExtendedTrials' Rcl Then Drop 0 End
   300
-  → dhhn dhhq dhhext dhhcount
+  → dhhn dhhq dhhseed dhhext dhhcount
   «
     If dhhext 2 ≥ Then 3000 'dhhcount' Sto End
     If dhhext 3 ≥ Then 30000 'dhhcount' Sto End
@@ -85,6 +88,18 @@
     1 7 For dhhi Dup dhhi Get dhhn == Rot Or Swap Next Drop
     → dhhp dhhdis
     «
+      @ Developer aid: when the global variable LastLawInfo exists and is
+      @ not 0, the generator is seeded here with a seed drawn from it, and
+      @ { law params seed instances extended } is stored in the global
+      @ variable Law before the draws. A list of three given as argument
+      @ replays its seed: 'Law' Rcl DemoHisto makes the same draws again,
+      @ after an error too.
+      IfErr 'LastLawInfo' Rcl Then Drop 0 End
+      If Dup 0 ≠ dhhseed 0 ≠ Or Then
+        If dhhseed 0 == Then RAND 999999999 * IP R→I 1 + 'dhhseed' Sto End
+        dhhseed RDZ
+      End
+      If 0 ≠ Then dhhn dhhp dhhseed dhhnin dhhext 5 →List 'Law' Sto End
       @ The parameters as text: "a b " for Rand and Q, "a;b;" for PDF
       "" ""
       If dhhp Size 0 > Then
