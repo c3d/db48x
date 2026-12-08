@@ -2116,6 +2116,18 @@ algebraic_g pow(algebraic_r xr, ularge y)
         algebraic_g ya = integer::make(y);
         return pow::evaluate(x, ya);
     }
+    if (unit_p xu = unit::get(+x))
+    {
+        algebraic_p xv = xu->value();
+        if (xv && xv->is_range())
+        {
+            // A unit object holding a range or an uncertain number: raise the
+            // value as a whole, like an explicit `y ^`. The products below
+            // would treat the factors as independent quantities.
+            algebraic_g ya = integer::make(y);
+            return pow::evaluate(x, ya);
+        }
+    }
     if (x->is_range())
     {
         algebraic_g lo   = range_p(+x)->lo();

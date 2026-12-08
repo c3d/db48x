@@ -7126,6 +7126,10 @@ void tests::range_types()
         .test(CLEAR, "-2…6", ID_cubed).expect("-8…216")
         .test(CLEAR, "1±3", ID_cubed).expect("28±36")
         .test(CLEAR, "1±300%", ID_cubed).expect("28±128 ⁴/₇%");
+    step("Range square and cube with a unit")
+        .test(CLEAR, "-1…3_m", ENTER, ID_sq).expect("0…9 m↑2")
+        .test(CLEAR, "1±3_m", ENTER, ID_sq).expect("8±8 m↑2")
+        .test(CLEAR, "-1…3_m", ENTER, ID_cubed).expect("-1…27 m↑3");
     step("Range power (odd)")
         .test(CLEAR, "-1…3 5", ID_pow).expect("-1…243")
         .test(CLEAR, "-2…6 3", ID_pow).expect("-8…216")
@@ -7311,6 +7315,13 @@ void tests::uncertain_operations()
         .test(CLEAR, "3±σ1", ENTER, ID_cubed).expect("27±σ27.")
         .test(CLEAR, "3±σ1 3", ENTER, ID_pow).expect("27±σ27.")
         .test(CLEAR, "-3±σ1", ENTER, ID_cubed).expect("-27±σ27.");
+    step("Square of uncertain numbers with a unit")
+        .test(CLEAR, "1.5±σ0.1_s", ENTER, ID_sq).expect("2.25±σ0.3 s↑2")
+        .test(CLEAR, "1.5±σ0.1_s 2", ENTER, ID_pow).expect("2.25±σ0.3 s↑2")
+        .test(CLEAR, "'SQ(1.5±σ0.1_s)' EVAL", ENTER).expect("2.25±σ0.3 s↑2");
+    step("Cube of uncertain numbers with a unit")
+        .test(CLEAR, "1.5±σ0.1_s", ENTER, ID_cubed).expect("3.375±σ0.675 s↑3")
+        .test(CLEAR, "1.5±σ0.1_s 3", ENTER, ID_pow).expect("3.375±σ0.675 s↑3");
     step("Subtracting or dividing equal uncertain numbers")
         .test(CLEAR, "3±σ1 3±σ1", NOSHIFT, SUB)
         .expect("0±σ1.41421 35623 7")
