@@ -1,21 +1,14 @@
 This document describes noteworthy specifics about DB50X (or DB48X) on Android.
 
-The screenshots below or based on a Pixel 10 with Android version = 17.
+The screenshots below are based on a Google Pixel 10 with Android version = 17.
 There is near to complete confirmation that things work as described on a
 Samsung Galaxy S20 with Android version = 13 and an S10e with Android version = 12.
-There is partial confirmation of a things working on a Samsung Galaxy Note 9 with Android version = 10.
+There is partial confirmation of things working on a Samsung Galaxy Note 9 with Android version = 10.
 It even works as an Android App on a Chromebook.
 YMMV.
 
 Part of what is described here may not be released yet.
 Development continues (after v0.10.0) and hopefully makes it to the next release.
-
-Here is a list of PRs that need to be merged and released:
-- 1901 This documentation
-- 1865 state and keymap file handling
-  - 1903 only .assets-version
-  - 1867 resource extraction
-- 1854 CI build chain
 
 # Use of files
 
@@ -23,7 +16,7 @@ DB48X comes with a set of configuration, help and (library) rpl program files.
 You can add your own programs.
 You can `Store` stack objects in a file and can `Recall` an object from a file to the stack.
 
-You can work on or with those files with your android device or your computer.
+You can work on or with those files with your Android device or your computer.
 
 
 DB50X in general uses the Qt AppDataLocation.
@@ -47,7 +40,7 @@ At the top of the screenshot there are a few lines that show where this is in th
 How you get there from activating the App, will require some navigation tapping.
 That is not shown or described here in detail.
 
-You need an other File Manager App, like `Cx File Explorer`,
+You need another File Manager App, like `Cx File Explorer`,
 that does have permissions to access `.../Android/data/`.
 Even `Cx File Explorer` is restricted.
 It does show the content of  `.../Android/data/`.
@@ -66,13 +59,16 @@ You could backup and restore your files.
 
 ## With a computer
 
-Attach your Android device over USB to your computer.
-With the appropriate settings you can then use your computers file manager to work with the files.
+With the appropriate settings you can use your computer's file manager to work with the files.
+The exact settings differ for different versions of Android
+(see [settings](https://www.google.com/search?q=android+how+to+enable+file+transfer+with+a+computer+over+USB)).
+If you do not enable "File transfer" (or similar) your computer will show no files.
+
 You could edit configuration files.
 You could add your own rpl program files.
 Last but not least, you could make a backup of anything you need to keep.
 
-The partial screenshot below shows the use of the Dolphin file manager on linux.
+The partial screenshot below shows the use of the Dolphin file manager on Linux.
 From the root of the Android device, `Pixel 10` here,
 the path to the relevant files, as shown at the top, is followed.
 
@@ -139,13 +135,13 @@ but for which there is no entry to select in `Download`,
 you can create one with the `Files` App.
 Try to `Merge State` Demo.48S that way.
 
-The `Merge State` and `Load keymap` operations work similar.
+The `Merge State` and `Load keymap` operations work similarly.
 
 
 # Install
 
 DB48X is not available in the Google Play Store.
-The projects github pipeline does build .aab files.
+The project's github pipeline does build .aab files.
 But these are not uploaded to the store.
 
 The pipeline also builds .apk files.
@@ -156,13 +152,20 @@ Android users can then, on their Android device, download the .apk file and side
 Warning
 </div>
 
-A new installation will, at first launch, copy a new version of the above mentioned files over the existing ones.
+A new installation or update will, at first launch
+(depending on the presence and content of the `.assests-version` file)
+copy a new version of the released files over the existing ones.
 If you have made changes to any of those files, those changes will be lost.
 If you need to keep those changes, you should backup the changed files before you install a new version of the App.
 After the installation you can reapply the changes.
 Do not replace a new configuration file with your own older one.
 There may be release related changes which should be kept.
 Merge your changes into the new file.
+
+Files that you have added are (in general) safe.
+Screenshots you have made in `.../screens`, objects you saved in a file in `.../data`
+or state files you saved in `.../state` are safe.
+So your state is safe!
 
 
 # Build
@@ -175,7 +178,7 @@ YMMV.
 
 Setup your environment to build the simulator first.
 
-Then setup an android environment (see the commands below).
+Then setup an Android environment (see the commands below).
 Create a separate directory `${HOME}/Android` where you keep all the needed stuff.
 To install `Qt` you first need to install `aqt`.
 Do that with `pip`.
@@ -191,7 +194,7 @@ cd Android
 
 python -m venv ./venv
 ./venv/bin/pip install aqtinstall==3.3.*
-./venv/bin/aqt install-qt linux android 6.12.0 android_arm64_v8a -m qtmultimedia -O ~/Android/Qt --autodesktop
+./venv/bin/aqt install-qt Linux android 6.12.0 android_arm64_v8a -m qtmultimedia -O ~/Android/Qt --autodesktop
 
 wget https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
 unzip commandlinetools-linux-15859902_latest.zip .
@@ -203,7 +206,10 @@ rmdir _cmdline-tools
 yes | ~/Android/cmdline-tools/latest/bin/sdkmanager --sdk_root=${HOME}/Android/sdk --licenses
 cmdline-tools/latest/bin/sdkmanager --sdk_root=${HOME}/Android/sdk "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
 ```
-Then you can build ...
+
+Assure the 5 shell variables are set with the right values and exported.
+The Makefile will otherwise user other default values which may differ from those setup above.
+That is bound to lead to errors.
 ```
 export ANDROID_JAVA_HOME=/usr/lib/jvm/java-openjdk
 export ANDROID_NDK_ROOT=~/Android/sdk/ndk/27.2.12479018
@@ -213,7 +219,8 @@ export ANDROID_SDK_ROOT=~/Android/sdk
 export JAVA_HOME=/usr/lib/jvm/java-openjdk
 
 cd ~/db48x
+make android
 make color-dm32-android
 ```
 
-If all goes well, you will have `android/db50x/db50x-debug.apk`.
+If all goes well, you will have `android/db48x/db48x-debug.apk` and `android/db50x/db50x-debug.apk`.
