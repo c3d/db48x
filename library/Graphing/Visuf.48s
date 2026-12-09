@@ -1,0 +1,464 @@
+«
+@@ ============================================================
+@@ Visuf — travel in the graph of a function f(x): move a crosshair
+@@ along the curve, translate the window, zoom in and out, and ask
+@@ for the domain shown, the slope, the nearest root, the extrema.
+@@
+@@ Input:  'f(x)' xmin xmax, or 'f(x)' and an interval in any of
+@@         its forms: a…b, c±d, c±p%, or m±σs for m−s to m+s.
+@@         A list of key positions in level 1 is played first, then
+@@         the keyboard takes over, as for PerTbl.
+@@         Or, alone, a travel left by Visuf (see Output).
+@@ Output: { x y }, the point under the crosshair; then, in level 1,
+@@         if keys were recorded between 1, which opens the list, and
+@@         3, which closes it, the travel { 'f(x)' xmin xmax x { keys } }:
+@@         the function, the window and the crosshair when the list
+@@         was opened, and the keys. Given alone to Visuf, it plays
+@@         the same travel again, one key every half second, then
+@@         the keyboard takes over. Anim plays it and comes back.
+@@ Keys:   4 6 move the crosshair, the window following it;
+@@         7 9 translate the window by half its width;
+@@         ▲ ▼, or + −, zoom in and out by 2 around the crosshair;
+@@         5 centres the window on the crosshair, 0 comes back to
+@@         the interval given; ENTER leaves. Any other key shows
+@@         this list of keys again on the top line.
+@@         EXIT cannot be caught by a program: it suspends Visuf, as
+@@         during any WAIT, and Continue then leaves it.
+@@ Menu:   Dom, the interval shown; Ctr, the point at its centre;
+@@         Slope, at the crosshair, with a right triangle whose
+@@         hypotenuse is the tangent; Root, the nearest one, where
+@@         the crosshair goes; MnMx, the smallest and largest
+@@         values drawn and where they are, marked ▲ ▼ as in Exmnf
+@@         (hollow marks: local ones); Shot, the screen saved in
+@@         Visufn.bmp. Triangle and marks are gone at the next key.
+@@ The vertical scale follows the curve: 81 points are drawn.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  @ A travel left by Visuf: { 'f(x)' xmin xmax x { keys } }, the window
+  @ and the crosshair being those of the moment the list was opened
+  @ Its keys are played half a second apart, so that the travel can be
+  @ watched, or as many seconds apart as a sixth element says
+  "" 0
+  → vx0 vdy
+  «
+  If Dup TypeName "list" == Then
+    If Dup Size 5 ≥ Then
+      If Dup 5 Get TypeName "list" == Then
+        → vtr
+        «
+          0.5 'vdy' Store
+          If vtr Size 6 ≥ Then vtr 6 Get →Num 'vdy' Store End
+          vtr 1 Get vtr 2 Get vtr 3 Get vtr 5 Get vtr 4 Get 'vx0' Store
+        »
+      End
+    End
+  End
+  If Dup TypeName "list" ≠ Then { } End
+  → vks
+  «
+    @ The interval, in any of its four forms, as for Exmnf
+    If Depth 2 < Then "Visuf: 'f(x)', then xmin and xmax" DoError End
+    Dup TypeName
+    → viv vtn
+    «
+      Case
+        vtn "range" == Then viv Explode End
+        vtn "drange" == Then viv Explode → cv dv « cv dv - cv dv + » End
+        vtn "prange" == Then
+          viv Explode → cv pv « cv Abs pv * 100 / → dv « cv dv - cv dv + » »
+        End
+        vtn "uncertain" == Then viv Explode → cv dv « cv dv - cv dv + » End
+        viv
+      End
+    »
+    If Depth 3 < Then "Visuf: 'f(x)', then xmin and xmax" DoError End
+    →Num Swap →Num Swap
+    FromLCD Size B→R Swap B→R Swap
+    @ Helpers: they take everything from the stack
+    @ f at a value: a number, or "?" where f has no real value
+    « Depth → efx evl edp
+      « IfErr 'efx' Rcl { x 0 } 2 evl Put Where →Num If Dup 0 < Then End
+        Then Depth edp 2 - - DropN "?" End » »
+    @ A value qv between q0 and q1, as a pixel between qa and qb
+    « → qv q0 q1 qa qb « qv q0 - q1 q0 - / qb qa - * qa + 0.5 + IP R→I » »
+    @ A number as a short text
+    « -6 Rnd →Text »
+    → vfx vxa vxb vwd vht vev vpx vft
+    «
+      If vxa vxb ≥ Then "Visuf: 'f(x)', then xmin and xmax" DoError End
+      vxa vxb
+      If vx0 TypeName "text" == Then vxa vxb + 2 / Else vx0 →Num End
+      0 -1 1 { } "4 6 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER end" 0 1 0
+      22 vht 24 - 80 0 0 0 0 { } 0 { } 0 0 0 0
+      → v0a v0b vxc vyc vya vyb vys vmg vky vrs vns vpt vpb vnp vlo vhi vnd vgr vdl vrc vkl vqa vqb vqc vfl
+      «
+        Do
+          @ The curve: vnp+1 values of f over the window, and their range
+          If vrs Then
+            0 vnp For jj
+              'vfx' Rcl vxb vxa - jj * vnp / vxa + vev Eval
+            Next
+            vnp 1 + →List 'vys' Store
+            0 'vnd' Store
+            1 vnp 1 + For jj
+              vys jj Get
+              If Dup TypeName "text" == Then Drop Else vnd 1 + 'vnd' Store End
+            Next
+            @ The vertical scale: all the values, unless a few of them are far
+            @ beyond the others, as near a pole; those are then cut off
+            If vnd 0 == Then -1 'vlo' Store 1 'vhi' Store -1 'vya' Store 1 'vyb' Store
+            Else
+              vnd →List Sort
+              → vsr
+              «
+                vsr 1 Get 'vlo' Store vsr vnd Get 'vhi' Store
+                vsr vnd 0.05 * 0.5 + IP 1 Max R→I Get
+                vsr vnd 0.95 * 0.5 + IP 1 Max vnd Min R→I Get
+                → q05 q95
+                «
+                  q05 q95 q05 - - vlo Max 'vya' Store
+                  q95 q95 q05 - + vhi Min 'vyb' Store
+                »
+              »
+            End
+            If vyb vya ≤ Then vya 1 - 'vya' Store vyb 1 + 'vyb' Store
+            Else vya vyb vya - 0.08 * - vyb vyb vya - 0.08 * + 'vyb' Store 'vya' Store End
+            @ The picture without the crosshair: drawn once for a window, then
+            @ kept and put back at each move of the crosshair
+            ClearLCD
+            @ Axes, where they cross the window
+            If vya 0 < vyb 0 > And Then
+              0 vya vyb vpb vpt vpx Eval R→B
+              → ay « #0d ay 2 →List vwd 1 - R→B ay 2 →List DrawLine »
+            End
+            If vxa 0 < vxb 0 > And Then
+              0 vxa vxb 0 vwd 1 - vpx Eval R→B
+              → ax « ax vpt R→B 2 →List ax vpb R→B 2 →List DrawLine »
+            End
+            @ The curve, broken where f has no value
+            1 vnp For jj
+              vys jj Get vys jj 1 + Get
+              If Over TypeName "text" == Over TypeName "text" == Or Then Drop Drop
+              Else
+                → ya1 yb1
+                «
+                  If ya1 vyb > yb1 vyb > And ya1 vya < yb1 vya < And Or Not Then
+                    jj 1 - 0 vnp 0 vwd 1 - vpx Eval R→B
+                    ya1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
+                    jj 0 vnp 0 vwd 1 - vpx Eval R→B
+                    yb1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
+                    DrawLine
+                  End
+                »
+              End
+            Next
+            @ The menu, on one line
+            { "Dom" "Ctr" "Slope" "Root" "MnMx" "Shot" }
+            1 6 For jj
+              Dup jj Get jj 2 * 1 - vwd * 12 / IP R→I R→B vht 9 - R→B 0 true true 0 0 7 →List DrawText
+            Next
+            Drop
+            FromLCD 'vgr' Store
+            0 'vrs' Store
+          Else
+            vgr ToLCD
+          End
+          @ The point under the crosshair
+          'vfx' Rcl vxc vev Eval 'vyc' Store
+          If vmg "" == Then
+            "x=" vxc vft Eval + "   y=" +
+            If vyc TypeName "text" == Then "?" + Else vyc vft Eval + End
+            'vmg' Store
+          End
+          vmg { #2d #1d 0 true false 1 1 } DrawText
+          @ A dot at the top right while the keys are being recorded
+          If vrc Then "●" vwd 14 - R→B #1d 0 true false 1 1 7 →List DrawText End
+          @ The crosshair: four strokes around the point, or a vertical
+          @ line where f has no value
+          vxc vxa vxb 0 vwd 1 - vpx Eval
+          If vyc TypeName "text" == Then
+            → cx « cx R→B vpt R→B 2 →List cx R→B vpb R→B 2 →List DrawLine »
+          Else
+            vyc vya Max vyb Min vya vyb vpb vpt vpx Eval
+            → cx cy
+            «
+              cx 14 - 0 Max R→B cy R→B 2 →List cx 4 - 0 Max R→B cy R→B 2 →List DrawLine
+              cx 4 + vwd 1 - Min R→B cy R→B 2 →List cx 14 + vwd 1 - Min R→B cy R→B 2 →List DrawLine
+              cx R→B cy 14 - vpt Max R→B 2 →List cx R→B cy 4 - vpt Max R→B 2 →List DrawLine
+              cx R→B cy 4 + vpb Min R→B 2 →List cx R→B cy 14 + vpb Min R→B 2 →List DrawLine
+            »
+          End
+          @ What the last menu key asked to show: segments, in pixels, which
+          @ are gone at the next key
+          If vdl Size 0 > Then
+            1 vdl Size For jj
+              vdl jj Get
+              → vsg
+              «
+                vsg 1 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 2 Get vpt Max vpb Min 0 Rnd R→B 2 →List
+                vsg 3 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 4 Get vpt Max vpb Min 0 Rnd R→B 2 →List
+                DrawLine
+              »
+            Next
+          End
+          @ The next key: from the list given, then from the keyboard
+          If vks Size 0 > Then
+            If vdy 0 > Then vdy Wait End
+            vks 1 Get vks Tail 'vks' Store 1
+          Else 0 Wait 0 End
+          'vfl' Store
+          IP R→I 'vky' Store
+          "" 'vmg' Store
+          { } 'vdl' Store
+          @ The list of keys, between 1 which opens it and 3 which closes it
+          If vrc vky 72 ≠ And vky 74 ≠ And vky 41 ≠ And vky 81 ≠ And Then
+            vkl vky 1 →List + 'vkl' Store
+          End
+          vxb vxa -
+          → vww
+          «
+            Case
+              vky 62 == Then
+                vxc vww 40 / - 'vxc' Store
+                If vxc vxa < Then vxa vww 4 / - 'vxa' Store vxb vww 4 / - 'vxb' Store 1 'vrs' Store End
+              End
+              vky 64 == Then
+                vxc vww 40 / + 'vxc' Store
+                If vxc vxb > Then vxa vww 4 / + 'vxa' Store vxb vww 4 / + 'vxb' Store 1 'vrs' Store End
+              End
+              vky 52 == Then
+                vxa vww 2 / - 'vxa' Store vxb vww 2 / - 'vxb' Store vxc vww 2 / - 'vxc' Store 1 'vrs' Store
+              End
+              vky 54 == Then
+                vxa vww 2 / + 'vxa' Store vxb vww 2 / + 'vxb' Store vxc vww 2 / + 'vxc' Store 1 'vrs' Store
+              End
+              vky 51 == vky 85 == Or Then
+                vxc vww 4 / - 'vxa' Store vxc vww 4 / + 'vxb' Store 1 'vrs' Store
+              End
+              vky 61 == vky 75 == Or Then
+                vxc vww - 'vxa' Store vxc vww + 'vxb' Store 1 'vrs' Store
+              End
+              vky 63 == Then
+                vxc vww 2 / - 'vxa' Store vxc vww 2 / + 'vxb' Store 1 'vrs' Store
+              End
+              vky 82 == Then
+                v0a 'vxa' Store v0b 'vxb' Store v0a v0b + 2 / 'vxc' Store 1 'vrs' Store
+              End
+              vky 72 == Then
+                1 'vrc' Store { } 'vkl' Store "list of keys open; 3 closes it" 'vmg' Store
+                vxa 'vqa' Store vxb 'vqb' Store vxc 'vqc' Store
+              End
+              vky 74 == Then
+                If vrc Then
+                  0 'vrc' Store "list closed: " vkl Size →Text + " keys" + 'vmg' Store
+                Else "no list open; 1 opens one" 'vmg' Store End
+              End
+              vky 11 == Then
+                "x from " vxa vft Eval + " to " + vxb vft Eval + 'vmg' Store
+              End
+              vky 12 == Then
+                "centre x=" vxa vxb + 2 / vft Eval + "   y=" +
+                'vfx' Rcl vxa vxb + 2 / vev Eval
+                If Dup TypeName "text" ≠ Then vft Eval End
+                + 'vmg' Store
+              End
+              vky 13 == Then
+                'vfx' Rcl vxc vww 2000 / + vev Eval 'vfx' Rcl vxc vww 2000 / - vev Eval
+                If Over TypeName "text" == Over TypeName "text" == Or Then Drop Drop "slope ?" 'vmg' Store
+                Else
+                  - vww 1000 / /
+                  → vsl
+                  «
+                    "slope " vsl vft Eval + 'vmg' Store
+                    @ A right triangle whose hypotenuse is the tangent at the point
+                    If vyc TypeName "text" ≠ Then
+                      vwd 1 - vww / vsl vpb vpt - * vyb vya - / -1 *
+                      → vtx vty
+                      «
+                        25 vtx 2 ^ vty 2 ^ + 0.5 ^ /
+                        vxc vxa vxb 0 vwd 1 - vpx Eval
+                        vyc vya Max vyb Min vya vyb vpb vpt vpx Eval
+                        → vsc cx cy
+                        «
+                          cx vtx vsc * - cy vty vsc * - cx vtx vsc * + cy vty vsc * +
+                          → vx1 vy1 vx2 vy2
+                          «
+                            vx1 vy1 vx2 vy2 4 →List
+                            vx1 vy1 vx2 vy1 4 →List
+                            vx2 vy1 vx2 vy2 4 →List
+                            3 →List 'vdl' Store
+                          »
+                        »
+                      »
+                    End
+                  »
+                End
+              End
+              vky 14 == Then
+                @ Root leaves its solution in the global variable x: put back
+                @ what was there, or remove it
+                Depth 0 0
+                → vdp vxe vxv
+                «
+                  IfErr 'x' Rcl Then Depth vdp - DropN Else 'vxv' Store 1 'vxe' Store End
+                  IfErr 'vfx' Rcl 'x' vxc Root →Num
+                  Then Depth vdp - DropN "no root found" 'vmg' Store
+                  Else
+                    'vxc' Store
+                    If vxc vxa < vxc vxb > Or Then
+                      vxc vww 2 / - 'vxa' Store vxc vww 2 / + 'vxb' Store 1 'vrs' Store
+                    End
+                    "root x=" vxc vft Eval + 'vmg' Store
+                  End
+                  If vxe Then vxv 'x' Sto
+                  Else IfErr 'x' Purge Then Depth vdp - DropN End End
+                »
+              End
+              vky 15 == Then
+                If vnd 0 == Then "no value here" 'vmg' Store
+                Else
+                  0 0 { }
+                  → vil vih vmk
+                  «
+                    @ Where the smallest and largest values drawn are
+                    1 vnp 1 + For jj
+                      vys jj Get
+                      If Dup TypeName "text" == Then Drop
+                      Else
+                        → vyv
+                        «
+                          If vyv vlo == vil 0 == And Then jj 'vil' Store End
+                          If vyv vhi == vih 0 == And Then jj 'vih' Store End
+                        »
+                      End
+                    Next
+                    @ Marks, as in Exmnf: ▲ ▼ filled at the highest and lowest points
+                    @ drawn, △ ▽ hollow at the other points higher or lower than
+                    @ their two neighbours. Each mark is { x y direction filled }
+                    2 vnp For jj
+                      vys jj 1 - Get vys jj Get vys jj 1 + Get
+                      → pa pv pc
+                      «
+                        If pa TypeName "text" ≠ pv TypeName "text" ≠ And pc TypeName "text" ≠ And Then
+                          If jj vih ≠ jj vil ≠ And pv vya ≥ And pv vyb ≤ And Then
+                            If pv pa > pv pc ≥ And Then
+                              jj 1 - 0 vnp 0 vwd 1 - vpx Eval pv vya vyb vpb vpt vpx Eval 1 0 4 →List
+                              1 →List vmk Swap + 'vmk' Store
+                            End
+                            If pv pa < pv pc ≤ And Then
+                              jj 1 - 0 vnp 0 vwd 1 - vpx Eval pv vya vyb vpb vpt vpx Eval -1 0 4 →List
+                              1 →List vmk Swap + 'vmk' Store
+                            End
+                          End
+                        End
+                      »
+                    Next
+                    If vhi vyb ≤ Then
+                      vih 1 - 0 vnp 0 vwd 1 - vpx Eval vhi vya vyb vpb vpt vpx Eval 1 1 4 →List
+                      1 →List vmk Swap + 'vmk' Store
+                    End
+                    If vlo vya ≥ Then
+                      vil 1 - 0 vnp 0 vwd 1 - vpx Eval vlo vya vyb vpb vpt vpx Eval -1 1 4 →List
+                      1 →List vmk Swap + 'vmk' Store
+                    End
+                    @ The marks as segments
+                    { }
+                    If vmk Size 0 > Then
+                      1 vmk Size For jj
+                        vmk jj Get
+                        → vmm
+                        «
+                          vmm 1 Get vmm 2 Get vmm 3 Get vmm 4 Get
+                          → tx ty ts tf
+                          «
+                            tx ty 5 ts * - tx 5 - ty 4 ts * + 4 →List 1 →List +
+                            tx ty 5 ts * - tx 5 + ty 4 ts * + 4 →List 1 →List +
+                            tx 5 - ty 4 ts * + tx 5 + ty 4 ts * + 4 →List 1 →List +
+                            If tf Then
+                              1 8 For ii
+                                tx ii 2 / 0 Rnd - ty 5 ts * - ii ts * +
+                                tx ii 2 / 0 Rnd + ty 5 ts * - ii ts * + 4 →List 1 →List +
+                              Next
+                            End
+                          »
+                        »
+                      Next
+                    End
+                    'vdl' Store
+                    @ Their abscissas, refined by the parabola through three points
+                    1 2 For kk
+                      If kk 1 == Then vil -1 Else vih 1 End
+                      → vjj vsn
+                      «
+                        vww vnp / vjj 1 - * vxa + vys vjj Get
+                        → vxs vyy
+                        «
+                          vxs vyy
+                          If vjj 1 > vjj vnp 1 + < And Then
+                            vys vjj 1 - Get vys vjj 1 + Get
+                            → vym vyp
+                            «
+                              If vym TypeName "text" ≠ vyp TypeName "text" ≠ And Then
+                                vyp vyy 2 * - vym +
+                                → vdn
+                                «
+                                  If vdn 0 ≠ Then
+                                    vxs vww vnp / vyp vym - * vdn 2 * / -
+                                    → vxr
+                                    «
+                                      'vfx' Rcl vxr vev Eval
+                                      → vyr
+                                      «
+                                        If vyr TypeName "text" ≠ Then
+                                          If vyr vyy - vsn * 0 > Then Drop Drop vxr vyr End
+                                        End
+                                      »
+                                    »
+                                  End
+                                »
+                              End
+                            »
+                          End
+                        »
+                      »
+                    Next
+                    → vxl vyl vxh vyh
+                    «
+                      "min " vyl vft Eval + " at " + vxl vft Eval + "  max " + vyh vft Eval +
+                      " at " + vxh vft Eval + 'vmg' Store
+                    »
+                  »
+                End
+              End
+              vky 16 == Then
+                vns 1 + 'vns' Store
+                FromLCD "Visuf" vns →Text + ".bmp" + Sto
+                "saved in Visuf" vns →Text + ".bmp" + 'vmg' Store
+              End
+              @ Any other key shows the keys again
+              "4 6 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER end" 'vmg' Store
+            End
+          »
+        Until vky 41 == vky 81 == Or End
+        @ The last screen stays until a key is pressed: without the crosshair,
+        @ and saying that Visuf is left, so that it is not taken for a live one
+        vgr ToLCD
+        "x=" vxc vft Eval + "   y=" +
+        If vyc TypeName "text" == Then "?" + Else vyc vft Eval + End
+        { #2d #1d 0 true false 1 1 } DrawText
+        @ In the place of the menu, whose keys no longer answer, what stopped Visuf
+        Case
+          vky 81 == Then "Visuf stopped by EXIT" End
+          vfl Then "Visuf stopped by ENTER (41) at the end of the sequence" End
+          "Visuf stopped by ENTER"
+        End
+        "                                                                                          " +
+        #2d vht 20 - R→B 0 true false 1 1 7 →List DrawText
+        vxc vyc 2 →List
+        If vkl Size 0 > Then 'vfx' Rcl vqa vqb vqc vkl 5 →List End
+      »
+    »
+  »
+  »
+»

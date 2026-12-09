@@ -38,7 +38,7 @@ line, so there is nothing between the values and the result for Undo to return
 to. Nothing in RPL can force a save either — it is a gesture of the editor, not
 of the language.
 
-**Recalling the arguments themselves.** `LastArguments` reports what a call
+**1)** **Recalling the arguments themselves.** LastArguments reports what a call
 consumed, as a list, and unlike Undo it works inside a single command line -
 including a block transferred from this help:
 
@@ -49,7 +49,7 @@ including a block transferred from this help:
 
 The density is left on the stack below.
 
-**Loose or bundled.** Every entry accepts its arguments either way: five bare
+**2)** **Loose or bundled.** Every entry accepts its arguments either way: five bare
 numbers, or one list of five. So the list travels, and can be named:
 
 ```rpl
@@ -64,7 +64,7 @@ A list is checked for length before use, which bare values cannot be. A bundle
 of the wrong size says so and stays on the stack for you to redirect, instead
 of being consumed to compute something nobody asked for.
 
-`<Law>Mu`, `<Law>Sx` and `<Law>Rand` take the parameters alone, so they accept
+**3)** `<Law>Mu`, `<Law>Sx` and `<Law>Rand` take the parameters alone, so they accept
 a bundle of their own size or one element longer, dropping the trailing varying
 argument. A point computed with `ⓁNormlPDF` can therefore be drawn from without
 retyping anything:
@@ -79,7 +79,7 @@ last, so the surplus element is always the one to drop. Anything shorter, or
 longer by more than one, is refused by name.
 
 This is why the entries end by pushing their own arguments and dropping them
-again. Without that suffix `LastArguments` reports the last value the program
+again. Without that suffix LastArguments reports the last value the program
 computed internally - an expression full of `LocalVariable0` - rather than what
 the caller supplied. That is issue #1738. `PhitMu`, `PhitSx` and `PhitRand` take
 no arguments, so there is nothing for them to report.
@@ -140,8 +140,9 @@ entries that answer with names rather than bare numbers.
 Parameters go first and the varying argument last, bare or bundled in a list of
 the right length, whose length is checked before anything is computed.
 
-A first submenu, [LawDemos](#lawdemoslibrary), shows the laws at work on random
-draws.
+Demonstrations of the laws on random draws are in LIB → Demo → Probability:
+[DemoHisto](#demohisto), [DemoWalk](#demowalk) and [DemoMarkov](#demomarkov)
+(see [LawDemos](#lawdemoslibrary)).
 
 Three of these laws are not only models but instruments: [Student](#studentlibrary)
 measures means, [Chi2](#chi2library) measures counts and variances, and
@@ -150,27 +151,28 @@ StatTests section — see [StatTests](#stattestslibrary).
 
 ## LawDemosLibrary
 
-Demonstrations of the distributions on random draws, a new case at each press.
+Demonstrations of the distributions on random draws, in LIB → Demo →
+Probability, a new case at each press.
 Seed the generator with RDZ to replay one.
 
-* DemoHisto: a law at random, or the one given, its histogram and its density.
-* DemoWalk: a Brownian walk and a Lévy flight side by side.
-* DemoMarkov: a Markov chain, its path and its stationary distribution.
+* [DemoHisto](#demohisto): a law at random, or the one given, its histogram
+  and its density.
+* [DemoWalk](#demowalk): a Brownian walk and a Lévy flight side by side.
+* [DemoMarkov](#demomarkov): a Markov chain, its path and its stationary
+  distribution.
 
 
 ## DemoHisto
 
-A law drawn at random among nine — Norml, LgNrm, Expon, Weibl, TriSym, UShape,
-Rayleigh, Logis and Chi2 — with random parameters, or the law given on the
-stack:
+A continuous law drawn at random among twenty-two — Norml, LgNrm, Expon, Weibl,
+Rayleigh, Logis, Pareto, Cauch, UnifCont, TriSym, Chi2, Beta, TriRight,
+TriLeft, TriAsym, UShape, GEV, Gamma, NormTrunc, Student, Fisher and Levy —
+with random parameters, or the law given on the stack:
 
-* a law name alone, such as `"UShape"`: that law, with random parameters.
-  `"Gamma"` and `"Beta"` are accepted too, though never drawn at random: their
-  draws, by inversion, are slow (about 20 seconds for Gamma in the simulator,
-  far longer on a calculator);
+* a law name alone, such as `"UShape"`: that law, with random parameters;
 * a list `{ law { parameters } }`, such as `{ "Expon" { 1.2 } }`: that law with
-  these parameters. Any law of the Probability menu with a Rand and a PDF entry
-  will do.
+  these parameters. Any law of the Probability menu will do. A discrete law,
+  such as `{ "Poiss" { 3 } }`, is drawn with one class for each integer.
 
 Three hundred values are drawn from the law by its Rand entry into ΣData,
 their histogram is drawn in gray by HistogramPlot, in 25 classes whatever the
@@ -180,14 +182,43 @@ class times the density. The law and its parameters are written above, and
 returned on the stack, tagged `law`. The draws stay in ΣData, for Average or
 StandardDeviation.
 
+The plot stops at two fences, three interquartile ranges below the first
+quartile of the law and above the third. For a normal law, two draws in a
+million fall beyond the fences: the plot shows them all. When the tail of the
+law is heavy, many do: about 9 % of the draws of a Cauchy law, and 13 % of
+those of a Lévy law, some of them thousands of times farther than the
+quartiles. Without the fences, their histogram would be a single bar. The
+draws beyond the fences are counted above the plot, and they stay in ΣData
+with the others: for such laws, Average and StandardDeviation change wildly
+from one run to the next.
+
 Some laws draw slowly on a calculator: Norml, LgNrm or Chi2 would
 take several minutes for 300 draws on a DM32. The draws therefore stop after
 about 30 seconds, with 30 of them at least, and the classes follow their
 number: 25 classes for 300 draws, 8 for 30. The number of draws is written
-above the plot. To have the 300 draws whatever the time, store a number other
-than 0 in the global variable ExtendedTrials, for instance
-1 'ExtendedTrials' Sto; purge it to come back to the time limit. In the
-simulator or on a phone, all the laws draw their 300 values in a few seconds.
+above the plot. The global variable ExtendedTrials asks for more:
+
+* 1, the 300 draws whatever the time;
+* 2, 3 000 draws whatever the time, in up to 50 classes;
+* 3, 30 000 draws whatever the time, in up to 100 classes.
+
+Purge ExtendedTrials to come back to the time limit. While the values are
+drawn, the screen shows the number of draws done, every tenth of them, and
+below it the law and its parameters. In the simulator or on a phone, all the
+laws draw their 300 values in a few seconds.
+
+The global variable MCInstances, an integer from 2 to 256, shares the draws
+between that many instances run by ParallelEval, as it does for MCPropagate.
+Each instance makes its share of the draws with its own random stream, and
+the main program puts them into ΣData. From 3 000 draws, the instances are
+run for a tenth of the draws at a time, so that the number shown moves. This
+is worth it for 3 000 or 30 000
+draws, or for a law that draws slowly, on a machine where the instances run
+together: the simulator or a phone. The instances take a moment to start, so
+that 300 draws of a fast law gain little; on a calculator, where the
+instances run one after the other, nothing is gained, and the draws of all
+the instances wait in memory. For a given seed, the draws depend on the
+number of instances. Purge MCInstances to draw as before.
 
 Press again for a new law: the tagged result of the previous run is not taken
 as an argument. To replay the same law on fresh draws, remove the tag first.
@@ -216,12 +247,43 @@ as an argument. To replay the same law on fresh draws, remove the tag first.
 1 RDZ ⓁDemoHisto DeleteTag ⓁDemoHisto
 ```
 
+**5)** A heavy-tailed law: the draws beyond the fences are counted above the
+plot.
+
+```rpl
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+```
+
+**6)** Ten times more draws:
+
+```rpl
+2 'ExtendedTrials' Sto
+{ "Expon" { 1.2 } } ⓁDemoHisto
+'ExtendedTrials' Purge
+```
+
+**7)** A discrete law, one class for each integer:
+
+```rpl
+{ "Poiss" { 3 } } ⓁDemoHisto
+```
+
+**8)** A law that draws slowly, its draws shared between four instances:
+
+```rpl
+4 'MCInstances' Sto
+{ "Cauch" { 0 1 } } ⓁDemoHisto
+'MCInstances' Purge
+```
+
 The bars wander around the curve: with 300 draws, a class that should hold
-12 values holds about 12 ± 3.5, the square root of 12. With the fewer draws of
-a slow law on a calculator, the bars wander more. More draws make the
-histogram closer to the density, in 1/√N. The arc sine law (UShape), with its
-two peaks at the ends, and the exponential law, with its long tail, are the
-most striking.
+12 values holds about 12 ± 3.5, the square root of 12, that is 29 %. With the
+fewer draws of a slow law on a calculator, the bars wander more. More draws
+make the histogram closer to the density, in 1/√N: with 30 000 draws in 100
+classes, a class that should hold 300 values holds about 300 ± 17, that is
+6 %. The arc sine law (UShape), with its two peaks at the ends, the
+exponential law, with its long tail, and the Cauchy law, with its draws far
+beyond the fences, are the most striking.
 
 
 ## DemoWalk
@@ -274,7 +336,7 @@ tunas where prey is sparse, and Brownian ones where it is plentiful.
 
 A Markov chain: the next state depends only on the present one, through a
 matrix of transition probabilities `P`, where `P(i,j)` is the probability of
-going from state `i` to state `j`, each row summing to 1.
+going from state *i* to state `j`, each row summing to 1.
 
 By default, an economy with three states, growth (G), stagnation (S) and
 recession (R), from quarter to quarter:
@@ -327,6 +389,8 @@ toward which a sum of many small independent causes tends, whatever their own
 laws. Its two parameters are its two moments, which is true of almost no other
 law here.
 
+![Normal Distribution](img/Norml_Distribution.bmp)
+
 Parameters: `μ`, `sx`, then the point.
 
 Entries: NormlPDF, NormlCDF, NormlCDFc, NormlQ, NormlRand, NormlArgs, NormlAll.
@@ -340,6 +404,8 @@ instead of adding. Particle sizes, incomes, times to failure. Beware the
 parameters: μl and σl are the mean and deviation of the logarithm, not of the
 quantity.
 
+![Lognormal Distribution](img/LgNrm_Distribution.bmp)
+
 Parameters: `μl`, `σl`, then the point.
 
 Entries: LgNrmPDF, LgNrmCDF, LgNrmCDFc, LgNrmQ, LgNrmRand, LgNrmMu, LgNrmSx, LgNrmArgs, LgNrmAll.
@@ -351,6 +417,8 @@ minute does not depend on how long one has already waited. It is the **only**
 continuous law with that property, and that is what makes it the default model
 of a lifetime with no wear and no infancy.
 
+![Exponential Distribution](img/Expon_Distribution.bmp)
+
 Parameters: `λ`, then the point.
 
 Entries: ExponPDF, ExponCDF, ExponCDFc, ExponQ, ExponRand, ExponMu, ExponSx, ExponArgs, ExponAll.
@@ -361,6 +429,8 @@ Waiting time when the hazard is **not** constant — the working tool of
 reliability. The shape sh says which regime: below 1 the hazard falls (infant
 mortality), at 1 it is the exponential exactly, above 1 it rises (wear-out).
 
+![Weibull Distribution](img/Weibl_Distribution.bmp)
+
 Parameters: `sh`, `λ`, then the point.
 
 Entries: WeiblPDF, WeiblCDF, WeiblCDFc, WeiblQ, WeiblRand, WeiblMu, WeiblSx, WeiblArgs, WeiblAll.
@@ -370,6 +440,8 @@ Entries: WeiblPDF, WeiblCDF, WeiblCDFc, WeiblQ, WeiblRand, WeiblMu, WeiblSx, Wei
 The length of a two-dimensional vector whose two components are independent
 normals of the same deviation: wind speed from its components, radial error of
 a shot, amplitude of a signal with random phase.
+
+![Rayleigh Distribution](img/Rayleigh_Distribution.bmp)
 
 Parameters: `s`, then the point.
 
@@ -382,6 +454,8 @@ distribution function in closed form — which is why growth curves and logistic
 regression use it. Note that s is a scale, not the standard deviation: the
 deviation is sπ/√3.
 
+![Logistic Distribution](img/Logis_Distribution.bmp)
+
 Parameters: `μ`, `s`, then the point.
 
 Entries: LogisPDF, LogisCDF, LogisCDFc, LogisQ, LogisRand, LogisSx, LogisArgs, LogisAll.
@@ -393,6 +467,8 @@ exponent ap decides what exists at all — the mean is infinite when ap ≤ 1, a
 the variance when ap ≤ 2. Read those returns as a statement about the model,
 not as a defect of the arithmetic.
 
+![Pareto Distribution](img/Pareto_Distribution.bmp)
+
 Parameters: `xm`, `ap`, then the point.
 
 Entries: ParetoPDF, ParetoCDF, ParetoCDFc, ParetoQ, ParetoRand, ParetoMu, ParetoSx, ParetoArgs, ParetoAll.
@@ -402,6 +478,8 @@ Entries: ParetoPDF, ParetoCDF, ParetoCDFc, ParetoQ, ParetoRand, ParetoMu, Pareto
 The ratio of two independent normals. It has **no mean and no variance**: the
 average of a thousand draws is no better than a single draw, and the usual
 tests do not apply to it. It is here as much as a warning as a model.
+
+![Cauchy Distribution](img/Cauch_Distribution.bmp)
 
 Parameters: `x0`, `sc`, then the point.
 
@@ -413,6 +491,8 @@ Equal density over an interval — the raw material of simulation, since a
 uniform passed through the quantile of any law returns a draw from that law.
 That is exactly how every Rand entry of this section works.
 
+![Continuous Uniform Distribution](img/UnifCont_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: UnifContPDF, UnifContCDF, UnifContCDFc, UnifContQ, UnifContRand, UnifContMu, UnifContSx, UnifContArgs, UnifContAll.
@@ -423,6 +503,8 @@ The symmetric triangular law, which is the sum of two uniforms. Used as a
 rough stand-in for the normal when only a minimum, a maximum and a centre are
 known.
 
+![Symmetric Triangular Distribution](img/TriSym_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: TriSymPDF, TriSymCDF, TriSymCDFc, TriSymQ, TriSymRand, TriSymMu, TriSymSx, TriSymArgs, TriSymAll.
@@ -432,6 +514,8 @@ Entries: TriSymPDF, TriSymCDF, TriSymCDFc, TriSymQ, TriSymRand, TriSymMu, TriSym
 The sum of df squared standard normals — and therefore the law of an estimated
 variance. It is what turns a sample deviation into a statement about the
 population.
+
+![Chi-Square Distribution](img/Chi2_Distribution.bmp)
 
 Parameters: `df`, then the point.
 
@@ -445,6 +529,8 @@ Defined on the interval from zero to one, which makes it the natural law of a
 proportion. Its two shapes a and b bend it into almost anything: uniform, bell,
 U, or a spike at either end.
 
+![Beta Distribution](img/Beta_Distribution.bmp)
+
 Parameters: `a`, `b`, then the point.
 
 Entries: BetaPDF, BetaCDF, BetaCDFc, BetaQ, BetaRand, BetaMu, BetaSx, BetaArgs, BetaAll.
@@ -454,6 +540,8 @@ Entries: BetaPDF, BetaCDF, BetaCDFc, BetaQ, BetaRand, BetaMu, BetaSx, BetaArgs, 
 The standard normal, μ = 0 and sx = 1 — the tabulated one. It takes **no
 parameter**, only the point, which is why its Mu, Sx and Rand entries take
 nothing at all.
+
+![Standard Normal Distribution](img/Phit_Distribution.bmp)
 
 No parameter: only the point.
 
@@ -465,6 +553,8 @@ A triangular law whose mode sits at its maximum: rising density, abrupt end.
 Three-point estimates in project planning, where the optimistic case is also
 the likeliest.
 
+![Right Triangular Distribution](img/TriRight_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, then the point.
 
 Entries: TriRightPDF, TriRightCDF, TriRightCDFc, TriRightQ, TriRightRand, TriRightMu, TriRightSx, TriRightArgs, TriRightAll.
@@ -474,6 +564,8 @@ Entries: TriRightPDF, TriRightCDF, TriRightCDFc, TriRightQ, TriRightRand, TriRig
 A triangular law whose mode sits at its minimum: the mirror of TriRight, for
 the case where the pessimistic end is the likeliest and a long tail stretches
 toward the optimistic one.
+
+![Left Triangular Distribution](img/TriLeft_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -485,6 +577,8 @@ The general triangular law, with the mode xp anywhere between the two bounds.
 The honest form of a three-point estimate — minimum, maximum, most likely —
 when nothing more is known.
 
+![Asymmetric Triangular Distribution](img/TriAsym_Distribution.bmp)
+
 Parameters: `Xmin`, `Xmax`, `xp`, then the point.
 
 Entries: TriAsymPDF, TriAsymCDF, TriAsymCDFc, TriAsymQ, TriAsymRand, TriAsymMu, TriAsymSx, TriAsymArgs, TriAsymAll.
@@ -494,6 +588,8 @@ Entries: TriAsymPDF, TriAsymCDF, TriAsymCDFc, TriAsymQ, TriAsymRand, TriAsymMu, 
 Density highest at **both** edges and lowest in the middle: the law of a
 quantity that spends its time near its extremes, like the position of a
 pendulum sampled at random instants.
+
+![U-Shaped Distribution](img/UShape_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -505,6 +601,12 @@ The law of **maxima**: whatever the underlying law, the largest of many draws
 tends to this one. The shape xi selects the family — Gumbel at zero, Fréchet
 above, reversed Weibull below. The tool of flood and gust engineering.
 
+When xi is not zero, the law has a bound at x0 − sc/xi: a lower bound for a
+positive xi, an upper bound for a negative one. Beyond the bound, the density
+is zero, and the distribution function is 0 or 1.
+
+![Generalized Extreme Value Distribution](img/GEV_Distribution.bmp)
+
 Parameters: `x0`, `sc`, `xi`, then the point.
 
 Entries: GEVPDF, GEVCDF, GEVCDFc, GEVQ, GEVRand, GEVMu, GEVSx, GEVArgs, GEVAll.
@@ -513,6 +615,8 @@ Entries: GEVPDF, GEVCDF, GEVCDFc, GEVQ, GEVRand, GEVMu, GEVSx, GEVArgs, GEVAll.
 
 One trial, one success or one failure. The atom from which Binom, Geom and
 NegBinom are built.
+
+![Bernoulli Distribution](img/Bernoulli_Distribution.bmp)
 
 Parameters: `p`, then the point.
 
@@ -524,6 +628,8 @@ The number of successes in nt independent trials of probability p. Note that
 its quantile is a staircase, which is why it is computed by summation and not
 by a solver — a step has no slope to follow.
 
+![Binomial Distribution](img/Binom_Distribution.bmp)
+
 Parameters: `nt`, `p`, then the point.
 
 Entries: BinomPDF, BinomCDF, BinomCDFc, BinomQ, BinomRand, BinomMu, BinomSx, BinomArgs, BinomAll.
@@ -533,6 +639,8 @@ Entries: BinomPDF, BinomCDF, BinomCDFc, BinomQ, BinomRand, BinomMu, BinomSx, Bin
 Rare events in a fixed window when they arrive independently at a constant
 rate: its mean and its variance are both λ, which is the quickest test of
 whether real counts are Poisson at all.
+
+![Poisson Distribution](img/Poiss_Distribution.bmp)
 
 Parameters: `λ`, then the point.
 
@@ -544,6 +652,8 @@ The number of trials up to the first success. The discrete memoryless law —
 the exponential's counterpart, and like it indifferent to how long one has
 already waited.
 
+![Geometric Distribution](img/Geom_Distribution.bmp)
+
 Parameters: `p`, then the point.
 
 Entries: GeomPDF, GeomCDF, GeomCDFc, GeomQ, GeomRand, GeomMu, GeomSx, GeomArgs, GeomAll.
@@ -554,6 +664,8 @@ Sampling **without** replacement: Ks favourable items among Np, of which nd are
 drawn. Where Binom would apply if the draws were put back. The difference
 matters when the sample is a noticeable fraction of the population.
 
+![Hypergeometric Distribution](img/Hyper_Distribution.bmp)
+
 Parameters: `Np`, `Ks`, `nd`, then the point.
 
 Entries: HyperPDF, HyperCDF, HyperCDFc, HyperQ, HyperRand, HyperMu, HyperSx, HyperArgs, HyperAll.
@@ -562,6 +674,8 @@ Entries: HyperPDF, HyperCDF, HyperCDFc, HyperQ, HyperRand, HyperMu, HyperSx, Hyp
 
 Equally likely integers between two bounds — the die, the lottery, the random
 index.
+
+![Discrete Uniform Distribution](img/UnifDis_Distribution.bmp)
 
 Parameters: `Xmin`, `Xmax`, then the point.
 
@@ -573,6 +687,8 @@ The waiting time until the a-th event of a Poisson process, hence the sum of a
 exponentials. With a = 1 it is the exponential, and with a half-integer shape
 it is the chi-square in disguise.
 
+![Gamma Distribution](img/Gamma_Distribution.bmp)
+
 Parameters: `a`, `sc`, then the point.
 
 Entries: GammaPDF, GammaCDF, GammaCDFc, GammaQ, GammaRand, GammaMu, GammaSx, GammaArgs, GammaAll.
@@ -583,6 +699,8 @@ A normal restricted to an interval and renormalised. What one needs when a
 quantity is normal in principle but cannot be negative, or cannot exceed a
 tolerance.
 
+![Truncated Normal Distribution](img/NormTrunc_Distribution.bmp)
+
 Parameters: `x0`, `sc`, `Xmin`, `Xmax`, then the point.
 
 Entries: NormTruncPDF, NormTruncCDF, NormTruncCDFc, NormTruncQ, NormTruncRand, NormTruncMu, NormTruncSx, NormTruncArgs, NormTruncAll.
@@ -591,6 +709,8 @@ Entries: NormTruncPDF, NormTruncCDF, NormTruncCDFc, NormTruncQ, NormTruncRand, N
 
 The number of trials until the rs-th success. Also used, with a real rs, as an
 over-dispersed Poisson — counts whose variance exceeds their mean.
+
+![Negative Binomial Distribution](img/NegBinom_Distribution.bmp)
 
 Parameters: `rs`, `p`, then the point.
 
@@ -601,6 +721,8 @@ Entries: NegBinomPDF, NegBinomCDF, NegBinomCDFc, NegBinomQ, NegBinomRand, NegBin
 The normal with its standard deviation **estimated** rather than known. The
 extra uncertainty widens the tails, and df governs how much: at df = 30 it is
 already close to the normal, at df = 2 it barely has a variance.
+
+![Student t Distribution](img/Student_Distribution.bmp)
 
 Parameters: `df`, then the point.
 
@@ -614,6 +736,8 @@ The ratio of two chi-squares, each divided by its degrees of freedom — hence
 the law of a **ratio of variances**, and the foundation of the analysis of
 variance.
 
+![Fisher F Distribution](img/Fisher_Distribution.bmp)
+
 Parameters: `dfn`, `dfd`, then the point.
 
 Entries: FisherPDF, FisherCDF, FisherCDFc, FisherQ, FisherRand, FisherMu, FisherSx, FisherArgs, FisherAll.
@@ -625,6 +749,8 @@ It is also the law behind the tests built on it — see [FisherTests](#fishertes
 A stable law with a tail so heavy that its mean is infinite. It is the law of
 the first time a Brownian motion reaches a level, and it appears wherever a
 sum of heavy-tailed quantities refuses to become normal.
+
+![Levy Distribution](img/Levy_Distribution.bmp)
 
 Parameters: `x0`, `sc`, then the point.
 
@@ -682,7 +808,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NormlArgs
 
-Labels a row of values with the parameter names of Norml. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `sx`, `X` — or `{ μ sx X }`.
+Labels a row of values with the parameter names of Norml. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `sx`, `X` — or `{ μ sx X }`.
 
 ```rpl
 0 1 1.5 ⓁNormlArgs 3 →List
@@ -767,7 +893,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LgNrmArgs
 
-Labels a row of values with the parameter names of LgNrm. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μl`, `σl`, `X` — or `{ μl σl X }`.
+Labels a row of values with the parameter names of LgNrm. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μl`, `σl`, `X` — or `{ μl σl X }`.
 
 ```rpl
 0 1 1.5 ⓁLgNrmArgs 3 →List
@@ -852,7 +978,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## ExponArgs
 
-Labels a row of values with the parameter names of Expon. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
+Labels a row of values with the parameter names of Expon. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
 
 ```rpl
 2 0.5 ⓁExponArgs 2 →List
@@ -937,7 +1063,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## WeiblArgs
 
-Labels a row of values with the parameter names of Weibl. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `sh`, `λ`, `X` — or `{ sh λ X }`.
+Labels a row of values with the parameter names of Weibl. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `sh`, `λ`, `X` — or `{ sh λ X }`.
 
 ```rpl
 2 1 1 ⓁWeiblArgs 3 →List
@@ -1022,7 +1148,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## RayleighArgs
 
-Labels a row of values with the parameter names of Rayleigh. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `s`, `X` — or `{ s X }`.
+Labels a row of values with the parameter names of Rayleigh. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `s`, `X` — or `{ s X }`.
 
 ```rpl
 1 1 ⓁRayleighArgs 2 →List
@@ -1098,7 +1224,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LogisArgs
 
-Labels a row of values with the parameter names of Logis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `s`, `X` — or `{ μ s X }`.
+Labels a row of values with the parameter names of Logis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `μ`, `s`, `X` — or `{ μ s X }`.
 
 ```rpl
 0 1 1 ⓁLogisArgs 3 →List
@@ -1193,7 +1319,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## ParetoArgs
 
-Labels a row of values with the parameter names of Pareto. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `xm`, `ap`, `X` — or `{ xm ap X }`.
+Labels a row of values with the parameter names of Pareto. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `xm`, `ap`, `X` — or `{ xm ap X }`.
 
 ```rpl
 1 3 2 ⓁParetoArgs 3 →List
@@ -1242,6 +1368,8 @@ Upper tail of Cauch, the complement of its distribution function. Stack: `x0`, `
 
 Quantile of Cauch: the value below which the probability is the one given. Stack: `x0`, `sc`, `p` — or `{ x0 sc p }`.
 
+The quantile of this law has a closed form, x0 + sc·tan(π·(p − 1/2)), which is what is computed, whatever the angle mode. A probability of 0 gives minus the infinity constant, and a probability of 1 gives the infinity constant.
+
 ```rpl
 0 1 0.75 ⓁCauchQ
 @ Expecting 1.
@@ -1278,7 +1406,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## CauchArgs
 
-Labels a row of values with the parameter names of Cauch. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
+Labels a row of values with the parameter names of Cauch. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
 
 ```rpl
 0 1 1 ⓁCauchArgs 3 →List
@@ -1363,7 +1491,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UnifContArgs
 
-Labels a row of values with the parameter names of UnifCont. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UnifCont. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.4 ⓁUnifContArgs 3 →List
@@ -1412,6 +1540,8 @@ Upper tail of TriSym, the complement of its distribution function. Stack: `Xmin`
 
 Quantile of TriSym: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmin+(Xmax-Xmin)·√(p/2) up to p = 1/2, and Xmax-(Xmax-Xmin)·√((1-p)/2) above. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 1 0.18 ⓁTriSymQ
 @ Expecting 0.3
@@ -1448,7 +1578,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriSymArgs
 
-Labels a row of values with the parameter names of TriSym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriSym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.3 ⓁTriSymArgs 3 →List
@@ -1533,7 +1663,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## Chi2Args
 
-Labels a row of values with the parameter names of Chi2. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
+Labels a row of values with the parameter names of Chi2. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
 
 ```rpl
 4 3 ⓁChi2Args 2 →List
@@ -1607,18 +1737,18 @@ Standard deviation of the Beta distribution, computed from its parameters alone.
 
 ## BetaRand
 
-Random draw from the Beta distribution. A uniform variate is drawn and fed to BetaQ, so the draw follows the law by inversion. Stack: `a`, `b` — or `{ a b }`.
+Random draw from the Beta distribution, by rejection: algorithm BA of Cheng (1978). Each trial takes two uniform variates, and a draw takes fewer than 1.5 trials on average when both shapes are above 1. No quantile is computed, so that a draw is much faster than the inversion of the distribution function would be. Stack: `a`, `b` — or `{ a b }`.
 
 Seed the generator with RDZ to make a sequence reproducible; without a seed each run differs.
 
 ```rpl
 42 rdz 2 3 ⓁBetaRand
-@ Expecting 0.48882 28829 11
+@ Expecting 0.51494 03873 73
 ```
 
 ## BetaArgs
 
-Labels a row of values with the parameter names of Beta. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `b`, `X` — or `{ a b X }`.
+Labels a row of values with the parameter names of Beta. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `b`, `X` — or `{ a b X }`.
 
 ```rpl
 2 3 0.4 ⓁBetaArgs 3 →List
@@ -1703,7 +1833,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## PhitArgs
 
-Labels a row of values with the parameter names of Phit. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `X` — or `{ X }`.
+Labels a row of values with the parameter names of Phit. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `X` — or `{ X }`.
 
 ```rpl
 1 ⓁPhitArgs 1 →List
@@ -1752,6 +1882,8 @@ Upper tail of TriRight, the complement of its distribution function. Stack: `Xmi
 
 Quantile of TriRight: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmin+(Xmax-Xmin)·√p. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 3 0.444444444444 ⓁTriRightQ
 @ Expecting 2.
@@ -1788,7 +1920,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriRightArgs
 
-Labels a row of values with the parameter names of TriRight. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriRight. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 3 2 ⓁTriRightArgs 3 →List
@@ -1837,6 +1969,8 @@ Upper tail of TriLeft, the complement of its distribution function. Stack: `Xmin
 
 Quantile of TriLeft: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `p` — or `{ Xmin Xmax p }`.
 
+The quantile comes from the closed form: Xmax-(Xmax-Xmin)·√(1-p). A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 3 0.555555555556 ⓁTriLeftQ
 @ Expecting 1.
@@ -1873,7 +2007,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriLeftArgs
 
-Labels a row of values with the parameter names of TriLeft. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of TriLeft. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 3 1 ⓁTriLeftArgs 3 →List
@@ -1922,6 +2056,8 @@ Upper tail of TriAsym, the complement of its distribution function. Stack: `Xmin
 
 Quantile of TriAsym: the value below which the probability is the one given. Stack: `Xmin`, `Xmax`, `xp`, `p` — or `{ Xmin Xmax xp p }`.
 
+The quantile comes from the closed form: Xmin+√(p·(Xmax-Xmin)·(xp-Xmin)) up to the probability of the mode, (xp-Xmin)/(Xmax-Xmin), and Xmax-√((1-p)·(Xmax-Xmin)·(Xmax-xp)) above. A probability of 0 or less gives Xmin, and a probability of 1 or more gives Xmax.
+
 ```rpl
 0 3 1 0.213333333333 ⓁTriAsymQ
 @ Expecting 0.79999 99999 99
@@ -1958,7 +2094,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## TriAsymArgs
 
-Labels a row of values with the parameter names of TriAsym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `xp`, `X` — or `{ Xmin Xmax xp X }`.
+Labels a row of values with the parameter names of TriAsym. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `xp`, `X` — or `{ Xmin Xmax xp X }`.
 
 ```rpl
 0 3 1 0.8 ⓁTriAsymArgs 4 →List
@@ -2043,7 +2179,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UShapeArgs
 
-Labels a row of values with the parameter names of UShape. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UShape. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 0 1 0.25 ⓁUShapeArgs 3 →List
@@ -2070,6 +2206,13 @@ Density of the GEV distribution at X. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 
 @ Expecting 0.22406 77286 51
 ```
 
+Beyond the bound of the law, here 1/0.38 = 2.63, the density is zero:
+
+```rpl
+0 1 -0.38 3 ⓁGEVPDF
+@ Expecting 0
+```
+
 ## GEVCDF
 
 Distribution function of GEV: the probability of not exceeding X. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
@@ -2079,6 +2222,20 @@ Distribution function of GEV: the probability of not exceeding X. Stack: `x0`, `
 @ Expecting 0.66906 26526 68
 ```
 
+Above the upper bound of a negative xi, here 2.63, no value can be exceeded:
+
+```rpl
+0 1 -0.38 3 ⓁGEVCDF
+@ Expecting 1
+```
+
+Below the lower bound of a positive xi, here -2, no value is possible:
+
+```rpl
+0 1 0.5 -3 ⓁGEVCDF
+@ Expecting 0
+```
+
 ## GEVCDFc
 
 Upper tail of GEV, the complement of its distribution function. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
@@ -2086,6 +2243,13 @@ Upper tail of GEV, the complement of its distribution function. Stack: `x0`, `sc
 ```rpl
 0 1 0.2 1 ⓁGEVCDFc
 @ Expecting 0.33093 73473 32
+```
+
+Below the lower bound of a positive xi, here -2, every value is above:
+
+```rpl
+0 1 0.5 -3 ⓁGEVCDFc
+@ Expecting 1
 ```
 
 ## GEVQ
@@ -2128,7 +2292,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GEVArgs
 
-Labels a row of values with the parameter names of GEV. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
+Labels a row of values with the parameter names of GEV. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `xi`, `X` — or `{ x0 sc xi X }`.
 
 ```rpl
 0 1 0.2 1 ⓁGEVArgs 4 →List
@@ -2213,7 +2377,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## BernoulliArgs
 
-Labels a row of values with the parameter names of Bernoulli. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
+Labels a row of values with the parameter names of Bernoulli. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
 
 ```rpl
 0.3 0 ⓁBernoulliArgs 2 →List
@@ -2262,6 +2426,8 @@ Upper tail of Binom, the complement of its distribution function. Stack: `nt`, `
 
 Quantile of Binom: the value below which the probability is the one given. Stack: `nt`, `p`, `prob` — or `{ nt p prob }`.
 
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
+
 ```rpl
 20 0.3 0.886668537123 ⓁBinomQ
 @ Expecting 8
@@ -2298,7 +2464,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## BinomArgs
 
-Labels a row of values with the parameter names of Binom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `nt`, `p`, `X` — or `{ nt p X }`.
+Labels a row of values with the parameter names of Binom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `nt`, `p`, `X` — or `{ nt p X }`.
 
 ```rpl
 20 0.3 8 ⓁBinomArgs 3 →List
@@ -2347,6 +2513,8 @@ Upper tail of Poiss, the complement of its distribution function. Stack: `λ`, `
 
 Quantile of Poiss: the value below which the probability is the one given. Stack: `λ`, `p` — or `{ λ p }`.
 
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
+
 ```rpl
 10 0.583039750193 ⓁPoissQ
 @ Expecting 11
@@ -2383,7 +2551,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## PoissArgs
 
-Labels a row of values with the parameter names of Poiss. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
+Labels a row of values with the parameter names of Poiss. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `λ`, `X` — or `{ λ X }`.
 
 ```rpl
 10 10 ⓁPoissArgs 2 →List
@@ -2432,6 +2600,8 @@ Upper tail of Geom, the complement of its distribution function. Stack: `p`, `X`
 
 Quantile of Geom: the value below which the probability is the one given. Stack: `p`, `prob` — or `{ p prob }`.
 
+The quantile comes from the closed form: it is the smallest integer k for which 1-(1-p)^k reaches the probability asked, that is ln(1-prob)/ln(1-p) rounded up. The result is then checked against the distribution function itself, so that rounding cannot shift it by one. Its cost does not depend on `p`.
+
 ```rpl
 0.3 0.657 ⓁGeomQ
 @ Expecting 3
@@ -2468,7 +2638,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GeomArgs
 
-Labels a row of values with the parameter names of Geom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
+Labels a row of values with the parameter names of Geom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `p`, `X` — or `{ p X }`.
 
 ```rpl
 0.3 3 ⓁGeomArgs 2 →List
@@ -2517,6 +2687,8 @@ Upper tail of Hyper, the complement of its distribution function. Stack: `Np`, `
 
 Quantile of Hyper: the value below which the probability is the one given. Stack: `Np`, `Ks`, `nd`, `p` — or `{ Np Ks nd p }`.
 
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way. A probability of 1 gives the largest value the law can take.
+
 ```rpl
 50 10 5 0.741899979233 ⓁHyperQ
 @ Expecting 1
@@ -2553,7 +2725,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## HyperArgs
 
-Labels a row of values with the parameter names of Hyper. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Np`, `Ks`, `nd`, `X` — or `{ Np Ks nd X }`.
+Labels a row of values with the parameter names of Hyper. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Np`, `Ks`, `nd`, `X` — or `{ Np Ks nd X }`.
 
 ```rpl
 50 10 5 1 ⓁHyperArgs 4 →List
@@ -2638,7 +2810,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## UnifDisArgs
 
-Labels a row of values with the parameter names of UnifDis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
+Labels a row of values with the parameter names of UnifDis. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `Xmin`, `Xmax`, `X` — or `{ Xmin Xmax X }`.
 
 ```rpl
 1 6 3 ⓁUnifDisArgs 3 →List
@@ -2723,7 +2895,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## GammaArgs
 
-Labels a row of values with the parameter names of Gamma. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `sc`, `X` — or `{ a sc X }`.
+Labels a row of values with the parameter names of Gamma. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `a`, `sc`, `X` — or `{ a sc X }`.
 
 ```rpl
 2 3 3 ⓁGammaArgs 3 →List
@@ -2772,6 +2944,8 @@ Upper tail of NormTrunc, the complement of its distribution function. Stack: `x0
 
 Quantile of NormTrunc: the value below which the probability is the one given. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `p` — or `{ x0 sc Xmin Xmax p }`.
 
+The quantile is written with the normal one. With F the distribution function of the normal law of mean `x0` and standard deviation `sc`, it is the normal quantile of F(Xmin)+p·(F(Xmax)-F(Xmin)), followed by one step of Newton's method. When the interval lies above the mean, the same is written with the upper tails, which keeps the digits far in the tail. The parameters may carry units.
+
 ```rpl
 0 1 -1 2 0.650880421337 ⓁNormTruncQ
 @ Expecting 0.50000 00000 01
@@ -2808,7 +2982,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NormTruncArgs
 
-Labels a row of values with the parameter names of NormTrunc. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `X` — or `{ x0 sc Xmin Xmax X }`.
+Labels a row of values with the parameter names of NormTrunc. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `Xmin`, `Xmax`, `X` — or `{ x0 sc Xmin Xmax X }`.
 
 ```rpl
 0 1 -1 2 0.5 ⓁNormTruncArgs 5 →List
@@ -2857,6 +3031,8 @@ Upper tail of NegBinom, the complement of its distribution function. Stack: `rs`
 
 Quantile of NegBinom: the value below which the probability is the one given. Stack: `rs`, `p`, `prob` — or `{ rs p prob }`.
 
+The probabilities are added from the first one, each one coming from the one before by a simple ratio. No factorial and no large number is computed, so that large parameters are accepted, and the cost stays low. The distribution function and the upper tail are computed in the same way.
+
 ```rpl
 3 0.5 0.5 ⓁNegBinomQ
 @ Expecting 2
@@ -2893,7 +3069,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## NegBinomArgs
 
-Labels a row of values with the parameter names of NegBinom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `rs`, `p`, `X` — or `{ rs p X }`.
+Labels a row of values with the parameter names of NegBinom. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `rs`, `p`, `X` — or `{ rs p X }`.
 
 ```rpl
 3 0.5 2 ⓁNegBinomArgs 3 →List
@@ -2978,7 +3154,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## StudentArgs
 
-Labels a row of values with the parameter names of Student. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
+Labels a row of values with the parameter names of Student. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `df`, `X` — or `{ df X }`.
 
 ```rpl
 4 1 ⓁStudentArgs 2 →List
@@ -3052,18 +3228,18 @@ Standard deviation of the Fisher distribution, computed from its parameters alon
 
 ## FisherRand
 
-Random draw from the Fisher distribution. A uniform variate is drawn and fed to FisherQ, so the draw follows the law by inversion. Stack: `dfn`, `dfd` — or `{ dfn dfd }`.
+Random draw from the Fisher distribution, by rejection. If B follows the Beta law of shapes dfn/2 and dfd/2, then (dfd/dfn)·B/(1−B) follows the Fisher law, and B is drawn as BetaRand does, by algorithm BA of Cheng (1978). No quantile is computed, so that a draw is much faster than the inversion of the distribution function would be. Stack: `dfn`, `dfd` — or `{ dfn dfd }`.
 
 Seed the generator with RDZ to make a sequence reproducible; without a seed each run differs.
 
 ```rpl
 42 rdz 4 6 ⓁFisherRand
-@ Expecting 1.43440 36535 5
+@ Expecting 1.59240 34097 1
 ```
 
 ## FisherArgs
 
-Labels a row of values with the parameter names of Fisher. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `dfn`, `dfd`, `X` — or `{ dfn dfd X }`.
+Labels a row of values with the parameter names of Fisher. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `dfn`, `dfd`, `X` — or `{ dfn dfd X }`.
 
 ```rpl
 4 6 1 ⓁFisherArgs 3 →List
@@ -3150,7 +3326,7 @@ Seed the generator with RDZ to make a sequence reproducible; without a seed each
 
 ## LevyArgs
 
-Labels a row of values with the parameter names of Levy. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is `LastArguments` straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
+Labels a row of values with the parameter names of Levy. It takes the same arguments the other entries take, and hands them straight back with their names attached — it recalls nothing by itself, so the way to see what a call consumed is LastArguments straight before it - the list it reports is accepted here as readily as bare values - or Undo first and then this. The example collects the result into a list to be checked here; from the keyboard the values arrive one per stack level. Stack: `x0`, `sc`, `X` — or `{ x0 sc X }`.
 
 ```rpl
 0 1 1 ⓁLevyArgs 3 →List

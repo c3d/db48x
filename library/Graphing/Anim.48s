@@ -1,0 +1,84 @@
+«
+@@ ============================================================
+@@ Anim — play an animation: a travel recorded by Visuf or by
+@@ VisuF2D, or screens saved in files, shown one after another.
+@@
+@@ Input:  n              the screens Visuf1.bmp to Visufn.bmp, as
+@@                        the Shot key of Visuf saves them, half a
+@@                        second each;
+@@         "name" n       the files name1.bmp to namen.bmp;
+@@         { "name" n t } the same, t seconds each; with t = 0, one
+@@                        screen at each key;
+@@         a travel { 'f(x)' xmin xmax x { keys } }, as Visuf leaves
+@@         it when keys were recorded: Visuf plays it, one key every
+@@         half second, and comes back. A sixth element, if added,
+@@         is the number of seconds between two keys;
+@@         a travel { 'G(x,y)' xmin xmax ymin ymax x y { keys } }, as
+@@         VisuF2D leaves it: VisuF2D plays it in the same way. A
+@@         ninth element is the number of seconds between two keys.
+@@ Output: the argument is left on the stack, as ANIMATE does on
+@@         HP calculators: Anim again plays the animation again.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  If Depth 1 < Then "Anim: a count of screens, or a travel left by Visuf" DoError End
+  Dup TypeName
+  → aob aty
+  «
+    Case
+      aty "list" == Then
+        Case
+          aob Size 3 == Then
+            aob aob 1 Get aob 2 Get aob 3 Get →Num 2
+          End
+          aob Size 8 ≥ Then
+            If aob 8 Get TypeName "list" ≠ Then "Anim: not a travel left by Visuf or VisuF2D" DoError End
+            aob aob 0
+            If aob Size 9 ≥ Then aob 9 Get →Num Else 0.5 End
+            3
+          End
+          aob Size 5 ≥ Then
+            If aob 5 Get TypeName "list" ≠ Then "Anim: not a travel left by Visuf or VisuF2D" DoError End
+            aob aob 0
+            If aob Size 6 ≥ Then aob 6 Get →Num Else 0.5 End
+            1
+          End
+          "Anim: not a travel left by Visuf or VisuF2D" DoError
+        End
+      End
+      aty "integer" == aty "decimal" == Or Then
+        @ A text under the count is the name; otherwise, the screens of Visuf
+        "Visuf"
+        If Depth 2 ≥ Then If Over TypeName "text" == Then Drop End End
+        → anx « 0 anx aob 0.5 2 »
+      End
+      "Anim: a count of screens, or a travel left by Visuf" DoError
+    End
+  »
+  @ What goes back to the stack, a name or a travel, a count, the
+  @ seconds, and the kind of animation: 1 a travel of Visuf, 2 files,
+  @ 3 a travel of VisuF2D
+  → abk anm ant adl amd
+  «
+    Case
+      amd 1 == Then
+        anm 1 Get anm 2 Get anm 3 Get anm 4 Get anm 5 Get { 41 } + adl 6 →List ⓁVisuf Drop
+        abk
+      End
+      amd 3 == Then
+        anm 1 Get anm 2 Get anm 3 Get anm 4 Get anm 5 Get anm 6 Get anm 7 Get
+        anm 8 Get { 41 } + adl 9 →List ⓁVisuF2D Drop
+        abk
+      End
+      1 ant For jj
+        anm jj IP R→I →Text + ".bmp" + Rcl ToLCD
+        If adl 0 > Then adl Wait Else 0 Wait Drop End
+      Next
+      Case
+        abk TypeName "list" == Then abk End
+        anm "Visuf" == Then ant End
+        anm ant
+      End
+    End
+  »
+»
