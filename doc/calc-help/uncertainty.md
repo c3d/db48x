@@ -1207,6 +1207,9 @@ true maximum, 4.56:
 Over a wide interval, examine the drawing as well as the numbers, and narrow
 the interval around anything they do not account for.
 
+See also: [Visuf](#visuf), to travel along the curve with a crosshair, a zoom,
+the slope, the roots and the extrema.
+
 
 ## ΔRFxjxi
 
@@ -1297,6 +1300,9 @@ maximum. The profile shows both, with their hollow marks, yet the search keeps t
 '(x1^2+x2^2)/10+0.4*exp(-((x1-1)^2+(x2-1)^2)/0.1)-0.4*exp(-((x1-2)^2+(x2-2)^2)/0.1)' 1.5±1.5 1.5±1.5 ⓁExmnFxjxi
 ```
 
+See also: [VisuFxjxi](#visufxjxi), to travel along one variable, the others
+being held, and [ExmnF2D](#exmnf2d).
+
 
 ## ExmnF2D
 
@@ -1381,6 +1387,10 @@ The search starts from the centre and from the best vertex of the box, one
 variable at a time; a summit narrow compared with the box, off the lines it
 follows, may escape it. When a hollow triangle appears away from the filled ones, or rings
 of contours that the numbers do not explain, examine a smaller box around it.
+
+See also: [VisuF2D](#visuf2d), to travel on a map of F over two variables,
+[VisuFxjxi](#visufxjxi), to travel along one variable, and
+[ExmnFxjxi](#exmnfxjxi).
 
 
 ## Cycling

@@ -761,3 +761,10 @@
 	"YearSpan",	"=/library/Climatology/YearSpan.48s"
 	"ExcessFit",	"=/library/Climatology/ExcessFit.48s"
 	"ReadAnnual",	"=/library/Climatology/ReadAnnual.48s"
+
+"Graphing"
+
+	"Visuf",	"=/library/Graphing/Visuf.48s"
+	"VisuFxjxi",	"=/library/Graphing/VisuFxjxi.48s"
+	"VisuF2D",	"=/library/Graphing/VisuF2D.48s"
+	"Anim",	"=/library/Graphing/Anim.48s"
