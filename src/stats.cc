@@ -1468,11 +1468,12 @@ bool StatsAccess::frequency_bins(array_r     data,
         if (rt.error())
             return false;
 
-        // Check if we are in outliers
+        // Check if we are in outliers. The count of values below the range
+        // is the deepest on the stack, so that the result is [ nlow nhigh ]
         if (ibin >= int(count))
-            ibin = count + 1;
-        else if (ibin < 0)
             ibin = count;
+        else if (ibin < 0)
+            ibin = count + 1;
         else
             ibin = count + ~ibin;
 

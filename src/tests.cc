@@ -14360,7 +14360,7 @@ void tests::statistics()
             .clear();
         step("1-variable Bins")
             .test(CLEAR, "30 45 6 BINS", ENTER)
-            .want("[ 0 2 ]")
+            .want("[ 2 0 ]")
             .test(BSP)
             .want("[[ 4 ] [ 3 ] [ 1 ] [ 0 ] [ 0 ] [ 0 ]]");
         char buffer[80];
@@ -14443,13 +14443,13 @@ void tests::statistics()
             .want("[[ 3 ] [ 4 ] [ 3 ] [ 0 ] [ 0 ] [ 0 ]]");
         step("2-variable Bins from second column")
             .test("2 XCOL 8.2 12.5 8 BINS", ENTER)
-            .want("[ 0 2 ]")
+            .want("[ 2 0 ]")
             .test(BSP)
             .want("[[ 6 ] [ 2 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ]]")
             .test("1 XCOL", ENTER).noerror();
         step("2-variable Bins with values far above the last bin")
             .test(CLEAR, "0 1E-10 6 BINS", ENTER)
-            .want("[ 10 0 ]")
+            .want("[ 0 10 ]")
             .test(BSP)
             .want("[[ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ] [ 0 ]]");
         step("2-variable LinearRegression")
