@@ -66,6 +66,10 @@ extern uint32_t      lcd_buffer[SIM_LCD_BUFSIZE];
 extern bool          shift_held;
 extern bool          alt_held;
 
+// State save requested by the user interface, served by the RPL thread
+void      sim_request_state_save();
+bool      sim_state_save_requested(bool idle);
+
 
 // ============================================================================
 //
@@ -76,6 +80,7 @@ extern bool          alt_held;
 typedef int (*file_sel_fn)(const char *fpath, const char *fname, void *data);
 
 void      ui_refresh();
+void      ui_forked();
 uint      ui_refresh_count();
 void      ui_screenshot();
 void      ui_push_key(int k);

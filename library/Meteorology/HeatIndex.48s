@@ -1,0 +1,50 @@
+«
+@@ ============================================================
+@@ HeatIndex — the heat index of the U.S. National Weather Service
+@@
+@@ Input:  the air temperature, with a unit of temperature, or a
+@@         plain number of °F; the relative humidity, as a fraction
+@@         (0.65 for 65 %).
+@@ Output: the heat index, in the unit of the temperature.
+@@ Method: the algorithm of the Weather Prediction Center. A simple
+@@ formula, averaged with the temperature, is tried first. If it
+@@ gives 80 °F or more, the regression of Rothfusz (1990) replaces
+@@ it, with one adjustment for a dry air (below 13 %, from 80 to
+@@ 112 °F) and one for a very humid air (above 85 %, from 80 to
+@@ 87 °F). The regression is within 1.3 °F of the table of
+@@ Steadman (1979).
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  → tin hin
+  «
+    IF hin 0 < hin 1 > OR THEN
+      "HeatIndex: the humidity is a fraction, 0.65 for 65 %" DoError
+    END
+    tin IF DUP TypeName "unit" == THEN 1_°F CONVERT UVAL END →Num
+    hin 100 * →Num
+    → tf hpc
+    «
+      tf 61 + tf 68 - 1.2 * + hpc 0.094 * + 0.5 * tf + 2 /
+      IF DUP 80 ≥ THEN
+        DROP
+        -42.379
+        2.04901523 tf * +
+        10.14333127 hpc * +
+        0.22475541 tf * hpc * -
+        6.83783E-3 tf SQ * -
+        5.481717E-2 hpc SQ * -
+        1.22874E-3 tf SQ * hpc * +
+        8.5282E-4 tf * hpc SQ * +
+        1.99E-6 tf SQ * hpc SQ * -
+        IF hpc 13 < tf 80 ≥ AND tf 112 ≤ AND THEN
+          13 hpc - 4 / 17 tf 95 - ABS - 17 / √ * -
+        END
+        IF hpc 85 > tf 80 ≥ AND tf 87 ≤ AND THEN
+          hpc 85 - 10 / 87 tf - 5 / * +
+        END
+      END
+      IF tin TypeName "unit" == THEN 1_°F * tin CONVERT END
+    »
+  »
+»

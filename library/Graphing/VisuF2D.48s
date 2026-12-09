@@ -1,0 +1,566 @@
+«
+@@ ============================================================
+@@ VisuF2D — travel on the map of a function of several variables:
+@@ contour lines over two of its variables, the others being held,
+@@ with a crosshair, a zoom, the gradient, the extrema, and cuts
+@@ along each variable handed over to Visuf.
+@@
+@@ Input:  'F' Xn … X2 X1, as for ΔRFxjxi and ExmnF2D: F written
+@@         with x1 … xn, then one value for each variable. The two
+@@         values that are intervals, in any of their four forms,
+@@         name the free variables: the first one across the
+@@         screen, the second one upwards. The other values are
+@@         numbers, at which their variables are held.
+@@         A list of key positions in level 1 is played first, then
+@@         the keyboard takes over, as for Visuf.
+@@         Or, alone, a travel left by VisuF2D (see Output).
+@@ Output: { x y F }, the point under the crosshair and the value of
+@@         F there; then, in level 1, if keys were recorded between
+@@         1 and 3, the travel
+@@         { 'G(x,y)' xmin xmax ymin ymax x y { keys } }.
+@@ Keys:   4 6 and 8 2 move the crosshair, the window following it;
+@@         7 9 translate the window by half its width;
+@@         ▲ ▼, or + −, zoom in and out by 2 around the crosshair;
+@@         5 centres the window on the crosshair, 0 comes back to
+@@         the intervals given; 1 and 3 open and close the list of
+@@         keys; ENTER leaves. Any other key shows the keys again.
+@@ Menu:   Dom, the intervals shown; Grad, the gradient at the
+@@         crosshair, with an arrow up the steepest slope; MnMx,
+@@         the smallest and largest values of the map and where,
+@@         marked ▼ ▲ (hollow marks: local ones); CutX and CutY,
+@@         the curve along one variable through the crosshair, in
+@@         Visuf, which comes back here; Shot, the screen saved in
+@@         VisuF2Dn.bmp.
+@@ The map: 25 × 13 values of F, and seven contour lines at 1/8 …
+@@ 7/8 of the way from the smallest to the largest of them, the few
+@@ values far beyond the others, as near a pole, being left out.
+@@ A ninth element added to a travel is the number of seconds
+@@ between two keys; Anim plays a travel and comes back.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  If Depth 1 < Then "VisuF2D: an expression F, then its values" DoError End
+  @ A travel left by VisuF2D: a list whose eighth element is a list
+  0
+  If Over TypeName "list" == Then
+    If Over Size 8 ≥ Then
+      If Over 8 Get TypeName "list" == Then Drop 1 End
+    End
+  End
+  → dtv
+  «
+    If dtv Then
+      → dtr
+      «
+        dtr 1 Get dtr 2 Get →Num dtr 3 Get →Num dtr 4 Get →Num dtr 5 Get →Num
+        dtr 6 Get →Num dtr 7 Get →Num dtr 8 Get
+        If dtr Size 9 ≥ Then dtr 9 Get →Num Else 0.5 End
+        "x" "y"
+      »
+    Else
+      @ A list in level 1 is the list of keys
+      { }
+      If Depth 2 ≥ Then If Over TypeName "list" == Then Drop End End
+      → wks
+      «
+        @ Find F: the first expression down the stack
+        If Depth 2 < Then "VisuF2D: an expression F, then its values" DoError End
+        0
+        Depth 1 - 1 Swap For j
+          If Dup 0 == Then
+            If j 1 + Pick TypeName "expression" == Then Drop j End
+          End
+        Next
+        If Dup 1 ≤ Then "VisuF2D: an expression F, then its values" DoError End
+        1 -
+        → nv
+        «
+          nv →List Swap
+          → vls fx
+          «
+            @ What replaces each variable: its number, or x and y for the
+            @ free ones; the bounds and the names of the free ones
+            { } 0 { } { }
+            → wsb wni wbd wlb
+            «
+              'fx' Rcl XVars
+              → lnm
+              «
+                1 nv For j
+                  vls nv j - 1 + Get
+                  "x" j →Text +
+                  → xv xn
+                  «
+                    @ Which name of F is xj, if F has it
+                    0
+                    1 lnm Size For kk
+                      lnm kk Get →Text
+                      → etx « If etx xn == etx "'" xn + "'" + == Or Then Drop kk End »
+                    Next
+                    'xv' Rcl TypeName
+                    → kn tn
+                    «
+                      If tn "range" == tn "drange" == Or tn "prange" == Or tn "uncertain" == Or Then
+                        wni 1 + 'wni' Store
+                        wlb xn 1 →List + 'wlb' Store
+                        Case
+                          tn "range" == Then 'xv' Rcl Explode End
+                          tn "prange" == Then
+                            'xv' Rcl Explode → cv pv « cv Abs pv * 100 / → dv « cv dv - cv dv + » »
+                          End
+                          'xv' Rcl Explode → cv dv « cv dv - cv dv + »
+                        End
+                        →Num Swap →Num Swap 2 →List wbd Swap + 'wbd' Store
+                        If kn 0 > Then
+                          wsb lnm kn Get 1 →List +
+                          If wni 1 == Then { x } Else { y } End + 'wsb' Store
+                        End
+                      Else
+                        If kn 0 > Then
+                          wsb lnm kn Get 1 →List + 'xv' Rcl →Num 1 →List + 'wsb' Store
+                        End
+                      End
+                    »
+                  »
+                Next
+              »
+              If wni 2 ≠ Then "VisuF2D: two values must be intervals, and only two" DoError End
+              'fx' Rcl wsb Where
+              wbd 1 Get wbd 2 Get wbd 3 Get wbd 4 Get "" "" wks 0 wlb 1 Get wlb 2 Get
+            »
+          »
+        »
+      »
+    End
+    → dfx dxa dxb dya dyb dxc dyc dks ddy dlx dly
+    «
+      If dxa dxb ≥ dya dyb ≥ Or Then "VisuF2D: an interval is empty" DoError End
+      If dxc TypeName "text" == Then dxa dxb + 2 / 'dxc' Store dya dyb + 2 / 'dyc' Store End
+      FromLCD Size B→R Swap B→R Swap
+      @ Helpers: they take everything from the stack
+      @ G at a point: a number, or "?" where G has no real value
+      « Depth → efx evx evy edp
+        « IfErr 'efx' Rcl { x 0 y 0 } 2 evx Put 4 evy Put Where →Num If Dup 0 < Then End
+          Then Depth edp 3 - - DropN "?" End » »
+      @ A value qv between q0 and q1, as a pixel between qa and qb
+      « → qv q0 q1 qa qb « qv q0 - q1 q0 - / qb qa - * qa + 0.5 + IP R→I » »
+      @ A number as a short text
+      « -5 Rnd →Text »
+      → dwd dht dev dpx dft
+      «
+        dxa dxb dya dyb 4 →List
+        22 dht 24 - 25 13
+        { } 0 1 0 "4 6 8 2 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER" 0 1 0
+        { } 0 { } { } 0 0 0 0 1
+        → d0 dpt dpb dnx dny dgv dlo dhi dnd dmg dky drs dns ddl drc dkl dq dfl dgr dzc dll dlh
+        «
+          dwd 1 - dnx 1 - / →Num dpb dpt - dny 1 - / →Num
+          → dsx dsy
+          «
+            Do
+              @ The map: the values of G at the nodes, then the contour lines
+              If drs Then
+                ClearLCD
+                "VisuF2D: computing the map" { #2d #1d 0 true false 1 1 } DrawText
+                { } 'dgv' Store
+                0 dny 1 - For jj
+                  { }
+                  0 dnx 1 - For ii
+                    'dfx' Rcl dxb dxa - ii * dnx 1 - / dxa + dyb dya - jj * dny 1 - / dya + dev Eval
+                    1 →List +
+                  Next
+                  1 →List dgv Swap + 'dgv' Store
+                  @ The progress, as a line growing under the top line
+                  { #0d #21d } dwd 1 - jj 1 + * dny / 0 Rnd R→B #21d 2 →List DrawLine
+                Next
+                @ The smallest and largest values
+                0 'dnd' Store 0 'dlo' Store 1 'dhi' Store
+                1 dny For jj
+                  dgv jj Get
+                  → r0
+                  «
+                    1 dnx For ii
+                      r0 ii Get
+                      If Dup TypeName "text" == Then Drop
+                      Else
+                        → zv
+                        «
+                          If dnd 0 == Then zv 'dlo' Store zv 'dhi' Store End
+                          If zv dlo < Then zv 'dlo' Store End
+                          If zv dhi > Then zv 'dhi' Store End
+                          dnd 1 + 'dnd' Store
+                          zv
+                        »
+                      End
+                    Next
+                  »
+                Next
+                @ The levels go from the smallest to the largest value, without
+                @ the few values far beyond the others, as near a pole
+                dlo 'dll' Store dhi 'dlh' Store
+                If dnd 0 > Then
+                  dnd →List Sort
+                  → vsr
+                  «
+                    vsr dnd 0.05 * 0.5 + IP 1 Max R→I Get
+                    vsr dnd 0.95 * 0.5 + IP 1 Max dnd Min R→I Get
+                    → q05 q95
+                    «
+                      q05 q95 q05 - - dlo Max 'dll' Store
+                      q95 q95 q05 - + dhi Min 'dlh' Store
+                    »
+                  »
+                End
+                ClearLCD
+                @ Seven contour lines, cell by cell; a cell with a node where G
+                @ has no value is left empty
+                If dnd 0 > dlh dll > And Then
+                  0 dny 2 - For jj
+                    dgv jj 1 + Get dgv jj 2 + Get
+                    → r0 r1
+                    «
+                      0 dnx 2 - For ii
+                        r0 ii 1 + Get r0 ii 2 + Get r1 ii 2 + Get r1 ii 1 + Get Depth
+                        → cna cnb cnc cnd cdp
+                        «
+                          @ The error of a node without value is caught here, where no
+                          @ inner local frame is open
+                          IfErr cna cnb Min cnc Min cnd Min Dup 0 < Drop cna cnb Max cnc Max cnd Max 1
+                          Then Depth cdp 4 - - DropN 0 0 0 End
+                          → cmn cmx cok
+                          «
+                            If cok Then
+                              1 7 For kk
+                                dlh dll - kk 0.000013 + * 8 / dll +
+                                → lvl
+                                «
+                                  If lvl cmn > lvl cmx < And Then
+                                    { }
+                                    If cna lvl - cnb lvl - * 0 < Then ii lvl cna - cnb cna - / + jj 2 →List + End
+                                    If cnb lvl - cnc lvl - * 0 < Then ii 1 + jj lvl cnb - cnc cnb - / + 2 →List + End
+                                    If cnd lvl - cnc lvl - * 0 < Then ii lvl cnd - cnc cnd - / + jj 1 + 2 →List + End
+                                    If cna lvl - cnd lvl - * 0 < Then ii jj lvl cna - cnd cna - / + 2 →List + End
+                                    → cpl
+                                    «
+                                      If cpl Size 4 ≥ Then
+                                        cpl 1 Get dsx * 0 Rnd R→B dpb cpl 2 Get dsy * - 0 Rnd R→B 2 →List
+                                        cpl 3 Get dsx * 0 Rnd R→B dpb cpl 4 Get dsy * - 0 Rnd R→B 2 →List
+                                        DrawLine
+                                      End
+                                      If cpl Size 8 ≥ Then
+                                        cpl 5 Get dsx * 0 Rnd R→B dpb cpl 6 Get dsy * - 0 Rnd R→B 2 →List
+                                        cpl 7 Get dsx * 0 Rnd R→B dpb cpl 8 Get dsy * - 0 Rnd R→B 2 →List
+                                        DrawLine
+                                      End
+                                    »
+                                  End
+                                »
+                              Next
+                            End
+                          »
+                        »
+                      Next
+                    »
+                  Next
+                End
+                @ The menu, on one line
+                { "Dom" "Grad" "MnMx" "CutX" "CutY" "Shot" }
+                1 6 For jj
+                  Dup jj Get jj 2 * 1 - dwd * 12 / IP R→I R→B dht 9 - R→B 0 true true 0 0 7 →List DrawText
+                Next
+                Drop
+                FromLCD 'dgr' Store
+                0 'drs' Store
+              Else
+                dgr ToLCD
+              End
+              @ The point under the crosshair
+              'dfx' Rcl dxc dyc dev Eval 'dzc' Store
+              If dmg "" == Then
+                dlx "=" + dxc dft Eval + "  " + dly + "=" + dyc dft Eval + "  F=" +
+                If dzc TypeName "text" == Then "?" + Else dzc dft Eval + End
+                'dmg' Store
+              End
+              dmg { #2d #1d 0 true false 1 1 } DrawText
+              If drc Then "●" dwd 14 - R→B #1d 0 true false 1 1 7 →List DrawText End
+              @ The crosshair: four strokes around the point
+              dxc dxa dxb 0 dwd 1 - dpx Eval dyc dya dyb dpb dpt dpx Eval
+              → cx cy
+              «
+                cx 14 - 0 Max R→B cy R→B 2 →List cx 4 - 0 Max R→B cy R→B 2 →List DrawLine
+                cx 4 + dwd 1 - Min R→B cy R→B 2 →List cx 14 + dwd 1 - Min R→B cy R→B 2 →List DrawLine
+                cx R→B cy 14 - dpt Max R→B 2 →List cx R→B cy 4 - dpt Max R→B 2 →List DrawLine
+                cx R→B cy 4 + dpb Min R→B 2 →List cx R→B cy 14 + dpb Min R→B 2 →List DrawLine
+              »
+              @ What the last menu key asked to show: segments, in pixels, which
+              @ are gone at the next key
+              If ddl Size 0 > Then
+                1 ddl Size For jj
+                  ddl jj Get
+                  → vsg
+                  «
+                    vsg 1 Get 0 Max dwd 1 - Min 0 Rnd R→B vsg 2 Get dpt Max dpb Min 0 Rnd R→B 2 →List
+                    vsg 3 Get 0 Max dwd 1 - Min 0 Rnd R→B vsg 4 Get dpt Max dpb Min 0 Rnd R→B 2 →List
+                    DrawLine
+                  »
+                Next
+              End
+              @ The next key: from the list given, then from the keyboard
+              If dks Size 0 > Then
+                If ddy 0 > Then ddy Wait End
+                dks 1 Get dks Tail 'dks' Store 1
+              Else 0 Wait 0 End
+              'dfl' Store
+              IP R→I 'dky' Store
+              "" 'dmg' Store
+              { } 'ddl' Store
+              @ The list of keys, between 1 which opens it and 3 which closes it
+              If drc dky 72 ≠ And dky 74 ≠ And dky 41 ≠ And dky 81 ≠ And Then
+                dkl dky 1 →List + 'dkl' Store
+              End
+              dxb dxa - dyb dya -
+              → dww dhh
+              «
+                Case
+                  dky 62 == Then
+                    dxc dww 40 / - 'dxc' Store
+                    If dxc dxa < Then dxa dww 4 / - 'dxa' Store dxb dww 4 / - 'dxb' Store 1 'drs' Store End
+                  End
+                  dky 64 == Then
+                    dxc dww 40 / + 'dxc' Store
+                    If dxc dxb > Then dxa dww 4 / + 'dxa' Store dxb dww 4 / + 'dxb' Store 1 'drs' Store End
+                  End
+                  dky 73 == Then
+                    dyc dhh 20 / - 'dyc' Store
+                    If dyc dya < Then dya dhh 4 / - 'dya' Store dyb dhh 4 / - 'dyb' Store 1 'drs' Store End
+                  End
+                  dky 53 == Then
+                    dyc dhh 20 / + 'dyc' Store
+                    If dyc dyb > Then dya dhh 4 / + 'dya' Store dyb dhh 4 / + 'dyb' Store 1 'drs' Store End
+                  End
+                  dky 52 == Then
+                    dxa dww 2 / - 'dxa' Store dxb dww 2 / - 'dxb' Store dxc dww 2 / - 'dxc' Store 1 'drs' Store
+                  End
+                  dky 54 == Then
+                    dxa dww 2 / + 'dxa' Store dxb dww 2 / + 'dxb' Store dxc dww 2 / + 'dxc' Store 1 'drs' Store
+                  End
+                  dky 51 == dky 85 == Or Then
+                    dxc dww 4 / - 'dxa' Store dxc dww 4 / + 'dxb' Store
+                    dyc dhh 4 / - 'dya' Store dyc dhh 4 / + 'dyb' Store 1 'drs' Store
+                  End
+                  dky 61 == dky 75 == Or Then
+                    dxc dww - 'dxa' Store dxc dww + 'dxb' Store
+                    dyc dhh - 'dya' Store dyc dhh + 'dyb' Store 1 'drs' Store
+                  End
+                  dky 63 == Then
+                    dxc dww 2 / - 'dxa' Store dxc dww 2 / + 'dxb' Store
+                    dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store 1 'drs' Store
+                  End
+                  dky 82 == Then
+                    d0 1 Get 'dxa' Store d0 2 Get 'dxb' Store d0 3 Get 'dya' Store d0 4 Get 'dyb' Store
+                    dxa dxb + 2 / 'dxc' Store dya dyb + 2 / 'dyc' Store 1 'drs' Store
+                  End
+                  dky 72 == Then
+                    1 'drc' Store { } 'dkl' Store "list of keys open; 3 closes it" 'dmg' Store
+                    dxa dxb dya dyb dxc dyc 6 →List 'dq' Store
+                  End
+                  dky 74 == Then
+                    If drc Then
+                      0 'drc' Store "list closed: " dkl Size →Text + " keys" + 'dmg' Store
+                    Else "no list open; 1 opens one" 'dmg' Store End
+                  End
+                  dky 11 == Then
+                    dlx " " + dxa dft Eval + " to " + dxb dft Eval + "   " + dly + " " +
+                    dya dft Eval + " to " + dyb dft Eval + 'dmg' Store
+                  End
+                  dky 12 == Then
+                    @ The gradient, by centred differences, and an arrow up the
+                    @ steepest slope as the screen shows it, across the contour lines
+                    Depth
+                    → gdp
+                    «
+                      IfErr
+                        'dfx' Rcl dxc dww 2000 / + dyc dev Eval 'dfx' Rcl dxc dww 2000 / - dyc dev Eval
+                        - dww 1000 / /
+                        'dfx' Rcl dxc dyc dhh 2000 / + dev Eval 'dfx' Rcl dxc dyc dhh 2000 / - dev Eval
+                        - dhh 1000 / / 1
+                      Then Depth gdp - DropN 0 0 0 End
+                      → ggx ggy gok
+                      «
+                        If gok Then
+                          "grad " ggx dft Eval + " ; " + ggy dft Eval + 'dmg' Store
+                          ggx dwd 1 - dww / / ggy dpb dpt - dhh / / -1 *
+                          → gux guy
+                          «
+                            gux 2 ^ guy 2 ^ + 0.5 ^
+                            → gnn
+                            «
+                              If gnn 0 > Then
+                                dxc dxa dxb 0 dwd 1 - dpx Eval dyc dya dyb dpb dpt dpx Eval
+                                gux gnn / 34 * guy gnn / 34 *
+                                → gcx gcy gax gay
+                                «
+                                  gcx gcy gcx gax + gcy gay + 4 →List
+                                  gcx gax + gcy gay +
+                                  gcx gax + gax -0.866 * gay 0.5 * - 0.3 * +
+                                  gcy gay + gax 0.5 * gay -0.866 * + 0.3 * + 4 →List
+                                  gcx gax + gcy gay +
+                                  gcx gax + gax -0.866 * gay -0.5 * - 0.3 * +
+                                  gcy gay + gax -0.5 * gay -0.866 * + 0.3 * + 4 →List
+                                  3 →List 'ddl' Store
+                                »
+                              End
+                            »
+                          »
+                        Else "grad ?" 'dmg' Store End
+                      »
+                    »
+                  End
+                  dky 13 == Then
+                    If dnd 0 == Then "no value here" 'dmg' Store
+                    Else
+                      0 0 0 0 { }
+                      → imn jmn imx jmx dmk
+                      «
+                        @ Where the smallest and largest values of the map are
+                        1 dny For jj
+                          dgv jj Get
+                          → r0
+                          «
+                            1 dnx For ii
+                              r0 ii Get
+                              If Dup TypeName "text" == Then Drop
+                              Else
+                                → zv
+                                «
+                                  If zv dlo == imn 0 == And Then ii 'imn' Store jj 'jmn' Store End
+                                  If zv dhi == imx 0 == And Then ii 'imx' Store jj 'jmx' Store End
+                                »
+                              End
+                            Next
+                          »
+                        Next
+                        @ Hollow marks at the nodes higher, or lower, than their eight
+                        @ neighbours. Each mark is { x y direction filled }
+                        2 dny 1 - For jj
+                          dgv jj 1 - Get dgv jj Get dgv jj 1 + Get
+                          → rwm r0 rwp
+                          «
+                            2 dnx 1 - For ii
+                              Depth
+                              → ndp
+                              «
+                                IfErr
+                                  r0 ii Get Dup 0 < Drop
+                                  rwm ii 1 - Get rwm ii Get Max rwm ii 1 + Get Max r0 ii 1 - Get Max
+                                  r0 ii 1 + Get Max rwp ii 1 - Get Max rwp ii Get Max rwp ii 1 + Get Max
+                                  rwm ii 1 - Get rwm ii Get Min rwm ii 1 + Get Min r0 ii 1 - Get Min
+                                  r0 ii 1 + Get Min rwp ii 1 - Get Min rwp ii Get Min rwp ii 1 + Get Min
+                                  1
+                                Then Depth ndp - DropN 0 0 0 0 End
+                                → zv nmx nmn nok
+                                «
+                                  If nok Then
+                                    If zv nmx > ii imx ≠ jj jmx ≠ Or And Then
+                                      ii 1 - dsx * dpb jj 1 - dsy * - 1 0 4 →List
+                                      1 →List dmk Swap + 'dmk' Store
+                                    End
+                                    If zv nmn < ii imn ≠ jj jmn ≠ Or And Then
+                                      ii 1 - dsx * dpb jj 1 - dsy * - -1 0 4 →List
+                                      1 →List dmk Swap + 'dmk' Store
+                                    End
+                                  End
+                                »
+                              »
+                            Next
+                          »
+                        Next
+                        imx 1 - dsx * dpb jmx 1 - dsy * - 1 1 4 →List 1 →List dmk Swap + 'dmk' Store
+                        imn 1 - dsx * dpb jmn 1 - dsy * - -1 1 4 →List 1 →List dmk Swap + 'dmk' Store
+                        @ The marks as segments
+                        { }
+                        1 dmk Size For jj
+                          dmk jj Get
+                          → vmm
+                          «
+                            @ A mark at an edge of the map is moved inside, to be drawn whole
+                            vmm 1 Get 6 Max dwd 7 - Min vmm 2 Get dpt 6 + Max dpb 6 - Min vmm 3 Get vmm 4 Get
+                            → tx ty ts tf
+                            «
+                              tx ty 5 ts * - tx 5 - ty 4 ts * + 4 →List 1 →List +
+                              tx ty 5 ts * - tx 5 + ty 4 ts * + 4 →List 1 →List +
+                              tx 5 - ty 4 ts * + tx 5 + ty 4 ts * + 4 →List 1 →List +
+                              If tf Then
+                                1 8 For ii
+                                  tx ii 2 / 0 Rnd - ty 5 ts * - ii ts * +
+                                  tx ii 2 / 0 Rnd + ty 5 ts * - ii ts * + 4 →List 1 →List +
+                                Next
+                              End
+                            »
+                          »
+                        Next
+                        'ddl' Store
+                        "min " dlo dft Eval + " at " + dww imn 1 - * dnx 1 - / dxa + dft Eval + ";" +
+                        dhh jmn 1 - * dny 1 - / dya + dft Eval + "  max " + dhi dft Eval + " at " +
+                        dww imx 1 - * dnx 1 - / dxa + dft Eval + ";" +
+                        dhh jmx 1 - * dny 1 - / dya + dft Eval + 'dmg' Store
+                      »
+                    End
+                  End
+                  dky 14 == Then
+                    @ The curve along the first variable, through the crosshair, in
+                    @ Visuf; the crosshair comes back where Visuf left it
+                    'dfx' Rcl { y 0 } 2 dyc Put Where dxa dxb dxc
+                    If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
+                    ⓁVisuf
+                    If Dup Size 5 ≥ Then Drop End
+                    1 Get 'dxc' Store
+                    If dxc dxa < dxc dxb > Or Then
+                      dxc dww 2 / - 'dxa' Store dxc dww 2 / + 'dxb' Store 1 'drs' Store
+                    End
+                    "back from the cut along " dlx + 'dmg' Store
+                  End
+                  dky 15 == Then
+                    'dfx' Rcl { x 0 } 2 dxc Put Where { y x } Where dya dyb dyc
+                    If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
+                    ⓁVisuf
+                    If Dup Size 5 ≥ Then Drop End
+                    1 Get 'dyc' Store
+                    If dyc dya < dyc dyb > Or Then
+                      dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store 1 'drs' Store
+                    End
+                    "back from the cut along " dly + 'dmg' Store
+                  End
+                  dky 16 == Then
+                    dns 1 + 'dns' Store
+                    FromLCD "VisuF2D" dns →Text + ".bmp" + Sto
+                    "saved in VisuF2D" dns →Text + ".bmp" + 'dmg' Store
+                  End
+                  @ Any other key shows the keys again
+                  "4 6 8 2 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER" 'dmg' Store
+                End
+              »
+            Until dky 41 == dky 81 == Or End
+            @ The last screen stays until a key is pressed: without the crosshair,
+            @ and, in the place of the menu, what stopped VisuF2D
+            dgr ToLCD
+            dlx "=" + dxc dft Eval + "  " + dly + "=" + dyc dft Eval + "  F=" +
+            If dzc TypeName "text" == Then "?" + Else dzc dft Eval + End
+            { #2d #1d 0 true false 1 1 } DrawText
+            Case
+              dky 81 == Then "VisuF2D stopped by EXIT" End
+              dfl Then "VisuF2D stopped by ENTER (41) at the end of the sequence" End
+              "VisuF2D stopped by ENTER"
+            End
+            "                                                                                          " +
+            #2d dht 20 - R→B 0 true false 1 1 7 →List DrawText
+            dxc dyc dzc 3 →List
+            If dkl Size 0 > Then
+              'dfx' Rcl dq 1 Get dq 2 Get dq 3 Get dq 4 Get dq 5 Get dq 6 Get dkl 8 →List
+            End
+          »
+        »
+      »
+    »
+  »
+»

@@ -39,8 +39,15 @@ Two menus of the library are named Examples:
 * in Missions, Earth To Mars & Back: four worked missions with a Venus-flyby
   return, [ETMB1](#etmb1) (2022), [ETMB2](#etmb2) (2035), [ETMB3](#etmb3)
   (2042) and [ETMB4](#etmb4) (2048);
-* the Examples section: [InteractiveMenu](#interactivemenu), a program that
-  stops in the solver menu, then resumes with `=` to show the results.
+* in Demo, small programming examples: [InteractiveMenu](#interactivemenu),
+  a program that stops in the solver menu, then resumes with `=` to show the
+  results; four custom headers, [PathHeader](#pathheader),
+  [BatteryLevelHeader](#batterylevelheader),
+  [RuntimeStatsHeader](#runtimestatsheader) and
+  [BatteryStatsHeader](#batterystatsheader); the tests [IfTETest](#iftetest),
+  [IfThenElseEval](#ifthenelseeval) and [CaseTest](#casetest); the prompts
+  [Prompting](#prompting) and [Inputting](#inputting); and CustomMenu, a
+  matrix of names to give to the `CustomMenu` command.
 
 ## RTPlan
 
@@ -56,6 +63,10 @@ press EXIT. If the program is only suspended, its intermediate values left on
 the stack, Continue lets it finish and restore your settings. If you Kill it
 instead, the hardware floating point mode and the 15 digits stay on: clear the
 stack and restore your own settings, for instance with SFP 24 Precision.
+
+Without three numbers on the stack, RTPlan stops at once with a message that
+recalls its arguments and gives an example, leaving the stack and the settings
+unchanged.
 
 `t1lo t1hi stay` → `{ t1 t2 stay t3 t4 ΔVout ΔVret ΔVtot }`
 
@@ -82,6 +93,10 @@ press EXIT. If the program is only suspended, its intermediate values left on
 the stack, Continue lets it finish and restore your settings. If you Kill it
 instead, the hardware floating point mode and the 15 digits stay on: clear the
 stack and restore your own settings, for instance with SFP 24 Precision.
+
+Without two numbers on the stack, RTPlanOpp stops at once with a message that
+recalls its arguments and gives an example, leaving the stack and the settings
+unchanged.
 
 `t3lo t3hi` → `{ t3 tv t4 ΔVTEI matchErr turnReq turnMax tof }`
 
@@ -175,7 +190,7 @@ ascent 4.1, Earth entry 0 km/s), with parking orbits LEO 6678 km and Mars 3689 k
 
 ```rpl
 { 2459055.670 2459260.585 508.514 2459769.099 2460045.086 6.31705 6.48113 12.79819 } ⓁMissionΔV     @ AscentEarth 9.4, TMI 3.81, MOI 2.07, EDL 0.6,
-@ Expecting 8_TOTAL:22.48135 24918D
+@ Expecting 8_TOTAL:22.48135 24571D
 @ AscentMars 4.1, TEI 2.50, Entry 0. A typical chemical Mars round-trip budget.
 ```
 

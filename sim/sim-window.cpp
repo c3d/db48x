@@ -142,7 +142,15 @@ MainWindow::MainWindow(QWidget *parent, bool console)
     // engine's EXIT_PGM handler in main.cc actually writes a state file
     // (it's a no-op when no path has been configured). The file lives
     // under the app data dir; QDir::setCurrent() is already pointed there.
-    if (ui_read_setting("state", nullptr, 0) == 0)
+    // On Android, a file chosen in the file dialog has no .48S extension and
+    // cannot be the state file: such a setting (written before
+    // set_reset_state_file ignored it) is reset too.
+    QString statePath = QSettings().value("state").toString();
+    if (statePath.isEmpty()
+#ifdef ANDROID
+        || !statePath.endsWith(".48s", Qt::CaseInsensitive)
+#endif // ANDROID
+        )
     {
         QString defaultPath = QString("state/") + PROGRAM_NAME + ".48S";
         ui_save_setting("state", defaultPath.toUtf8().constData());
@@ -536,20 +544,27 @@ void MainWindow::handleAppStateChange(Qt::ApplicationState state)
                width(), height());
 
         // Mark every pixel as dirty so the RPL thread redraws everything.
-        SimScreen::invalidate();
-        key_push(0);
+        // Not on the first activation, at start: the layout is not final
+        // yet, and the top rows of the stack would stay under the header.
+        static bool started = false;
+        if (started)
+        {
+            SimScreen::invalidate();
+            key_push(0);
+        }
+        started = true;
     }
     else if ((state == Qt::ApplicationSuspended ||
               state == Qt::ApplicationHidden) &&
              !isSaved) // Check both suspend and hidden + avoid double save
     {
         record(sim_window, "Background: auto-save state=%d", int(state));
-        // Call the core DB48X save function directly
-        // (This function is defined in sysmenu.cc)
-        extern bool save_system_state_silent();
-        save_system_state_silent();
+        // Ask the RPL thread to save the state when it is idle.
+        // Saving from this thread while a program runs would read memory
+        // that is changing, and write a broken or empty state file.
+        sim_request_state_save();
 
-        record(sim_window, "Android auto-save triggered");
+        record(sim_window, "Android auto-save requested");
 	isSaved = true;
     }
 }
@@ -1484,11 +1499,27 @@ void MainWindow::updateAudioDevices()
 //
 // ============================================================================
 
+static bool forked_child = false;
+
+void ui_forked()
+// ----------------------------------------------------------------------------
+//   Record that this process is a child forked by ParallelEval
+// ----------------------------------------------------------------------------
+//   Such a child has the RPL thread only: there is no thread left to draw
+//   the screen, and a refresh would wait for it for a second each time.
+{
+    forked_child = true;
+}
+
+
 void ui_refresh()
 // ----------------------------------------------------------------------------
 //   Request a refresh of the LCD
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
+
     static std::atomic<uint> refreshing = 0;
     uint count = 0;
     while (refreshing)
@@ -1744,6 +1775,8 @@ void ui_start_buzzer(uint frequency)
 //   Start buzzer at given frequency
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     if (main->buzzerPlaying())
         ui_stop_buzzer();
@@ -1760,6 +1793,8 @@ void ui_stop_buzzer()
 //  Stop buzzer in simulator
 // ----------------------------------------------------------------------------
 {
+    if (forked_child)
+        return;
     MainWindow *main = MainWindow::theMainWindow();
     postToThread([&] { main->stopBuzzer(); });
     while (main->buzzerPlaying())

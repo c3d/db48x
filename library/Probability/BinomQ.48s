@@ -2,11 +2,30 @@
   @ ------------------------------------------------------------
   @  BinomQ
   @  Discrete quantile. Stack: nt, p0, p.
+  @  The probabilities are summed from the first one, each term coming
+  @  from the one before by a ratio: no factorial, and no large number.
   @  Author & design          : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 3; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 3 ≠ THEN "BinomQ: needs 3 arguments" DoError END Explode Drop END
-  → nt p0 p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE 0 0 → k c « WHILE 'c<p AND k≤nt' EVAL REPEAT 'c+COMB(nt;k)*(p0^k)*((1-p0)^(nt-k))' EVAL 'c' STO 'k+1' EVAL 'k' STO END 'IFTE(k≤0;0;k-1)' EVAL R→I » END nt p0 p 3 →List Drop »
+  → nt p0 p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE
+    CASE
+      p 0 ≤ THEN 0 END
+      p0 0 ≤ THEN 0 END
+      p0 1 ≥ THEN nt R→I END
+      '(1-p0)^nt' →Num 'p0/(1-p0)' →Num 0
+      → bqt bqr bqk « bqt
+        → bqc «
+          WHILE 'bqc<p AND bqk<nt' EVAL REPEAT
+            'bqt*bqr*(nt-bqk)/(bqk+1)' →Num 'bqt' STO
+            'bqk+1' EVAL 'bqk' STO
+            'bqc+bqt' EVAL 'bqc' STO
+          END
+          bqk R→I
+        »
+      »
+    END
+  END nt p0 p 3 →List Drop »
 »
