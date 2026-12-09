@@ -1393,19 +1393,30 @@ bool StatsAccess::frequency_bins(array_r     data,
         if (!value)
             continue;
 
-        // Determine which bin this value falls into
+        // Determine which bin this value falls into. A value far above the
+        // last bin is an outlier like any other: compare its bin number
+        // before converting it to an integer, which fails beyond 2^31.
         algebraic_g bin = (value - xmin) / xwidth;
         if (!bin)
             return false;
-        int ibin = bin->is_negative(true) ? -1 : bin->as_int32(0, true);
+        int ibin = -1;
+        if (!bin->is_negative(true))
+        {
+            algebraic_g above = bin >= nb;
+            if (!above)
+                return false;
+            ibin = above->as_truth(false) ? int(count)
+                                          : bin->as_int32(0, true);
+        }
         if (rt.error())
             return false;
 
-        // Check if we are in outliers
+        // Check if we are in outliers. The count of values below the range
+        // is the deepest on the stack, so that the result is [ nlow nhigh ]
         if (ibin >= int(count))
-            ibin = count + 1;
-        else if (ibin < 0)
             ibin = count;
+        else if (ibin < 0)
+            ibin = count + 1;
         else
             ibin = count + ~ibin;
 
