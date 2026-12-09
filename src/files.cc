@@ -995,7 +995,7 @@ bool files::store_grob(text_p name, grob_p value) const
                 .sig       = { 'B', 'M' },
                 .size      = fsize,
                 .reserved  = { 0, 0, 0, 0 },
-                .pixOffset = sizeof(bmp),
+                .pixOffset = sizeof(bmp) + sizeof(palette),
                 .info      =
                 {
                     .hdrSize      = sizeof(bmp_info_hdr),
