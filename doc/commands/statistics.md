@@ -271,6 +271,16 @@ than the maximum value 13.
 @ Expecting { [[ 5 ] [ 3 ] [ 5 ] [ 2 ] [ 2 ]] [ 1 1 ] }
 ```
 
+The outliers are given in the order of the values: below the range first, then
+above it. With two more values above the range, 14 and 15, the vector of the
+outliers left in level 1 is:
+
+```rpl
+[ 7 2 3 1 4 6 9 0 1 1 3 5 13 2 6 9 5 8 5 14 15 ] StoΣ
+1 2 5 BINS
+@ Expecting [ 1 3 ]
+```
+
 
 ## PopulationVariance
 
