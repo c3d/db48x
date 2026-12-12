@@ -243,7 +243,10 @@ together, and exports the files Magnetometer.csv and Accelerometer.csv, to
 be put in the directory named data. Hold the phone flat in front of you, its
 top edge forward, and keep it so: the heading is that of the phone, not that
 of the walker. With one megabyte free, as on a phone, each recording can hold
-about 8000 samples, more than six minutes at 20 per second.
+about 8000 samples, more than six minutes at 20 per second. On a DM32, which
+has 500 KB at most, count three minutes at 20 samples per second: a longer
+recording stops with an Out of memory error, and must be made lighter first,
+for instance by averaging its samples four by four, as WalkData does.
 
 **The offset of the magnetometer.** As phyphox records it, the magnetometer
 of a phone is not calibrated: a constant offset, often larger than the field
