@@ -18,12 +18,18 @@
 @@         the keyboard takes over. Anim plays it and comes back.
 @@ Keys:   4 6 move the crosshair, the window following it;
 @@         7 9 translate the window by half its width;
-@@         ▲ ▼, or + −, zoom in and out by 2 around the crosshair;
+@@         ▲ ▼ zoom in and out by 2 around the crosshair;
 @@         5 centres the window on the crosshair, 0 comes back to
 @@         the interval given; ENTER leaves. Any other key shows
 @@         this list of keys again on the top line.
 @@         EXIT cannot be caught by a program: it suspends Visuf, as
 @@         during any WAIT, and Continue then leaves it.
+@@ Groups: the key ' opens a group of keys and closes it; the keys
+@@         of the group are then done at once, and the screen is
+@@         drawn once. × then a number, then a key or a group,
+@@         does it that many times. In a list of keys, a group is a
+@@         sub-list, and the number comes after 65, the key ×:
+@@         65 3 { 64 51 } is three times right and zoom in.
 @@ Menu:   Dom, the interval shown; Ctr, the point at its centre;
 @@         Slope, at the crosshair, with a right triangle whose
 @@         hypotenuse is the tangent; Root, the nearest one, where
@@ -44,7 +50,7 @@
   «
   If Dup TypeName "list" == Then
     If Dup Size 5 ≥ Then
-      If Dup 5 Get TypeName "list" == Then
+      If Dup 5 Get TypeName "list" == Over 1 Get TypeName "expression" == And Then
         → vtr
         «
           0.5 'vdy' Store
@@ -84,141 +90,297 @@
     « → qv q0 q1 qa qb « qv q0 - q1 q0 - / qb qa - * qa + 0.5 + IP R→I » »
     @ A number as a short text
     « -6 Rnd →Text »
-    → vfx vxa vxb vwd vht vev vpx vft
+    @ A list of keys made flat: a sub-list is a group, and 65 n before a
+    @ sub-list repeats it n times; 65 n before a key stays with that key
+    « { } 0
+      → xin xot xch
+      «
+        Do
+          0 'xch' Store { } 'xot' Store
+          While xin Size 0 > Repeat
+            xin 1 Get xin Tail 'xin' Store
+            → xel
+            «
+              Case
+                xel TypeName "list" == Then xot xel + 'xot' Store 1 'xch' Store End
+                xel IP R→I 65 == xin Size 2 ≥ And Then
+                  xin 1 Get xin 2 Get xin Tail Tail 'xin' Store
+                  → xnn xtg
+                  «
+                    If xtg TypeName "list" == Then
+                      If xnn 1 ≥ Then 1 xnn IP Start xot xtg + 'xot' Store Next End
+                      1 'xch' Store
+                    Else xot 65 xnn xtg 3 →List + 'xot' Store End
+                  »
+                End
+                xot xel 1 →List + 'xot' Store
+              End
+            »
+          End
+          xot 'xin' Store
+        Until xch 0 == End
+        xin
+      »
+    »
+    → vfx vxa vxb vwd vht vev vpx vft vxp
     «
       If vxa vxb ≥ Then "Visuf: 'f(x)', then xmin and xmax" DoError End
       vxa vxb
       If vx0 TypeName "text" == Then vxa vxb + 2 / Else vx0 →Num End
-      0 -1 1 { } "4 6 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER end" 0 1 0
+      0 -1 1 { } "46move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 0 1 0
       22 vht 24 - 80 0 0 0 0 { } 0 { } 0 0 0 0
+      { } 0 0 0 { } 0 -1 0 0 0 0 0 0 0 0 0 { }
       → v0a v0b vxc vyc vya vyb vys vmg vky vrs vns vpt vpb vnp vlo vhi vnd vgr vdl vrc vkl vqa vqb vqc vfl
+        vfq vfk vfd vjd vgk vgo vgm vne vnv vnq vnc vmf vmu vnk vkb vnh vln
       «
         Do
-          @ The curve: vnp+1 values of f over the window, and their range
-          If vrs Then
-            0 vnp For jj
-              'vfx' Rcl vxb vxa - jj * vnp / vxa + vev Eval
-            Next
-            vnp 1 + →List 'vys' Store
-            0 'vnd' Store
-            1 vnp 1 + For jj
-              vys jj Get
-              If Dup TypeName "text" == Then Drop Else vnd 1 + 'vnd' Store End
-            Next
-            @ The vertical scale: all the values, unless a few of them are far
-            @ beyond the others, as near a pole; those are then cut off
-            If vnd 0 == Then -1 'vlo' Store 1 'vhi' Store -1 'vya' Store 1 'vyb' Store
-            Else
-              vnd →List Sort
-              → vsr
-              «
-                vsr 1 Get 'vlo' Store vsr vnd Get 'vhi' Store
-                vsr vnd 0.05 * 0.5 + IP 1 Max R→I Get
-                vsr vnd 0.95 * 0.5 + IP 1 Max vnd Min R→I Get
-                → q05 q95
-                «
-                  q05 q95 q05 - - vlo Max 'vya' Store
-                  q95 q95 q05 - + vhi Min 'vyb' Store
-                »
-              »
-            End
-            If vyb vya ≤ Then vya 1 - 'vya' Store vyb 1 + 'vyb' Store
-            Else vya vyb vya - 0.08 * - vyb vyb vya - 0.08 * + 'vyb' Store 'vya' Store End
-            @ The picture without the crosshair: drawn once for a window, then
-            @ kept and put back at each move of the crosshair
-            ClearLCD
-            @ Axes, where they cross the window
-            If vya 0 < vyb 0 > And Then
-              0 vya vyb vpb vpt vpx Eval R→B
-              → ay « #0d ay 2 →List vwd 1 - R→B ay 2 →List DrawLine »
-            End
-            If vxa 0 < vxb 0 > And Then
-              0 vxa vxb 0 vwd 1 - vpx Eval R→B
-              → ax « ax vpt R→B 2 →List ax vpb R→B 2 →List DrawLine »
-            End
-            @ The curve, broken where f has no value
-            1 vnp For jj
-              vys jj Get vys jj 1 + Get
-              If Over TypeName "text" == Over TypeName "text" == Or Then Drop Drop
+          @ The screen is not drawn while keys wait to be done at once
+          If vfq Size 0 == vfd Or Then
+            0 'vfd' Store 1 'vjd' Store
+            @ The curve: vnp+1 values of f over the window, and their range
+            If vrs Then
+              0 vnp For jj
+                'vfx' Rcl vxb vxa - jj * vnp / vxa + vev Eval
+              Next
+              vnp 1 + →List 'vys' Store
+              0 'vnd' Store
+              1 vnp 1 + For jj
+                vys jj Get
+                If Dup TypeName "text" == Then Drop Else vnd 1 + 'vnd' Store End
+              Next
+              @ The vertical scale: all the values, unless a few of them are far
+              @ beyond the others, as near a pole; those are then cut off
+              If vnd 0 == Then -1 'vlo' Store 1 'vhi' Store -1 'vya' Store 1 'vyb' Store
               Else
-                → ya1 yb1
+                vnd →List Sort
+                → vsr
                 «
-                  If ya1 vyb > yb1 vyb > And ya1 vya < yb1 vya < And Or Not Then
-                    jj 1 - 0 vnp 0 vwd 1 - vpx Eval R→B
-                    ya1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
-                    jj 0 vnp 0 vwd 1 - vpx Eval R→B
-                    yb1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
-                    DrawLine
-                  End
+                  vsr 1 Get 'vlo' Store vsr vnd Get 'vhi' Store
+                  vsr vnd 0.05 * 0.5 + IP 1 Max R→I Get
+                  vsr vnd 0.95 * 0.5 + IP 1 Max vnd Min R→I Get
+                  → q05 q95
+                  «
+                    q05 q95 q05 - - vlo Max 'vya' Store
+                    q95 q95 q05 - + vhi Min 'vyb' Store
+                  »
                 »
               End
-            Next
-            @ The menu, on one line
-            { "Dom" "Ctr" "Slope" "Root" "MnMx" "Shot" }
-            1 6 For jj
-              Dup jj Get jj 2 * 1 - vwd * 12 / IP R→I R→B vht 9 - R→B 0 true true 0 0 7 →List DrawText
-            Next
-            Drop
-            FromLCD 'vgr' Store
-            0 'vrs' Store
-          Else
-            vgr ToLCD
+              If vyb vya ≤ Then vya 1 - 'vya' Store vyb 1 + 'vyb' Store
+              Else vya vyb vya - 0.08 * - vyb vyb vya - 0.08 * + 'vyb' Store 'vya' Store End
+              @ The picture without the crosshair: drawn once for a window, then
+              @ kept and put back at each move of the crosshair
+              ClearLCD
+              @ Axes, where they cross the window
+              If vya 0 < vyb 0 > And Then
+                0 vya vyb vpb vpt vpx Eval R→B
+                → ay « #0d ay 2 →List vwd 1 - R→B ay 2 →List DrawLine »
+              End
+              If vxa 0 < vxb 0 > And Then
+                0 vxa vxb 0 vwd 1 - vpx Eval R→B
+                → ax « ax vpt R→B 2 →List ax vpb R→B 2 →List DrawLine »
+              End
+              @ The curve, broken where f has no value
+              1 vnp For jj
+                vys jj Get vys jj 1 + Get
+                If Over TypeName "text" == Over TypeName "text" == Or Then Drop Drop
+                Else
+                  → ya1 yb1
+                  «
+                    If ya1 vyb > yb1 vyb > And ya1 vya < yb1 vya < And Or Not Then
+                      jj 1 - 0 vnp 0 vwd 1 - vpx Eval R→B
+                      ya1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
+                      jj 0 vnp 0 vwd 1 - vpx Eval R→B
+                      yb1 vya Max vyb Min vya vyb vpb vpt vpx Eval R→B 2 →List
+                      DrawLine
+                    End
+                  »
+                End
+              Next
+              @ The menu, on one line
+              { "Dom" "Ctr" "Slope" "Root" "MnMx" "Shot" }
+              1 6 For jj
+                Dup jj Get jj 2 * 1 - vwd * 12 / IP R→I R→B vht 9 - R→B 0 true true 0 0 7 →List DrawText
+              Next
+              Drop
+              FromLCD 'vgr' Store
+              0 'vrs' Store
+            Else
+              vgr ToLCD
+            End
+            @ The point under the crosshair
+            'vfx' Rcl vxc vev Eval 'vyc' Store
+            If vmg "" == Then
+              "x=" vxc vft Eval + "   y=" +
+              If vyc TypeName "text" == Then "?" + Else vyc vft Eval + End
+              'vmg' Store
+            End
+            vmg { #2d #1d 0 true false 1 1 } DrawText
+            @ A dot at the top right while the keys are being recorded
+            If vrc Then "●" vwd 14 - R→B #1d 0 true false 1 1 7 →List DrawText End
+            @ The crosshair: four strokes around the point, or a vertical
+            @ line where f has no value
+            vxc vxa vxb 0 vwd 1 - vpx Eval
+            If vyc TypeName "text" == Then
+              → cx « cx R→B vpt R→B 2 →List cx R→B vpb R→B 2 →List DrawLine »
+            Else
+              vyc vya Max vyb Min vya vyb vpb vpt vpx Eval
+              → cx cy
+              «
+                cx 14 - 0 Max R→B cy R→B 2 →List cx 4 - 0 Max R→B cy R→B 2 →List DrawLine
+                cx 4 + vwd 1 - Min R→B cy R→B 2 →List cx 14 + vwd 1 - Min R→B cy R→B 2 →List DrawLine
+                cx R→B cy 14 - vpt Max R→B 2 →List cx R→B cy 4 - vpt Max R→B 2 →List DrawLine
+                cx R→B cy 4 + vpb Min R→B 2 →List cx R→B cy 14 + vpb Min R→B 2 →List DrawLine
+              »
+            End
+            @ What the last menu key asked to show: segments, in pixels, which
+            @ are gone at the next key
+            If vdl Size 0 > Then
+              1 vdl Size For jj
+                vdl jj Get
+                → vsg
+                «
+                  vsg 1 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 2 Get vpt Max vpb Min 0 Rnd R→B 2 →List
+                  vsg 3 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 4 Get vpt Max vpb Min 0 Rnd R→B 2 →List
+                  DrawLine
+                »
+              Next
+            End
           End
-          @ The point under the crosshair
-          'vfx' Rcl vxc vev Eval 'vyc' Store
-          If vmg "" == Then
-            "x=" vxc vft Eval + "   y=" +
-            If vyc TypeName "text" == Then "?" + Else vyc vft Eval + End
-            'vmg' Store
-          End
-          vmg { #2d #1d 0 true false 1 1 } DrawText
-          @ A dot at the top right while the keys are being recorded
-          If vrc Then "●" vwd 14 - R→B #1d 0 true false 1 1 7 →List DrawText End
-          @ The crosshair: four strokes around the point, or a vertical
-          @ line where f has no value
-          vxc vxa vxb 0 vwd 1 - vpx Eval
-          If vyc TypeName "text" == Then
-            → cx « cx R→B vpt R→B 2 →List cx R→B vpb R→B 2 →List DrawLine »
-          Else
-            vyc vya Max vyb Min vya vyb vpb vpt vpx Eval
-            → cx cy
+          @ The next item of the list given: a key, a group, or 65 n and what
+          @ it repeats. It is recorded as it is given
+          While vfq Size 0 == vks Size 0 > And Repeat
+            If vdy 0 > Then vdy Wait End
+            vks 1 Get
+            If Dup TypeName "list" ≠ Then
+              If Dup IP R→I 65 == vks Size 3 ≥ And Then
+                Drop vks 1 Get vks 2 Get vks 3 Get 3 →List vks Tail Tail Tail 'vks' Store
+              Else 1 →List vks Tail 'vks' Store End
+            Else 1 →List vks Tail 'vks' Store End
+            → kit
             «
-              cx 14 - 0 Max R→B cy R→B 2 →List cx 4 - 0 Max R→B cy R→B 2 →List DrawLine
-              cx 4 + vwd 1 - Min R→B cy R→B 2 →List cx 14 + vwd 1 - Min R→B cy R→B 2 →List DrawLine
-              cx R→B cy 14 - vpt Max R→B 2 →List cx R→B cy 4 - vpt Max R→B 2 →List DrawLine
-              cx R→B cy 4 + vpb Min R→B 2 →List cx R→B cy 14 + vpb Min R→B 2 →List DrawLine
+              If vrc Then
+                kit
+                If kit Size 1 == Then
+                  If kit 1 Get TypeName "list" ≠ Then
+                    kit 1 Get IP R→I
+                    → kk « If kk 72 == kk 74 == Or kk 41 == Or kk 81 == Or Then Drop { } End »
+                  End
+                End
+                vkl Swap + 'vkl' Store
+              End
+              kit vxp Eval 'vfq' Store 1 'vfk' Store
             »
           End
-          @ What the last menu key asked to show: segments, in pixels, which
-          @ are gone at the next key
-          If vdl Size 0 > Then
-            1 vdl Size For jj
-              vdl jj Get
-              → vsg
-              «
-                vsg 1 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 2 Get vpt Max vpb Min 0 Rnd R→B 2 →List
-                vsg 3 Get 0 Max vwd 1 - Min 0 Rnd R→B vsg 4 Get vpt Max vpb Min 0 Rnd R→B 2 →List
-                DrawLine
-              »
-            Next
-          End
-          @ The next key: from the list given, then from the keyboard
-          If vks Size 0 > Then
-            If vdy 0 > Then vdy Wait End
-            vks 1 Get vks Tail 'vks' Store 1
-          Else 0 Wait 0 End
-          'vfl' Store
+          @ The next key: one that waits to be done at once, or the keyboard
+          0 'vmf' Store
+          If vfq Size 0 > Then
+            vfq 1 Get vfq Tail 'vfq' Store vfk 0
+          Else 0 Wait 0 1 End
+          'vkb' Store 'vfl' Store
           IP R→I 'vky' Store
           "" 'vmg' Store
           { } 'vdl' Store
-          @ The list of keys, between 1 which opens it and 3 which closes it
-          If vrc vky 72 ≠ And vky 74 ≠ And vky 41 ≠ And vky 81 ≠ And Then
-            vkl vky 1 →List + 'vkl' Store
+          @ At the keyboard: the number that follows ×, and the groups
+          If vkb vky 81 ≠ And Then
+            If vne Then
+              @ Which digit the key is, or -1
+              -1
+              If vky 82 == Then Drop 0 End
+              If vky 52 ≥ vky 74 ≤ And vky 10 Mod 2 ≥ And vky 10 Mod 4 ≤ And Then
+                Drop 7 vky 10 / IP - 3 * vky 10 Mod + 1 -
+              End
+              → kdg
+              «
+                Case
+                  kdg 0 ≥ Then
+                    If vnq 0 == Then vnv 10 * kdg + 'vnv' Store
+                    Else vnv kdg 10 vnq ^ / + 'vnv' Store vnq 1 + 'vnq' Store End
+                    vnc 1 + 'vnc' Store -1 'vky' Store
+                  End
+                  vky 83 == Then
+                    If vnq 0 == Then 1 'vnq' Store End
+                    -1 'vky' Store
+                  End
+                  @ The number ends at the first key that is not part of it
+                  0 'vne' Store 1 'vnh' Store
+                  If vnc 0 == Then 1 'vnv' Store End
+                  If vnq 0 > Then vnv →Num 'vnv' Store End
+                End
+              »
+            End
+            Case
+              vky -1 == Then End
+              vky 65 == Then
+                1 'vne' Store 0 'vnv' Store 0 'vnq' Store 0 'vnc' Store 0 'vnh' Store -1 'vky' Store
+              End
+              vky 26 == Then
+                If vgo Then
+                  If vgm 0 ≥ Then 65 vgm vgk 3 →List Else vgk 1 →List End 'vln' Store
+                  0 'vgo' Store -1 'vgm' Store
+                Else
+                  1 'vgo' Store { } 'vgk' Store
+                  If vnh Then vnv 'vgm' Store End
+                End
+                0 'vnh' Store -1 'vky' Store
+              End
+              vgo Then
+                vgk If vnh Then 65 vnv vky 3 →List Else vky 1 →List End + 'vgk' Store
+                0 'vnh' Store -1 'vky' Store
+              End
+              vnh Then
+                65 vnv vky 3 →List 'vln' Store 0 'vnh' Store -1 'vky' Store
+              End
+              @ A plain key is recorded, between 1 which opens the list of keys
+              @ and 3 which closes it
+              If vrc vky 72 ≠ And vky 74 ≠ And vky 41 ≠ And Then
+                vkl vky 1 →List + 'vkl' Store
+              End
+            End
+            @ What is being typed, on the top line
+            If vne vgo Or Then
+              ""
+              If vgo Then
+                "group " +
+                If vgm 0 ≥ Then "×" + vgm →Text + " " + End
+                vgk →Text +
+              End
+              If vne Then " ×" + If vnc 0 > Then vnv →Num →Text + End End
+              'vmg' Store
+            End
+            @ A group that is closed, or a key after its number, is done at once
+            If vln Size 0 > Then
+              If vrc Then vkl vln + 'vkl' Store End
+              vln vxp Eval 'vfq' Store 0 'vfk' Store { } 'vln' Store
+            End
           End
+          @ 65 n before a key that waits: the number goes with the key
+          If vkb 0 == vky 65 == And Then
+            If vfq Size 2 ≥ Then
+              vfq 1 Get 'vmu' Store 1 'vmf' Store
+              vfq 2 Get IP R→I 'vky' Store
+              vfq Tail Tail 'vfq' Store
+            Else { } 'vfq' Store -1 'vky' Store End
+          End
+          @ The keys that only move, shift or zoom: a number repeats them, and
+          @ they need no drawing before them
+          vky 62 == vky 64 == Or vky 52 == Or vky 54 == Or
+          vky 51 == Or vky 61 == Or vky 63 == Or vky 82 == Or 'vnk' Store
+          If vmf vnk And Then
+            If vmu 1 < Then -1 'vky' Store End
+            If vmu 2 ≥ Then { } 1 vmu IP 1 - Start vky 1 →List + Next vfq + 'vfq' Store End
+          End
+          @ Any other key needs the screen as it is now: it goes back to wait,
+          @ and the screen is drawn first
+          If vky -1 ≠ vnk Not And vjd 0 == And Then
+            If vmf Then 65 vmu vky 3 →List Else vky 1 →List End vfq + 'vfq' Store
+            1 'vfd' Store -1 'vky' Store
+          End
+          If vky -1 ≠ Then 0 'vjd' Store End
           vxb vxa -
           → vww
           «
             Case
+              vky -1 == Then End
               vky 62 == Then
                 vxc vww 40 / - 'vxc' Store
                 If vxc vxa < Then vxa vww 4 / - 'vxa' Store vxb vww 4 / - 'vxb' Store 1 'vrs' Store End
@@ -233,10 +395,10 @@
               vky 54 == Then
                 vxa vww 2 / + 'vxa' Store vxb vww 2 / + 'vxb' Store vxc vww 2 / + 'vxc' Store 1 'vrs' Store
               End
-              vky 51 == vky 85 == Or Then
+              vky 51 == Then
                 vxc vww 4 / - 'vxa' Store vxc vww 4 / + 'vxb' Store 1 'vrs' Store
               End
-              vky 61 == vky 75 == Or Then
+              vky 61 == Then
                 vxc vww - 'vxa' Store vxc vww + 'vxb' Store 1 'vrs' Store
               End
               vky 63 == Then
@@ -437,7 +599,7 @@
                 "saved in Visuf" vns →Text + ".bmp" + 'vmg' Store
               End
               @ Any other key shows the keys again
-              "4 6 move 7 9 shift ▲▼ zoom 5 ctr 0 back 1 3 list ENTER end" 'vmg' Store
+              "46move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 'vmg' Store
             End
           »
         Until vky 41 == vky 81 == Or End
