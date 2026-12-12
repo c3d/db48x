@@ -1,0 +1,218 @@
+«
+@@ CompassHeading — the true heading of a phone, second by second, from the
+@@ recordings of its magnetometer and of its accelerometer, as on a walk.
+@@ Level 6: the recording of the magnetometer, as an array of rows
+@@ [ t Bx By Bz ], the time in seconds and the field in µT, or the name of a
+@@ CSV file of that form in the data directory, with or without a line of
+@@ titles: the file exported by the application phyphox is read as it is.
+@@ Level 5: the recording of the accelerometer, [ t ax ay az ], likewise.
+@@ Levels 4 to 1: the magnetic field of the place, D I H F, as WMM returns
+@@ it: declination, inclination, horizontal and total intensity. Plain
+@@ numbers are degrees and µT.
+@@ The two recordings are averaged second by second, from the first time of
+@@ the magnetometer. The acceleration summed over three seconds gives the
+@@ vertical. The magnetometer of a phone has a constant offset, larger than
+@@ the field of the Earth: it is found by least squares, so that the field
+@@ has the vertical component of the model at every second, and that what
+@@ remains has the horizontal intensity H. The distance ΔB between the measured field and the model, in
+@@ the plane of its horizontal and vertical components, tells how much a
+@@ second is disturbed, as near a car or a transformer: the seconds beyond
+@@ 2.5 times its root mean square are left out of the fit, twice.
+@@ The heading is that of the top edge of the phone, the y axis, projected
+@@ on the horizontal plane, plus the declination.
+@@ Returns an array of rows [ t heading ΔB ]: the time in seconds, the true
+@@ heading in degrees from 0 to 360, and ΔB in µT. A disturbance ΔB can
+@@ turn the heading by an angle of the order of ΔB/H radians.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  → cphmag cphacc cphdec cphinc cphhor cphtot
+  «
+    cphtot If Dup TypeName "unit" == Then 1_nT Convert UVAL 1000 / End →Num
+    cphhor If Dup TypeName "unit" == Then 1_nT Convert UVAL 1000 / End →Num
+    cphdec If Dup TypeName "unit" == Then 1_° Convert UVAL End →Num
+    cphinc If Dup TypeName "unit" == Then UVAL End Sign
+    cphmag cphacc 2 →List
+    0
+    → cphf cphh cphd cphsg cphin cpht0
+    «
+      @ The two recordings, each as a list of means per second
+      1 2 For cphj
+        cphin cphj Get
+        If Dup TypeName "text" == Then Rcl End
+        If Dup 1 Get 1 Get TypeName "text" == Then Tail End
+        If cphj 1 = Then Dup 1 Get 1 Get 'cpht0' Sto End
+        →Row
+        → cphn
+        «
+          @ The rows are taken from the last one. The last second, not
+          @ complete, and what precedes the first time are summed too,
+          @ but not kept.
+          Dup 1 Get cpht0 - Floor
+          → cphlast
+          «
+            0 0 cphlast 1 + { }
+            → cphsum cphcnt cphcur cphout
+            «
+              1 cphn Start
+                Dup 1 Get cpht0 - Floor
+                If Dup cphcur = Then
+                  Drop cphsum + 'cphsum' Sto
+                  cphcnt 1 + 'cphcnt' Sto
+                Else
+                  If cphcur 0 ≥ cphcur cphlast < And Then
+                    If cphcur Over - 1 = Not Then
+                      "Gap in the recording" DoErr
+                    End
+                    cphsum cphcnt / 1 →List cphout + 'cphout' Sto
+                  End
+                  'cphcur' Sto 'cphsum' Sto 1 'cphcnt' Sto
+                End
+              Next
+              If cphcur 0 > Then "Gap in the recording" DoErr End
+              If cphcur 0 = cphlast 0 > And Then
+                cphsum cphcnt / 1 →List cphout + 'cphout' Sto
+              End
+              cphout
+            »
+          »
+        »
+      Next
+      → cphbm cphba
+      «
+        cphbm Size cphba Size Min
+        [[ 0 1 0 0 ] [ 0 0 1 0 ] [ 0 0 0 1 ]]
+        cphf Sq cphh Sq - √ cphsg *
+        → cphnb cphsel cphz
+        «
+          If cphnb 10 < Then "Recording too short" DoErr End
+          @ Second by second: the field, then the upward unit vector, from
+          @ the acceleration summed over three seconds
+          1 cphnb For cphk
+            cphsel cphbm cphk Get *
+          Next
+          cphnb →List
+          1 cphnb For cphk
+            cphba cphk Get
+            If cphk 1 > Then cphba cphk 1 - Get + End
+            If cphk cphnb < Then cphba cphk 1 + Get + End
+            cphsel Swap * Dup Dup Dot √ /
+          Next
+          cphnb →List
+          → cphml cphul
+          «
+            @ The first offset: the mean of the field, less its vertical
+            @ part. Then the list of the seconds kept, all of them at first.
+            cphml 1 Get cphul 1 Get cphz * +
+            2 cphnb For cphk
+              cphml cphk Get cphul cphk Get cphz * + +
+            Next
+            cphnb /
+            1 cphnb Start 1 Next cphnb →List
+            → cphb cphok
+            «
+              1 3 For cphp
+                @ The sums over the seconds kept
+                [ 0 0 0 ] [[ 0 0 0 ] [ 0 0 0 ] [ 0 0 0 ]] [ 0 0 0 ] 0
+                [[ 0 0 0 ] [ 0 0 0 ] [ 0 0 0 ]] [ 0 0 0 ] 0
+                → cphs1 cphs2 cphs3 cphss cphu2 cphu1 cphcn
+                «
+                  1 cphnb For cphk
+                    If cphok cphk Get 1 = Then
+                      @ The field less the vertical part of the model
+                      cphml cphk Get cphul cphk Get Dup cphz * Rot + Swap
+                      → cphm cphu
+                      «
+                        cphm Dup Dot
+                        → cphq
+                        «
+                          cphs1 cphm + 'cphs1' Sto
+                          cphs2 cphm 1 Col→ Dup TRN * + 'cphs2' Sto
+                          cphs3 cphm cphq * + 'cphs3' Sto
+                          cphss cphq + 'cphss' Sto
+                          cphu2 cphu 1 Col→ Dup TRN * + 'cphu2' Sto
+                          cphu1 cphu cphm cphu Dot * + 'cphu1' Sto
+                          cphcn 1 + 'cphcn' Sto
+                        »
+                      »
+                    End
+                  Next
+                  @ Gauss-Newton on the offset, from the sums alone
+                  1 12 Start
+                    cphb Dup Dot cphh Sq -
+                    → cphbe
+                    «
+                      cphs3 cphs2 cphb * 2 * - cphs1 cphbe * +
+                      cphb cphss cphs1 cphb Dot 2 * - cphcn cphbe * + * -
+                      2 cphh Sq * /
+                      cphu1 cphu2 cphb * - +
+                      cphs2
+                      cphs1 1 Col→ cphb 1 Col→ TRN * Dup TRN + -
+                      cphb 1 Col→ Dup TRN * cphcn * +
+                      cphh Sq / cphu2 +
+                      /
+                      cphb + 'cphb' Sto
+                    »
+                  Next
+                  @ The seconds kept for the next pass: ΔB within 2.5
+                  @ times its root mean square over those kept so far
+                  If cphp 3 < Then
+                    1 cphnb For cphk
+                      cphml cphk Get cphb - cphul cphk Get
+                      Over Swap Dot Neg
+                      Swap Dup Dot Over Sq - 0 Max √ cphh -
+                      Swap cphz -
+                      Sq Swap Sq + √
+                    Next
+                    cphnb →List
+                    → cphdl
+                    «
+                      0
+                      1 cphnb For cphk
+                        If cphok cphk Get 1 = Then cphdl cphk Get Sq + End
+                      Next
+                      cphcn / √ 2.5 *
+                      → cphlim
+                      «
+                        1 cphnb For cphk
+                          If cphdl cphk Get cphlim ≤ Then 1 Else 0 End
+                        Next
+                        cphnb →List 'cphok' Sto
+                      »
+                    »
+                  End
+                »
+              Next
+              @ The heading of the y axis, second by second
+              'AngleMode' Rcl 'SetAngleUnits' Rcl
+              Rad NoAngleUnits
+              → cpham cphau
+              «
+                1 cphnb For cphk
+                  cphml cphk Get cphb - cphul cphk Get
+                  → cphe cphu
+                  «
+                    cphe cphu Cross
+                    cphe cphu Dot Neg
+                    → cphv cphzm
+                    «
+                      cphbm cphk Get 1 Get
+                      cphv 2 Get cphu cphv Cross 2 Get
+                      → cphy cphx
+                      « '(cphy)∠(cphx)' Eval 180 * π →Num / cphd + 360 Mod »
+                      cphe Dup Dot cphzm Sq - 0 Max √ cphh - Sq
+                      cphzm cphz - Sq + √
+                      3 →Arry
+                    »
+                  »
+                Next
+                cphnb Row→
+                cpham Eval
+                If cphau Then SetAngleUnits Else NoAngleUnits End
+              »
+            »
+          »
+        »
+      »
+    »
+  »
+»
