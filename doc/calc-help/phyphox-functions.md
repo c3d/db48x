@@ -20,6 +20,9 @@ quantities of the experiment.
 * SensorPeriod: the period of any recorded oscillation, with its standard
   uncertainty.
 * PendulumData: a real recording, to try the two others.
+* CompassHeading: the true heading of the phone, second by second, from its
+  magnetometer and its accelerometer, as on a walk.
+* WalkData: a real recording of a walk, to try CompassHeading.
 
 **The recording.** It is given either as an array of rows, time first, or as
 the name of a CSV file, such as "Pendulum.csv". The file must be in the
@@ -211,3 +214,126 @@ to the centre of the phone, was 56.0 cm, measured to about 1.0 cm.
 ```
 
 See also: [PendulumG](#pendulumg), [SensorPeriod](#sensorperiod).
+
+
+## CompassHeading
+
+The compass of a walk: the true heading of a phone, second by second, from
+the recordings of its magnetometer and of its accelerometer. With the steps
+counted, the headings give the path that was walked without any GPS, as in
+dead reckoning at sea.
+
+CompassHeading takes six arguments: the recording of the magnetometer, in µT,
+then that of the accelerometer, in m/s², each as an array of rows [ t x y z ]
+or as the name of a CSV file exported by phyphox; then the magnetic field of
+the place, as WMM returns it in the Navigation section: the declination D,
+the inclination I, the horizontal intensity H and the total intensity F.
+Plain numbers are degrees and µT. It returns an array of rows
+[ t heading ΔB ], one per second of the recording:
+
+* t, the time in seconds, at the middle of that second;
+* the true heading of the top edge of the phone, in degrees from 0 to 360,
+  clockwise from the geographic north;
+* ΔB, in µT, the distance between the field measured and that of the model,
+  which tells how much that second is disturbed.
+
+**The recording.** In phyphox, a simple experiment with the magnetometer and
+the accelerometer, at 20 samples per second, records the two sensors
+together, and exports the files Magnetometer.csv and Accelerometer.csv, to
+be put in the directory named data. Hold the phone flat in front of you, its
+top edge forward, and keep it so: the heading is that of the phone, not that
+of the walker. With one megabyte free, as on a phone, each recording can hold
+about 8000 samples, more than six minutes at 20 per second.
+
+**The offset of the magnetometer.** As phyphox records it, the magnetometer
+of a phone is not calibrated: a constant offset, often larger than the field
+of the Earth, is added to each axis. CompassHeading finds it from the
+recording alone. The acceleration, summed over three seconds, gives the
+vertical. At every second, the field less the offset must have the vertical
+component of the model, and what remains must have the horizontal intensity
+H: the offset is fitted by least squares on these two conditions. The fit
+needs changes of heading: the more the walk turns, the better the offset is
+known, and a single straight line does not give it.
+
+**Disturbances.** Iron and electric currents bend the field: a car, a
+manhole, a transformer buried under the sidewalk. ΔB shows them. The seconds
+whose ΔB exceeds 2.5 times its root mean square are left out of the fit,
+which is then done again, twice. A disturbance ΔB can turn the heading by an
+angle of the order of ΔB/H radians, that is 3° per µT where H is 19 µT: in a
+street, where ΔB of 2 to 5 µT are common, a heading is good to some 10°, and
+the mean over a straight stretch is better than any single second.
+
+**1)** The walk of WalkData, 80 seconds in a street of Montréal, with the
+field given by WMM for that place: one heading per second.
+
+```rpl
+ⓁWalkData -13.56_° 69.13_° 18871_nT 52978_nT ⓁCompassHeading Size
+@ Expecting { 79 3 }
+```
+
+**2)** At 24.5 s, the walker goes straight to the north-west, and the field
+is quiet:
+
+```rpl
+ⓁWalkData -13.56_° 69.13_° 18871_nT 52978_nT ⓁCompassHeading 25 Get 1 Rnd
+@ Expecting [ 24.5 308.6 1.5 ]
+```
+
+**3)** At 34.5 s, having turned left to cross the street, to the south-west:
+
+```rpl
+ⓁWalkData -13.56_° 69.13_° 18871_nT 52978_nT ⓁCompassHeading 35 Get 1 Rnd
+@ Expecting [ 34.5 218.6 2. ]
+```
+
+**4)** At 10.5 s, above a transformer buried under the sidewalk: ΔB is 12 µT,
+two thirds of H, and the heading, to the north-east, is false by more than
+90°.
+
+```rpl
+ⓁWalkData -13.56_° 69.13_° 18871_nT 52978_nT ⓁCompassHeading 11 Get 1 Rnd
+@ Expecting [ 10.5 55. 12.2 ]
+```
+
+**5)** Plain numbers, in degrees and µT, give the same headings:
+
+```rpl
+ⓁWalkData -13.56 69.13 18.871 52.978 ⓁCompassHeading 25 Get 1 Rnd
+@ Expecting [ 24.5 308.6 1.5 ]
+```
+
+See also: [WalkData](#walkdata), [PhyphoxLibrary](#phyphoxlibrary).
+
+
+## WalkData
+
+A real recording, for CompassHeading: 80 seconds of a walk in a street of
+Montréal, on 2026-12-11, the phone held flat, its top edge forward. The
+magnetometer and the accelerometer were recorded together by a simple
+experiment of phyphox, at 20 samples per second; the samples are averaged
+four by four here, which leaves 5 per second. WalkData returns two arrays:
+the magnetometer, rows [ t Bx By Bz ], the time in seconds and the field in
+µT, rounded to two decimals; then the accelerometer, rows [ t ax ay az ], in
+m/s², rounded to three.
+
+The walker goes straight to the north-west, passes above a transformer
+buried under the sidewalk near t = 10 s, turns left at 32 s to cross the
+street, right at 45 s, and left again at 75 s. The field of the place, from
+WMM: D = -13.56°, I = 69.13°, H = 18871 nT, F = 52978 nT.
+
+**1)** The size of the two recordings, 400 rows of four numbers each:
+
+```rpl
+ⓁWalkData Size Swap Size
+@ Expecting { 400 4 }
+```
+
+**2)** The first row of the magnetometer: about 100 µT, twice the field of
+the Earth, because of the offset.
+
+```rpl
+ⓁWalkData Drop 1 Get
+@ Expecting [ 0.084 -15.37 52.72 -89.63 ]
+```
+
+See also: [CompassHeading](#compassheading).
