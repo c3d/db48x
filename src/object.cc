@@ -992,9 +992,15 @@ object_p object::at(object_p index, object_p value) const
         object_g next  = +first + fsize;
         size_t   hsize = +first - +items;
         size_t   tsize = size - (+next - +items);
-        list_g   head  = rt.make<list>(ty, byte_p(+items), hsize);
-        list_g   mid   = rt.make<list>(ty, byte_p(+item), item->size());
-        list_g   tail  = rt.make<list>(ty, byte_p(+next), tsize);
+        size_t   msize = item->size();
+
+        // Allocating may run the garbage collector and move the bytes we copy
+        gcbytes  hbytes = byte_p(+items);
+        gcbytes  mbytes = byte_p(+item);
+        gcbytes  tbytes = byte_p(+next);
+        list_g   head  = rt.make<list>(ty, hbytes, hsize);
+        list_g   mid   = rt.make<list>(ty, mbytes, msize);
+        list_g   tail  = rt.make<list>(ty, tbytes, tsize);
         return head + mid + tail;
     }
 
