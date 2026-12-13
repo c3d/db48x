@@ -68,6 +68,7 @@ RECORDER(algebraic_error, 16, "Errors processing a algebraic");
 RECORDER(quotient,        16, "Quotient computations");
 
 bool algebraic::in_expression = false;
+bool algebraic::in_numeric_evaluation = false;
 
 
 INSERT_BODY(algebraic)
@@ -982,62 +983,6 @@ static algebraic_p to_decimal_weak(algebraic_r x)
 }
 
 
-static bool is_inert_symbolic(expression_p eq)
-// ----------------------------------------------------------------------------
-//   Check if numerical evaluation would leave an expression unchanged
-// ----------------------------------------------------------------------------
-//   This is the case for sums and products of undefined names.
-//   Detecting this avoids re-evaluating the left argument of every addition
-//   in a sum, which made the numerical evaluation of `A1+A2+...+An`
-//   exponential in n.
-{
-    for (object_p obj : *eq)
-    {
-        switch (obj->type())
-        {
-        case object::ID_add:
-        case object::ID_subtract:
-        case object::ID_multiply:
-        case object::ID_neg:
-            break;
-        case object::ID_symbol:
-            if (directory::recall_all(obj, false))
-                return false;
-            if (Settings.AutomaticXLibs())
-            {
-                symbol_p sym = symbol_p(obj);
-                size_t len = 0;
-                utf8 txt = sym->value(&len);
-                byte buffer[64];
-                if (len <= sizeof(buffer))
-                {
-                    memcpy(buffer, txt, len);
-                    if (xlib::lookup(buffer, len, false))
-                        return false;
-                }
-            }
-            if (Settings.AutomaticConstants())
-            {
-                symbol_p sym = symbol_p(obj);
-                size_t len = 0;
-                utf8 txt = sym->value(&len);
-                byte buffer[64];
-                if (len <= sizeof(buffer))
-                {
-                    memcpy(buffer, txt, len);
-                    if (constant::lookup(buffer, len, false))
-                        return false;
-                }
-            }
-            break;
-        default:
-            return false;
-        }
-    }
-    return true;
-}
-
-
 bool algebraic::to_decimal(algebraic_g &x, bool weak)
 // ----------------------------------------------------------------------------
 //   Convert a value to decimal
@@ -1146,11 +1091,13 @@ bool algebraic::to_decimal(algebraic_g &x, bool weak)
     case ID_expression:
         if (!unit::mode)
         {
-            if (xt == ID_expression && is_inert_symbolic(expression_p(+x)))
-                return true;
             algebraic_p eq = algebraic_p(+x);
-            settings::SaveNumericalResults save(true);
-            x = eq->evaluate();
+            if (!in_numeric_evaluation)
+            {
+                save<bool> ine(in_numeric_evaluation, true);
+                settings::SaveNumericalResults save(true);
+                x = eq->evaluate();
+            }
             return x && !rt.error();
         }
         // fallthrough

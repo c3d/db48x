@@ -148,6 +148,7 @@ algebraic_p constant::numerical_value() const
     save<bool> nodates(unit::nodates, true);
     if (algebraic_g a = value())
     {
+        save<bool> ine(in_numeric_evaluation, false);
         to_decimal(a, true);
         return a;
     }

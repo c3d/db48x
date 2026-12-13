@@ -154,6 +154,7 @@ struct algebraic : command
     static int         compare(algebraic_r x, algebraic_r y);
     static bool        list_result(uint depth, bool reverse = true);
     static bool        in_expression;
+    static bool        in_numeric_evaluation;
 
     INSERT_DECL(algebraic);
 };
