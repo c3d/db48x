@@ -656,7 +656,7 @@ static const cstring basic_units[] =
     "calmean",  "4190/1000_J",          // 4°C calorie
 
     "therm",    "105506000_J",          // EEC therm
-    "eV",       "1.60217733E-19_J",     // electron-Volt
+    "eV",       "1.602176634E-19_J",    // electron-Volt (exact, SI 2019)
     "Wh",       "3600_J",               // Watt-hour
     "kWh",      "=",                    // Kilowatt-hour
 
@@ -720,7 +720,7 @@ static const cstring basic_units[] =
     "Ω",        "1_V/A",                // Ohm
     "F",        "1_C/V",                // Farad
 
-    "Fdy",      "96487_A*s",            // Faraday
+    "Fdy",      "96485.3321233100184_A*s", // Faraday (exact NA*qe, SI 2019)
     "H",        "1_ohm*s",              // Henry
     "S",        "1_A/V",                // Siemens
     "T",        "1_V*s/m^2",            // Tesla
