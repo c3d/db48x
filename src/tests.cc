@@ -148,7 +148,7 @@ TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
 TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
-TESTS(eigen,            "Eigenvalues, eigenvectors, SVD, Schur");
+TESTS(eigen,            "Eigenvalues, SVD, Schur, least squares");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -9621,6 +9621,104 @@ void tests::matrix_eigenvalues()
         .error("Bad argument type")
         .test(CLEAR, "[[1 2 3][4 5 6]] SRAD", ENTER)
         .error("Invalid dimension");
+
+    step("Least squares for an overdetermined system (HP50G)")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] LSQ "
+              "[ 3.5 1.4 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares minimum norm solution (HP50G)")
+        .test(CLEAR,
+              "[1 2] [[1 2 3][4 5 6]] LeastSquares "
+              "[ -0.0555555555555555555555 0.111111111111111111111 "
+              "0.277777777777777777778 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with a rank-deficient matrix (HP50G)")
+        .test(CLEAR,
+              "[1 2 3] [[1 2][2 4][3 6]] LSQ [ 0.2 0.4 ] - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Least squares with a square matrix")
+        .test(CLEAR,
+              "[5 11] [[1 2][3 4]] LSQ [ 1 2 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with a matrix right-hand side")
+        .test(CLEAR,
+              "[[6 1][5 2][7 3][10 4]] [[1 1][1 2][1 3][1 4]] LSQ "
+              "[[ 3.5 0 ][ 1.4 1 ]] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares errors")
+        .test(CLEAR, "[[1 1][1 2][1 3][1 4]] [6 5 7 10] LSQ", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] [[1 2][3 4]] LSQ", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2] [[a 2][3 4]] LSQ", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "1 [[1 2][3 4]] LSQ", ENTER)
+        .error("Bad argument type");
+
+    step("Residual of a least squares solution (HP50G)")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] DUP2 LSQ RSD "
+              "[ 1.1 -1.3 -0.7 0.9 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Residual with matrices")
+        .test(CLEAR, "[[1 2][3 4]] [[2 0][0 2]] [[1 2][3 4]] Residual", ENTER)
+        .want("[[ -1 -2 ] [ -3 -4 ]]", 1000);
+    step("Residual with symbolic values")
+        .test(CLEAR, "[a b] [[1 0][0 1]] [c d] RSD", ENTER)
+        .want("[ 'a-c' 'b-d' ]", 1000);
+    step("Residual errors")
+        .test(CLEAR, "[1 2] [[1 2][3 4]] [1 2 3] RSD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "1 2 3 RSD", ENTER)
+        .error("Bad argument type");
+
+    step("Rank of matrices (HP50G)")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] RANK", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[1 2][3 4]] MatrixRank", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[1 2][2 4][3 6]] RANK", ENTER)
+        .expect("1")
+        .test(CLEAR, "[[1 0][0 1E-13]] RANK", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[0 0][0 0]] RANK", ENTER)
+        .expect("0");
+    step("Rank errors")
+        .test(CLEAR, "[1 2 3] RANK", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[a 2][3 4]] RANK", ENTER)
+        .error("Bad argument type");
+
+    step("Trace of matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 10]] TRACE", ENTER)
+        .expect("16")
+        .test(CLEAR, "[[1 ⅈ][2 3]] MatrixTrace", ENTER)
+        .expect("4")
+        .test(CLEAR, "[[a b][c d]] TRACE", ENTER)
+        .expect("'a+d'");
+    step("Trace errors")
+        .test(CLEAR, "[[1 2 3][4 5 6]] TRACE", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] TRACE", ENTER)
+        .error("Bad argument type");
+
+    step("Spectral norm (HP50G)")
+        .test(CLEAR, "[[1 2][3 4][5 6]] SNRM 9.52551809156 - ABS 1E-10 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] SpectralNorm "
+              "17.4125051668 - ABS 1E-10 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "[3 4] SNRM", ENTER)
+        .expect("5.");
+    step("Spectral norm errors")
+        .test(CLEAR, "[[a 2][3 4]] SNRM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "12 SNRM", ENTER)
+        .error("Bad argument type");
 }
 
 

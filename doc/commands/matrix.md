@@ -647,6 +647,30 @@ See also: `QRFactorization`, `LU`, `Cholesky`.
 
 ## LSQ
 
+Minimum norm least squares solution of the linear system `A·X=B`.
+
+`B` is a vector or a matrix with as many rows as the matrix `A`. The result
+`X` minimizes the Euclidean norm of the residual `B-A·X`:
+
+* When the system is overdetermined (more rows than columns), `X` is the
+  least squares solution, as used for adjustments and regressions.
+* When the system is underdetermined (more columns than rows), or when `A`
+  does not have full rank, `X` is the solution with the smallest norm.
+* When `A` is a square non-singular matrix, `X` is the solution of the system.
+
+Like on the HP50G, the arguments are `B` then `A`. The implementation uses
+the singular value decomposition given by `SVD` to compute the pseudo-inverse
+of `A`. The arrays must be real and numerical.
+
+`B` `A` → `X`
+
+```rpl
+[6 5 7 10] [[1 1][1 2][1 3][1 4]] LSQ
+@ Expecting [ 3.5 1.4 ]
+```
+
+See also: `RSD`, `RANK`, `SVD`, `QRFactorization`.
+
 
 ## LU
 
@@ -702,7 +726,21 @@ See also: `LQ`, `LU`, `Cholesky`, `LSQ`.
 
 
 ## RANK
-Rank of a matrix
+
+Rank of a matrix `A`, which is the number of its singular values that are not
+negligible for the current `Precision`.
+
+Like on the HP50G, the rank is computed numerically, so the matrix must be
+real and numerical.
+
+`A` → `Rank`
+
+```rpl
+[[1 2 3][4 5 6][7 8 9]] RANK
+@ Expecting 2
+```
+
+See also: `SVL`, `LSQ`, `DET`, `COND`.
 
 
 ## RandomMatrix
@@ -780,7 +818,21 @@ This corresponds to HP50G system flag −126.
 When set, `RREF` and `RREFP` reduce the coefficient block including the last column. The inverse flag is `EchelonFormKeepLastColumn`.
 
 ## RSD
-Residual R=B-A*X' on a system A*X=B
+
+Residual `B-A·Z` of the linear system `A·X=B` for an approximate solution `Z`.
+
+`B` and `Z` are both vectors or both matrices. This is typically used after
+`LSQ` to get the residuals of a least squares adjustment, or to refine the
+solution of a linear system.
+
+`B` `A` `Z` → `B-A·Z`
+
+```rpl
+[6 5 7 10] [[1 1][1 2][1 3][1 4]] [3.5 1.4] RSD
+@ Expecting [ 1.1 -1.3 -0.7 0.9 ]
+```
+
+See also: `LSQ`.
 
 
 ## RSWP
@@ -848,6 +900,18 @@ See also: `EGV`, `EGVL`, `SRAD`, `QRFactorization`.
 
 ## SNRM
 
+Spectral norm of a matrix `A`, which is its largest singular value.
+For a vector, this is the Euclidean norm, like `Norm`.
+
+`A` → `Norm`
+
+```rpl
+[[3 0][0 -4]] SNRM
+@ Expecting 4.
+```
+
+See also: `SVL`, `SRAD`, `COND`, `Norm`, `RowNorm`, `ColumnNorm`.
+
 
 ## SRAD
 
@@ -906,7 +970,18 @@ See also: `SVD`, `EGVL`, `COND`.
 
 
 ## TRACE
-Sum of the items in the diagonal of a matrix
+
+Trace of a square matrix `A`, which is the sum of the elements on its
+diagonal. The matrix can contain symbolic values.
+
+`A` → `Trace`
+
+```rpl
+[[1 2 3][4 5 6][7 8 10]] TRACE
+@ Expecting 16
+```
+
+See also: `ToDiagonal`, `DET`, `EGVL`.
 
 
 ## TRAN

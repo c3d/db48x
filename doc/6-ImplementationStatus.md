@@ -471,6 +471,7 @@ spellings.
 * `LowerCaseNames` (`LowerCaseSymbols`)
 * `LQ` (`LQDecomposition`, `LQFactorization`)
 * `LR` (`LinearRegression`)
+* `LSQ` (`LeastSquares`)
 * `LU` (`LUDecomposition`, `LUFactorization`)
 * `MainMenu`
 * `mant` (`Mantissa`)
@@ -642,6 +643,7 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→` (`FromRange`, `RangeToReal`)
+* `RANK` (`MatrixRank`)
 * `RanM` (`RandomArray`, `RandomMatrix`)
 * `RcEq` (`RecallEquation`)
 * `Rcl` (`Recall`)
@@ -700,6 +702,7 @@ spellings.
 * `RREF` (`RowReducedEchelonForm`)
 * `RREFMOD` (`RowReducedEchelonFormModulo`)
 * `RREFP` (`RowReducedEchelonFormPivots`, `RREFPivots`)
+* `RSD` (`Residual`)
 * `RSwp` (`RowSwap`)
 * `Run`
 * `RunningIconForeground`
@@ -776,6 +779,7 @@ spellings.
 * `SLC` (`ShiftLeftCount`)
 * `Slope`
 * `SmallFractions`
+* `SNRM` (`SpectralNorm`)
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -886,6 +890,7 @@ spellings.
 * `Tot` (`DataTotal`, `ΣTotal`)
 * `ToTag` (`→Tag`)
 * `ToUnit` (`→Unit`)
+* `TRACE` (`MatrixTrace`)
 * `TrailingDecimal`
 * `Tran` (`Transpose`)
 * `TrigIdentitiesMenu`
@@ -1506,6 +1511,7 @@ spellings.
 * `LowerCaseNames`
 * `LQ`
 * `LR`
+* `LSQ`
 * `LU`
 * `MainMenu`
 * `mant`
@@ -1677,6 +1683,7 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→`
+* `RANK`
 * `RanM`
 * `RcEq`
 * `Rcl`
@@ -1735,6 +1742,7 @@ spellings.
 * `RREF`
 * `RREFMOD`
 * `RREFP`
+* `RSD`
 * `RSwp`
 * `Run`
 * `RunningIconForeground`
@@ -1811,6 +1819,7 @@ spellings.
 * `SLC`
 * `Slope`
 * `SmallFractions`
+* `SNRM`
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -1921,6 +1930,7 @@ spellings.
 * `Tot`
 * `ToTag`
 * `ToUnit`
+* `TRACE`
 * `TrailingDecimal`
 * `Tran`
 * `TrigIdentitiesMenu`
@@ -2541,6 +2551,7 @@ spellings.
 * `LowerCaseNames`
 * `LQ`
 * `LR`
+* `LSQ`
 * `LU`
 * `MainMenu`
 * `mant`
@@ -2712,6 +2723,7 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→`
+* `RANK`
 * `RanM`
 * `RcEq`
 * `Rcl`
@@ -2770,6 +2782,7 @@ spellings.
 * `RREF`
 * `RREFMOD`
 * `RREFP`
+* `RSD`
 * `RSwp`
 * `Run`
 * `RunningIconForeground`
@@ -2846,6 +2859,7 @@ spellings.
 * `SLC`
 * `Slope`
 * `SmallFractions`
+* `SNRM`
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -2956,6 +2970,7 @@ spellings.
 * `Tot`
 * `ToTag`
 * `ToUnit`
+* `TRACE`
 * `TrailingDecimal`
 * `Tran`
 * `TrigIdentitiesMenu`
@@ -3270,7 +3285,6 @@ implemented by the time the project reaches version 1.0.
 * `LINSOLVE`
 * `LNCOLLECT`
 * `LOCAL`
-* `LSQ`
 * `LVAR`
 * `MAD`
 * `MAIN`
@@ -3328,7 +3342,6 @@ implemented by the time the project reaches version 1.0.
 * `QUAD`
 * `QUOT`
 * `QXA`
-* `RANK`
 * `RATIO`
 * `RCI`
 * `RCIJ`
@@ -3345,7 +3358,6 @@ implemented by the time the project reaches version 1.0.
 * `RRK`
 * `RRKSTEP`
 * `RSBERR`
-* `RSD`
 * `RULES`
 * `SCATRPLOT`
 * `SCLΣ`
@@ -3363,7 +3375,6 @@ implemented by the time the project reaches version 1.0.
 * `SINV`
 * `SLOPEFIELD`
 * `SNEG`
-* `SNRM`
 * `SOLVE`
 * `SOLVEQN`
 * `SOLVER`
@@ -3392,7 +3403,6 @@ implemented by the time the project reaches version 1.0.
 * `TINC`
 * `TLIN`
 * `TLINE`
-* `TRACE`
 * `TRIG`
 * `TRIGCOS`
 * `TRIGO`

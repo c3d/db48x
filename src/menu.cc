@@ -626,6 +626,12 @@ MENU(MatrixMenu,
      "→Diag",   ID_ToDiagonal,
      "SpecRad", ID_SRAD,
 
+     "LSQ",     ID_LSQ,
+     "RSD",     ID_RSD,
+     "Rank",    ID_RANK,
+     "Trace",   ID_TRACE,
+     "SpecNrm", ID_SNRM,
+
      "Row+",    ID_AddRow,
      "Row-",    ID_DeleteRow,
      "→Row",    ID_MatrixToRows,

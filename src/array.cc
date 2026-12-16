@@ -3580,6 +3580,209 @@ COMMAND_BODY(SVL)
 }
 
 
+COMMAND_BODY(SNRM)
+// ----------------------------------------------------------------------------
+//   Spectral norm, the largest singular value (HP50G: SNRM)
+// ----------------------------------------------------------------------------
+//   For a vector, this is the Euclidean norm
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            algebraic_g result;
+            if (m->is_vector())
+            {
+                result = m->norm();
+            }
+            else
+            {
+                svd_result r = array::svd(m, false);
+                if (r.S)
+                    for (object_p item : *r.S)
+                        if (!result)
+                            result = item->as_algebraic();
+            }
+            if (result && rt.top(+result))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+COMMAND_BODY(RANK)
+// ----------------------------------------------------------------------------
+//   Rank of a matrix, the number of non-zero singular values (HP50G: RANK)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            svd_result r = array::svd(m, false);
+            if (!r.S)
+                return ERROR;
+            uint rank = 0;
+            for (object_p item : *r.S)
+                if (!item->is_zero(false))
+                    rank++;
+            if (rt.top(integer::make(rank)))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+COMMAND_BODY(TRACE)
+// ----------------------------------------------------------------------------
+//   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            size_t      rows  = 0;
+            size_t      cols  = 0;
+            size_t      depth = rt.depth();
+            algebraic_g sum;
+            if (!m->is_matrix(&rows, &cols, true))
+            {
+                rt.type_error();
+            }
+            else if (rows != cols)
+            {
+                rt.dimension_error();
+            }
+            else
+            {
+                stack_matrix w = { rows, cols, rows * cols };
+                sum = w.get(0, 0);
+                for (size_t i = 1; sum && i < rows; i++)
+                {
+                    algebraic_g x = w.get(i, i);
+                    sum = sum + x;
+                }
+            }
+            rt.drop(rt.depth() - depth);
+            if (sum && rt.top(+sum))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+static object_p pseudo_inverse_item(size_t, size_t,
+                                    size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of the pseudo-inverse of a diagonal matrix
+// ----------------------------------------------------------------------------
+{
+    if (r == c)
+    {
+        array_g *values = (array_g *) data;
+        size_t   index  = 0;
+        for (object_p item : **values)
+        {
+            if (index++ == r)
+            {
+                algebraic_g x = item->as_algebraic();
+                if (x && !x->is_zero(false))
+                {
+                    algebraic_g one = +integer::make(1);
+                    x = one / x;
+                    return +x;
+                }
+                break;
+            }
+        }
+    }
+    return integer::make(0);
+}
+
+
+COMMAND_BODY(LSQ)
+// ----------------------------------------------------------------------------
+//   Minimum norm least squares solution of A·X = B (HP50G: B A → X)
+// ----------------------------------------------------------------------------
+//   We use the singular value decomposition A = U·diag(S)·V to compute the
+//   pseudo-inverse, so that X = Vᵀ·diag(S)⁺·Uᵀ·B
+{
+    object_p bo = rt.stack(1);
+    object_p ao = rt.top();
+    if (!ao || !bo)
+        return ERROR;
+    array_g a = ao->as<array>();
+    array_g b = bo->as<array>();
+    if (!a || !b)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    size_t m = 0, n = 0, bm = 0, bn = 0;
+    if (!a->is_matrix(&m, &n, false) ||
+        !b->is_matrix_or_vector(&bm, &bn, false) || bm != m)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    svd_result r = array::svd(a, true);
+    if (!r.U || !r.V || !r.S)
+        return ERROR;
+    array_g     ut = r.U->transpose();
+    array_g     vt = r.V->transpose();
+    array_g     sp = array::build(n, m, pseudo_inverse_item, &r.S);
+    algebraic_g x  = +b;
+    algebraic_g f  = +ut;
+    x = f * x;
+    f = +sp;
+    x = f * x;
+    f = +vt;
+    x = f * x;
+    if (ut && vt && sp && x && rt.drop() && rt.top(+x))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(RSD)
+// ----------------------------------------------------------------------------
+//   Residual B - A·Z of a linear system (HP50G: B A Z → B-A·Z)
+// ----------------------------------------------------------------------------
+{
+    object_p bo = rt.stack(2);
+    object_p ao = rt.stack(1);
+    object_p zo = rt.top();
+    if (!ao || !bo || !zo)
+        return ERROR;
+    array_g ba = bo->as<array>();
+    array_g aa = ao->as<array>();
+    array_g za = zo->as<array>();
+    if (!aa || !ba || !za)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    algebraic_g b = +ba;
+    algebraic_g a = +aa;
+    algebraic_g z = +za;
+    b = b - a * z;
+    if (b && rt.drop(2) && rt.top(+b))
+        return OK;
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix

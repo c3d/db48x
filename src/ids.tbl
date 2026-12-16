@@ -483,6 +483,11 @@ NAMED(SVD,      "SingularValueDecomposition")
 NAMED(SVL,      "SingularValues")
 NAMED(Schur,    "SchurDecomposition")
 NAMED(SRAD,     "SpectralRadius")              ALIAS(SRAD, "SpecRad")
+NAMED(SNRM,     "SpectralNorm")
+NAMED(RANK,     "MatrixRank")
+NAMED(TRACE,    "MatrixTrace")
+NAMED(LSQ,      "LeastSquares")
+NAMED(RSD,      "Residual")
 
 
 
