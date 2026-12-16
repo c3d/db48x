@@ -365,7 +365,23 @@ See also: `→Array`, `Array→`, `→List`, `List→`.
 
 
 ## BASIS
-Find vectors forming a basis of the subspace represented by the matrix
+
+Basis of the vector space spanned by a list of vectors.
+
+The command takes a list of vectors with the same size, or a matrix where each
+row is a vector. It returns a list of linearly independent vectors spanning the
+same space. The number of vectors in the result is the dimension of the space,
+which is also the rank of the matrix. The vectors are the non-zero rows of the
+row-reduced echelon form given by `RREF`.
+
+`{ V₁ … Vₙ }` → `{ B₁ … Bₖ }`
+
+```rpl
+{ [1 2 3] [1 1 1] [2 3 4] } BASIS
+@ Expecting { [ 1 0 -1 ] [ 0 1 2 ] }
+```
+
+See also: `IBASIS`, `IMAGE`, `KER`, `RREF`, `RANK`.
 
 
 ## Cholesky
@@ -627,7 +643,22 @@ See also: `VANDERMONDE`, `COND`, `IdentityMatrix`, `ConstantArray`.
 
 
 ## IBASIS
-Find a basis of the intersection of two vector spaces
+
+Basis of the intersection of two vector spaces.
+
+Each of the two arguments describes a vector space as a list of vectors, or as
+a matrix where each row is a vector. The result is a list of vectors forming a
+basis of the space of vectors that belong to both. It is an empty list when
+the two spaces only share the null vector.
+
+`{ U₁ … Uₙ }` `{ V₁ … Vₘ }` → `{ B₁ … Bₖ }`
+
+```rpl
+{ [1 0 0] [0 1 0] } { [1 1 0] [0 0 1] } IBASIS
+@ Expecting { [ 1 1 0 ] }
+```
+
+See also: `BASIS`, `IMAGE`, `KER`.
 
 
 ## IdentityMatrix
@@ -666,7 +697,21 @@ argument.
 
 
 ## IMAGE
-Find a basis of the image of a linear application
+
+Basis of the image of a matrix.
+
+The image of a matrix `A` is the space of all vectors `A·X`, which is the space
+spanned by the columns of `A`. The result is a list of linearly independent
+vectors spanning that space. The number of vectors is the rank of the matrix.
+
+`A` → `{ B₁ … Bₖ }`
+
+```rpl
+[[1 1 2][2 1 3][3 1 4]] IMAGE
+@ Expecting { [ 1 0 -1 ] [ 0 1 2 ] }
+```
+
+See also: `KER`, `BASIS`, `IBASIS`, `RANK`.
 
 
 ## ISOM
@@ -676,7 +721,27 @@ Find a basis of the image of a linear application
 
 
 ## KER
-Find a basis for the kernel of a linear application
+
+Basis of the kernel of a matrix.
+
+The kernel, or null space, of a matrix `A` is the space of all vectors `X` such
+that `A·X=0`. The result is a list of linearly independent vectors spanning
+that space. It is an empty list if only the null vector is in the kernel, which
+is the case for a square matrix that can be inverted.
+
+With `n` columns, the number of vectors in the kernel is `n` minus the rank of
+the matrix. In a least squares adjustment, a non-empty kernel of the design
+matrix indicates a datum defect: the vectors of the kernel are the combinations
+of parameters that the observations cannot determine.
+
+`A` → `{ B₁ … Bₖ }`
+
+```rpl
+[[1 1 2][2 1 3][3 1 4]] KER
+@ Expecting { [ 1 1 -1 ] }
+```
+
+See also: `IMAGE`, `BASIS`, `IBASIS`, `RANK`, `LSQ`.
 
 
 ## LQ

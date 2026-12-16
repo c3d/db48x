@@ -10486,6 +10486,112 @@ void tests::matrix_operations()
         .error("Bad argument type")
         .test(CLEAR, "5 MAD", ENTER)
         .error("Bad argument type");
+
+    step("KER of a singular matrix")
+        .test(CLEAR, "[[1 1 2][2 1 3][3 1 4]] KER", ENTER)
+        .want("{ [ 1 1 -1 ] }", 1000)
+        .test(CLEAR, "[[1 2][2 4]] KER", ENTER)
+        .want("{ [ 2 -1 ] }", 1000);
+    step("KER of a regular matrix is empty")
+        .test(CLEAR, "[[1 2][3 4]] KER", ENTER)
+        .want("{ }", 1000);
+    step("KER with several vectors")
+        .test(CLEAR, "[[1 2 3 4]] KER", ENTER)
+        .want("{ [ 2 -1 0 0 ] [ 3 0 -1 0 ] [ 4 0 0 -1 ] }", 1000)
+        .test(CLEAR, "[[0 0][0 0]] KER", ENTER)
+        .want("{ [ -1 0 ] [ 0 -1 ] }", 1000);
+    step("KER when rows must be exchanged")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] KER", ENTER)
+        .want("{ [ -1 2 -1 ] }", 1000)
+        .test(CLEAR, "[[0 1 2][0 2 4]] KER", ENTER)
+        .want("{ [ -1 0 0 ] [ 0 2 -1 ] }", 1000);
+    step("KER vectors are in the kernel")
+        .test(CLEAR,
+              "[[2 4 6 8][1 3 0 5][1 1 6 3][3 7 6 13]] DUP KER "
+              "DUP SIZE 1 →List SWAP AXL ROT SWAP TRN * NORM 2 →List", ENTER)
+        .want("{ { 2 } 0. }", 1000);
+    step("KER with fractions, decimal, complex and symbolic values")
+        .test(CLEAR, "[[1/2 1/4][2 1]] KER", ENTER)
+        .want("{ [ ¹/₂ -1 ] }", 1000)
+        .test(CLEAR, "[[1. 2.][2. 4.]] KER", ENTER)
+        .want("{ [ 2. -1 ] }", 1000)
+        .test(CLEAR, "[[1 ⅈ][ⅈ -1]] KER", ENTER)
+        .want("{ [ ⅈ -1 ] }", 1000)
+        .test(CLEAR, "[[a b][0 0]] KER", ENTER)
+        .want("{ [ 'b÷a' -1 ] }", 1000)
+        .test(CLEAR, "[[a b][c d]] KER", ENTER)
+        .want("{ }", 1000);
+    step("KER errors")
+        .test(CLEAR, "[1 2 3] KER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 KER", ENTER)
+        .error("Bad argument type");
+
+    step("IMAGE of a singular matrix")
+        .test(CLEAR, "[[1 1 2][2 1 3][3 1 4]] IMAGE", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000)
+        .test(CLEAR, "[[1 2][2 4]] IMAGE", ENTER)
+        .want("{ [ 1 2 ] }", 1000);
+    step("IMAGE of a regular matrix")
+        .test(CLEAR, "[[1 2][3 4]] IMAGE", ENTER)
+        .want("{ [ 1 0 ] [ 0 1 ] }", 1000);
+    step("IMAGE of non-square and null matrices")
+        .test(CLEAR, "[[0 1 2][0 2 4]] IMAGE", ENTER)
+        .want("{ [ 1 2 ] }", 1000)
+        .test(CLEAR, "[[1 0][0 1][1 1]] IMAGE", ENTER)
+        .want("{ [ 1 0 1 ] [ 0 1 1 ] }", 1000)
+        .test(CLEAR, "[[0 0][0 0]] IMAGE", ENTER)
+        .want("{ }", 1000);
+    step("IMAGE and KER dimensions add up to the number of columns")
+        .test(CLEAR,
+              "[[2 4 6 8][1 3 0 5][1 1 6 3][3 7 6 13]] DUP IMAGE SIZE "
+              "OVER KER SIZE + SWAP RANK 2 →List", ENTER)
+        .want("{ 4 2 }", 1000);
+
+    step("BASIS from a list of vectors")
+        .test(CLEAR, "{ [1 2 3] [1 1 1] [2 3 4] } BASIS", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000);
+    step("BASIS from a matrix")
+        .test(CLEAR, "[[1 2 3][1 1 1][2 3 4]] VectorSpaceBasis", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000);
+    step("BASIS of independent vectors and of null vectors")
+        .test(CLEAR, "{ [1 1] [1 -1] } BASIS", ENTER)
+        .want("{ [ 1 0 ] [ 0 1 ] }", 1000)
+        .test(CLEAR, "{ [0 0 0] [0 0 0] } BASIS", ENTER)
+        .want("{ }", 1000)
+        .test(CLEAR, "{ [0 0 0] [0 2 4] } BASIS", ENTER)
+        .want("{ [ 0 1 2 ] }", 1000);
+    step("BASIS errors")
+        .test(CLEAR, "{ [1 2] [3 4 5] } BASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ 1 2 3 } BASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "\"A\" BASIS", ENTER)
+        .error("Bad argument type");
+
+    step("IBASIS of two planes is a line")
+        .test(CLEAR, "{ [1 0 0] [0 1 0] } { [1 1 0] [0 0 1] } IBASIS", ENTER)
+        .want("{ [ 1 1 0 ] }", 1000);
+    step("IBASIS of a space included in the other")
+        .test(CLEAR, "{ [1 2 0] [0 1 0] } { [1 0 0] [0 1 0] } IBASIS", ENTER)
+        .want("{ [ 1 0 0 ] [ 0 1 0 ] }", 1000)
+        .test(CLEAR, "{ [1 2 3] [0 1 1] } { [1 3 4] [5 5 5] } IBASIS", ENTER)
+        .want("{ [ 1 3 4 ] }", 1000);
+    step("IBASIS of spaces sharing only the null vector")
+        .test(CLEAR, "{ [1 0 0] } { [0 1 0] } IBASIS", ENTER)
+        .want("{ }", 1000);
+    step("IBASIS with matrices and dependent vectors")
+        .test(CLEAR,
+              "[[1 0 0 0][0 1 0 0][1 1 0 0][0 0 1 0]] "
+              "[[0 1 0 0][0 0 1 0][0 0 0 1]] VectorSpaceIntersection", ENTER)
+        .want("{ [ 0 1 0 0 ] [ 0 0 1 0 ] }", 1000);
+    step("IBASIS errors")
+        .test(CLEAR, "{ [1 2] } { [1 2 3] } IBASIS", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "{ [1 2] } 3 IBASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 { [1 2] } IBASIS", ENTER)
+        .error("Bad argument type");
 }
 
 

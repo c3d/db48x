@@ -646,7 +646,12 @@ MENU(MatrixMenu,
 
      "RCI",     ID_RCI,
      "RCIJ",    ID_RCIJ,
-     "MAD",     ID_MAD);
+     "MAD",     ID_MAD,
+     "Ker",     ID_KER,
+     "Image",   ID_IMAGE,
+
+     "Basis",   ID_BASIS,
+     "IBasis",  ID_IBASIS);
 
 
 MENU(PolynomialsMenu,

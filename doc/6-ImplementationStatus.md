@@ -80,6 +80,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS` (`VectorSpaceBasis`)
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -400,12 +401,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV` (`HSVPattern`)
 * `HyperbolicMenu`
+* `IBASIS` (`VectorSpaceIntersection`)
 * `Idn` (`IdentityMatrix`)
 * `IFT` (`IfThen`)
 * `IFTE` (`IfThenElse`)
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE` (`MatrixImage`)
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -428,6 +431,7 @@ spellings.
 * `IsPrime`
 * `JDN` (`JulianDayNumber`)
 * `JDN→` (`DateFromJulianDayNumber`)
+* `KER` (`MatrixKernel`)
 * `KeyCode`
 * `KeyEval`
 * `Keys` (`KeyMap`)
@@ -1128,6 +1132,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS`
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -1448,12 +1453,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV`
 * `HyperbolicMenu`
+* `IBASIS`
 * `Idn`
 * `IFT`
 * `IFTE`
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE`
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -1476,6 +1483,7 @@ spellings.
 * `IsPrime`
 * `JDN`
 * `JDN→`
+* `KER`
 * `KeyCode`
 * `KeyEval`
 * `Keys`
@@ -2176,6 +2184,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS`
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -2496,12 +2505,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV`
 * `HyperbolicMenu`
+* `IBASIS`
 * `Idn`
 * `IFT`
 * `IFTE`
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE`
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -2524,6 +2535,7 @@ spellings.
 * `IsPrime`
 * `JDN`
 * `JDN→`
+* `KER`
 * `KeyCode`
 * `KeyEval`
 * `Keys`
@@ -3185,7 +3197,6 @@ implemented by the time the project reaches version 1.0.
 * `AUTO`
 * `AXM`
 * `AXQ`
-* `BASIS`
 * `BOX`
 * `C2P`
 * `CASCFG`
@@ -3270,14 +3281,12 @@ implemented by the time the project reaches version 1.0.
 * `HESS`
 * `HORNER`
 * `IABCUV`
-* `IBASIS`
 * `IBERNOULLI`
 * `IBP`
 * `ICHINREM`
 * `IEGCD`
 * `IFFT`
 * `ILAP`
-* `IMAGE`
 * `INFORM`
 * `INT`
 * `INTEGER`
@@ -3288,7 +3297,6 @@ implemented by the time the project reaches version 1.0.
 * `ISOM`
 * `I→R`
 * `JORDAN`
-* `KER`
 * `KEY`
 * `LABEL`
 * `LAGRANGE`

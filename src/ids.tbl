@@ -496,6 +496,10 @@ NAMED(RCIJ,     "RowMultiplyAdd")
 NAMED(RDM,      "Redimension")
 NAMED(AXL,      "ArrayToFromList")
 NAMED(MAD,      "MatrixAdjointDeterminant")
+NAMED(KER,      "MatrixKernel")
+NAMED(IMAGE,    "MatrixImage")
+NAMED(BASIS,    "VectorSpaceBasis")
+NAMED(IBASIS,   "VectorSpaceIntersection")
 
 
 

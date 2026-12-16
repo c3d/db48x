@@ -4259,6 +4259,255 @@ COMMAND_BODY(MAD)
 }
 
 
+// ============================================================================
+//
+//   Vector subspaces: KER, IMAGE, BASIS, IBASIS
+//
+// ============================================================================
+
+struct subspace_data
+// ----------------------------------------------------------------------------
+//   Data to extract vectors from a row-reduced matrix on the stack
+// ----------------------------------------------------------------------------
+{
+    stack_matrix w;             // Row-reduced matrix
+    size_t       index;         // Row for the image, free column for kernel
+    bool         kernel;        // Building a vector of the kernel
+};
+
+
+static size_t pivot_column(const stack_matrix &w, size_t row)
+// ----------------------------------------------------------------------------
+//   Return the column of the first non-zero value in a row, or the width
+// ----------------------------------------------------------------------------
+{
+    size_t col = 0;
+    while (col < w.cols)
+    {
+        algebraic_g x = w.get(row, col);
+        if (!x || !x->is_zero(false))
+            break;
+        col++;
+    }
+    return col;
+}
+
+
+static size_t pivot_row(const stack_matrix &w, size_t col)
+// ----------------------------------------------------------------------------
+//   Return the row having its pivot in the given column, or the height
+// ----------------------------------------------------------------------------
+{
+    size_t row = 0;
+    while (row < w.rows && pivot_column(w, row) != col)
+        row++;
+    return row;
+}
+
+
+static object_p subspace_item(size_t, size_t, size_t c, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of a vector of the image or of the kernel
+// ----------------------------------------------------------------------------
+//   For the image, this is a non-zero row of the reduced matrix.
+//   For the kernel, with a free column f, the vector has -1 at position f,
+//   and for each pivot column, the value of column f in the pivot row.
+{
+    subspace_data *d = (subspace_data *) data;
+    if (!d->kernel)
+        return d->w.get(d->index, c);
+    if (c == d->index)
+        return integer::make(-1);
+    size_t row = pivot_row(d->w, c);
+    if (row < d->w.rows)
+        return d->w.get(row, d->index);
+    return integer::make(0);
+}
+
+
+static list_p subspace(array_r m, bool kernel)
+// ----------------------------------------------------------------------------
+//   Return a basis for the row space or for the kernel of a matrix
+// ----------------------------------------------------------------------------
+{
+    echelon_options opt;
+    array_g         reduced = array::row_echelon(m, opt).matrix;
+    if (!reduced)
+        return nullptr;
+
+    size_t   depth = rt.depth();
+    size_t   rows = 0, cols = 0;
+    list_g   result;
+    scribble scr;
+    if (reduced->is_matrix(&rows, &cols, true))
+    {
+        subspace_data d     = { { rows, cols, rows * cols }, 0, kernel };
+        size_t        count = kernel ? cols : rows;
+        bool          ok    = true;
+
+        // With symbolic values, the reduction may leave expressions that are
+        // zero but not simplified in pivot columns. Clear pivot columns.
+        algebraic_g   zero  = integer::make(0);
+        for (size_t r = 0; ok && r < rows; r++)
+        {
+            size_t c = pivot_column(d.w, r);
+            if (c < cols)
+                for (size_t i = 0; ok && i < rows; i++)
+                    if (i != r)
+                        ok = d.w.set(i, c, zero);
+        }
+        for (size_t i = 0; ok && i < count; i++)
+        {
+            bool skip = kernel ? pivot_row(d.w, i) < rows
+                               : pivot_column(d.w, i) >= cols;
+            if (!skip)
+            {
+                d.index = i;
+                array_g v = array::build(cols, 0, subspace_item, &d);
+                ok = v && scr.append(+v);
+            }
+        }
+        if (ok)
+            result = list::make(object::ID_list, scr.scratch(), scr.growth());
+    }
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+static array_p vectors_argument(uint level)
+// ----------------------------------------------------------------------------
+//   Return a matrix from a matrix or list of vectors on the stack
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.stack(level))
+    {
+        list_g vectors = obj->as_array_or_list();
+        if (vectors && vectors->type() == object::ID_list)
+            vectors = list_as(vectors, object::ID_array);
+        if (vectors && array_p(+vectors)->is_matrix(nullptr, nullptr, false))
+            return array_p(+vectors);
+        if (!rt.error())
+            rt.type_error();
+    }
+    return nullptr;
+}
+
+
+static object::result subspace_command(bool kernel, bool transpose)
+// ----------------------------------------------------------------------------
+//   Shared code for KER, IMAGE and BASIS
+// ----------------------------------------------------------------------------
+{
+    array_g m = vectors_argument(0);
+    if (m && transpose)
+        m = m->transpose();
+    if (m)
+        if (list_p result = subspace(m, kernel))
+            if (rt.top(result))
+                return object::OK;
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(KER)
+// ----------------------------------------------------------------------------
+//   Basis of the kernel of a matrix
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(true, false);
+}
+
+
+COMMAND_BODY(IMAGE)
+// ----------------------------------------------------------------------------
+//   Basis of the image of a matrix, i.e. of the space spanned by its columns
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(false, true);
+}
+
+
+COMMAND_BODY(BASIS)
+// ----------------------------------------------------------------------------
+//   Basis of the space spanned by a list of vectors
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(false, false);
+}
+
+
+static object_p truncated_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a wider matrix on the stack
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(r, c);
+}
+
+
+COMMAND_BODY(IBASIS)
+// ----------------------------------------------------------------------------
+//   Basis of the intersection of two spaces given by lists of vectors
+// ----------------------------------------------------------------------------
+//   A vector is in both spaces if it can be written as Aᵀ·a and as Bᵀ·b,
+//   so that (a, -b) is in the kernel of the matrix with columns from A and B
+{
+    array_g b = vectors_argument(0);
+    array_g a = vectors_argument(1);
+    if (!a || !b)
+        return ERROR;
+    size_t ar = 0, ac = 0, br = 0, bc = 0;
+    a->is_matrix(&ar, &ac, false);
+    b->is_matrix(&br, &bc, false);
+    if (ac != bc)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    // Build the matrix with the vectors of both spaces as columns
+    list_g both = +a;
+    for (object_p row : *b)
+        if (both)
+            both = both->append(row);
+    if (!both)
+        return ERROR;
+    array_g m = array_p(+both)->transpose();
+    if (!m)
+        return ERROR;
+
+    // Compute its kernel, and keep the coefficients for the first space
+    list_g kernel = subspace(m, true);
+    if (!kernel)
+        return ERROR;
+    list_g  result = kernel;
+    array_g coeffs = array_p(list_as(kernel, ID_array));
+    size_t  depth  = rt.depth();
+    size_t  kr = 0, kc = 0;
+    if (coeffs && kernel->items() && coeffs->is_matrix(&kr, &kc, true))
+    {
+        stack_matrix w = { kr, kc, kr * kc };
+        coeffs = array::build(kr, ar, truncated_item, &w);
+        rt.drop(rt.depth() - depth);
+        if (!coeffs)
+            return ERROR;
+        algebraic_g vectors = +coeffs;
+        algebraic_g space   = +a;
+        vectors = vectors * space;
+        if (!vectors)
+            return ERROR;
+        array_g v = vectors->as<array>();
+        result = subspace(v, false);
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix
