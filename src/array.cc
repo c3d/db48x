@@ -1630,6 +1630,21 @@ array_p array::cholesky() const
 }
 
 
+static array_p array_argument()
+// ----------------------------------------------------------------------------
+//   Return the array on the first level of the stack, or emit a type error
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_p m = obj->as<array>())
+            return m;
+        rt.type_error();
+    }
+    return nullptr;
+}
+
+
 COMMAND_BODY(Cholesky)
 // ----------------------------------------------------------------------------
 //   Cholesky factorization (HP50G: A = Uᵀ·U, returns U)
@@ -2021,35 +2036,30 @@ COMMAND_BODY(COND)
 //   Condition number (HP50G: column norm of A times column norm of A⁻¹)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    size_t rows = 0, cols = 0;
+    if (!m->is_matrix(&rows, &cols, false))
     {
-        if (array_g m = obj->as<array>())
-        {
-            size_t rows = 0, cols = 0;
-            if (!m->is_matrix(&rows, &cols, false))
-            {
-                rt.type_error();
-                return ERROR;
-            }
-            if (rows != cols)
-            {
-                rt.dimension_error();
-                return ERROR;
-            }
-            array_g     inv   = m->invert();
-            algebraic_g ma    = +m;
-            algebraic_g mi    = +inv;
-            if (!inv)
-                return ERROR;
-            algebraic_g norm  = array::one_norm(ma, true);
-            algebraic_g inorm = array::one_norm(mi, true);
-            norm = norm * inorm;
-            if (norm && rt.top(+norm))
-                return OK;
-            return ERROR;
-        }
         rt.type_error();
+        return ERROR;
     }
+    if (rows != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+    array_g     inv   = m->invert();
+    algebraic_g ma    = +m;
+    algebraic_g mi    = +inv;
+    if (!inv)
+        return ERROR;
+    algebraic_g norm  = array::one_norm(ma, true);
+    algebraic_g inorm = array::one_norm(mi, true);
+    norm = norm * inorm;
+    if (norm && rt.top(+norm))
+        return OK;
     return ERROR;
 }
 
@@ -2099,30 +2109,25 @@ COMMAND_BODY(ToDiagonal)
 //   Extract the main diagonal of a matrix as a vector (HP50G: →DIAG)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    size_t  rows = 0, cols = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+    if (m->is_matrix(&rows, &cols, true))
     {
-        if (array_g m = obj->as<array>())
-        {
-            size_t  rows = 0, cols = 0;
-            size_t  depth = rt.depth();
-            array_g result;
-            if (m->is_matrix(&rows, &cols, true))
-            {
-                size_t           count = rows < cols ? rows : cols;
-                diagonal_context ctx   = { { rows, cols, rows * cols }, count };
-                result = array::build(count, 0, diagonal_vector_item, &ctx);
-            }
-            else
-            {
-                rt.type_error();
-            }
-            rt.drop(rt.depth() - depth);
-            if (result && rt.top(+result))
-                return OK;
-            return ERROR;
-        }
+        size_t           count = rows < cols ? rows : cols;
+        diagonal_context ctx   = { { rows, cols, rows * cols }, count };
+        result = array::build(count, 0, diagonal_vector_item, &ctx);
+    }
+    else
+    {
         rt.type_error();
     }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result))
+        return OK;
     return ERROR;
 }
 
@@ -2239,30 +2244,6 @@ static algebraic_p rotated(algebraic_r c, algebraic_r x,
     cleaner     purge;
     algebraic_g r = c * x + s * y;
     return purge(r);
-}
-
-
-static bool rotate(const stack_matrix &w, size_t p, size_t q,
-                   algebraic_r c, algebraic_r s, bool rows)
-// ----------------------------------------------------------------------------
-//   Apply a plane rotation to columns (or rows) p and q of a stack matrix
-// ----------------------------------------------------------------------------
-//   For columns: w[k,p] ← c·w[k,p] - s·w[k,q],  w[k,q] ← s·w[k,p] + c·w[k,q]
-{
-    algebraic_g ms    = +integer::make(0);
-    size_t      count = rows ? w.cols : w.rows;
-    ms = ms - s;
-    for (size_t k = 0; k < count; k++)
-    {
-        algebraic_g x  = rows ? w.get(p, k) : w.get(k, p);
-        algebraic_g y  = rows ? w.get(q, k) : w.get(k, q);
-        algebraic_g xr = rotated(c, x, ms, y);
-        algebraic_g yr = rotated(s, x, c, y);
-        if (!(rows ? w.set(p, k, xr) : w.set(k, p, xr)) ||
-            !(rows ? w.set(q, k, yr) : w.set(k, q, yr)))
-            return false;
-    }
-    return true;
 }
 
 
@@ -3239,17 +3220,12 @@ COMMAND_BODY(Schur)
 //   Schur decomposition (HP50G: A → Q T with A = Q·T·Qᴴ)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            schur_result r = array::schur(m, schur_mode::SCHUR);
-            if (r.Q && r.T && rt.top(+r.Q) && rt.push(+r.T))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    schur_result r = array::schur(m, schur_mode::SCHUR);
+    if (r.Q && r.T && rt.top(+r.Q) && rt.push(+r.T))
+        return OK;
     return ERROR;
 }
 
@@ -3259,29 +3235,24 @@ COMMAND_BODY(SRAD)
 //   Spectral radius, the largest magnitude of the eigenvalues
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    schur_result r = array::schur(m, schur_mode::VALUES);
+    if (!r.T)
+        return ERROR;
+    algebraic_g radius;
+    for (object_p item : *r.T)
     {
-        if (array_g m = obj->as<array>())
-        {
-            schur_result r = array::schur(m, schur_mode::VALUES);
-            if (!r.T)
-                return ERROR;
-            algebraic_g radius;
-            for (object_p item : *r.T)
-            {
-                algebraic_g x = item->as_algebraic();
-                x = abs::run(x);
-                if (!x)
-                    return ERROR;
-                if (!radius || algebraic::compare(radius, x) < 0)
-                    radius = x;
-            }
-            if (radius && rt.top(+radius))
-                return OK;
+        algebraic_g x = item->as_algebraic();
+        x = abs::run(x);
+        if (!x)
             return ERROR;
-        }
-        rt.type_error();
+        if (!radius || algebraic::compare(radius, x) < 0)
+            radius = x;
     }
+    if (radius && rt.top(+radius))
+        return OK;
     return ERROR;
 }
 
@@ -3326,18 +3297,13 @@ COMMAND_BODY(EGV)
 //   Eigenvectors and eigenvalues (HP50G: A → EVec EVal)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            eigen_result eig = array::eigen(m, true);
-            if (eig.values && eig.vectors &&
-                rt.top(+eig.vectors) && rt.push(+eig.values))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    eigen_result eig = array::eigen(m, true);
+    if (eig.values && eig.vectors &&
+        rt.top(+eig.vectors) && rt.push(+eig.values))
+        return OK;
     return ERROR;
 }
 
@@ -3347,17 +3313,12 @@ COMMAND_BODY(EGVL)
 //   Eigenvalues of a matrix
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            eigen_result eig = array::eigen(m, false);
-            if (eig.values && rt.top(+eig.values))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    eigen_result eig = array::eigen(m, false);
+    if (eig.values && rt.top(+eig.values))
+        return OK;
     return ERROR;
 }
 
@@ -3395,8 +3356,10 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
                 algebraic_g c, s;
                 if (!zeta || !jacobi_rotation(zeta, c, s))
                     return false;
-                if (!rotate(g, p, q, c, s, false) ||
-                    !rotate(v, p, q, c, s, false))
+                algebraic_g ms = +integer::make(0);
+                ms = ms - s;
+                if (!combine(g, p, q, c, ms, s, c, false, 0, g.rows) ||
+                    !combine(v, p, q, c, ms, s, c, false, 0, v.rows))
                     return false;
             }
         }
@@ -3604,18 +3567,13 @@ COMMAND_BODY(SVD)
 //   Singular value decomposition (HP50G: A → U V S with A = U·diag(S)·V)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            svd_result r = array::svd(m, true);
-            if (r.U && r.V && r.S &&
-                rt.top(+r.U) && rt.push(+r.V) && rt.push(+r.S))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, true);
+    if (r.U && r.V && r.S &&
+        rt.top(+r.U) && rt.push(+r.V) && rt.push(+r.S))
+        return OK;
     return ERROR;
 }
 
@@ -3625,17 +3583,12 @@ COMMAND_BODY(SVL)
 //   Singular values of a matrix
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            svd_result r = array::svd(m, false);
-            if (r.S && rt.top(+r.S))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, false);
+    if (r.S && rt.top(+r.S))
+        return OK;
     return ERROR;
 }
 
@@ -3646,29 +3599,24 @@ COMMAND_BODY(SNRM)
 // ----------------------------------------------------------------------------
 //   For a vector, this is the Euclidean norm
 {
-    if (object_p obj = rt.top())
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    algebraic_g result;
+    if (m->is_vector())
     {
-        if (array_g m = obj->as<array>())
-        {
-            algebraic_g result;
-            if (m->is_vector())
-            {
-                result = m->norm();
-            }
-            else
-            {
-                svd_result r = array::svd(m, false);
-                if (r.S)
-                    for (object_p item : *r.S)
-                        if (!result)
-                            result = item->as_algebraic();
-            }
-            if (result && rt.top(+result))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
+        result = m->norm();
     }
+    else
+    {
+        svd_result r = array::svd(m, false);
+        if (r.S)
+            for (object_p item : *r.S)
+                if (!result)
+                    result = item->as_algebraic();
+    }
+    if (result && rt.top(+result))
+        return OK;
     return ERROR;
 }
 
@@ -3678,23 +3626,18 @@ COMMAND_BODY(RANK)
 //   Rank of a matrix, the number of non-zero singular values (HP50G: RANK)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
-    {
-        if (array_g m = obj->as<array>())
-        {
-            svd_result r = array::svd(m, false);
-            if (!r.S)
-                return ERROR;
-            uint rank = 0;
-            for (object_p item : *r.S)
-                if (!item->is_zero(false))
-                    rank++;
-            if (rt.top(integer::make(rank)))
-                return OK;
-            return ERROR;
-        }
-        rt.type_error();
-    }
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, false);
+    if (!r.S)
+        return ERROR;
+    uint rank = 0;
+    for (object_p item : *r.S)
+        if (!item->is_zero(false))
+            rank++;
+    if (rt.top(integer::make(rank)))
+        return OK;
     return ERROR;
 }
 
@@ -3704,39 +3647,34 @@ COMMAND_BODY(TRACE)
 //   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
 // ----------------------------------------------------------------------------
 {
-    if (object_p obj = rt.top())
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    size_t      rows  = 0;
+    size_t      cols  = 0;
+    size_t      depth = rt.depth();
+    algebraic_g sum;
+    if (!m->is_matrix(&rows, &cols, true))
     {
-        if (array_g m = obj->as<array>())
-        {
-            size_t      rows  = 0;
-            size_t      cols  = 0;
-            size_t      depth = rt.depth();
-            algebraic_g sum;
-            if (!m->is_matrix(&rows, &cols, true))
-            {
-                rt.type_error();
-            }
-            else if (rows != cols)
-            {
-                rt.dimension_error();
-            }
-            else
-            {
-                stack_matrix w = { rows, cols, rows * cols };
-                sum = w.get(0, 0);
-                for (size_t i = 1; sum && i < rows; i++)
-                {
-                    algebraic_g x = w.get(i, i);
-                    sum = sum + x;
-                }
-            }
-            rt.drop(rt.depth() - depth);
-            if (sum && rt.top(+sum))
-                return OK;
-            return ERROR;
-        }
         rt.type_error();
     }
+    else if (rows != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w = { rows, cols, rows * cols };
+        sum = w.get(0, 0);
+        for (size_t i = 1; sum && i < rows; i++)
+        {
+            algebraic_g x = w.get(i, i);
+            sum = sum + x;
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (sum && rt.top(+sum))
+        return OK;
     return ERROR;
 }
 
