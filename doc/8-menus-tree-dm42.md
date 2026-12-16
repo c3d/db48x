@@ -461,7 +461,7 @@ Access: [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F6; [ModesMenu](#mo
 
 Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmenu-reference) F5; [VectorMenu](#vectormenu) 🟨 F6
 
-*3 pages · 40 items total*
+*4 pages · 48 items total*
 
 **Page 1**
 
@@ -483,9 +483,17 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-|   |   |   |   |   |   |
-| [Row+](#row) | [Row-](#row-) | →Row | Row→ | RowSwp | ◀ |
+| [Row+](#row) | [Row-](#row-) | →Row | Row→ | RowSwp |   |
+| [Hilbert](#hilbert) | [Vanderm](#vandermonde) | [Hadamard](#hadamard) | [Redim](#rdm) | [A↔L](#axl) | ◀ |
 | [LSQ](#lsq) | [RSD](#rsd) | [Rank](#rank) | [Trace](#trace) | [SpecNrm](#snrm) | ▶ |
+
+**Page 4**
+
+| F1 | F2 | F3 | F4 | F5 | F6 |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+|   |   |   |   |   |   |
+|   |   |   |   |   | ◀ |
+| [RCI](#rci) | [RCIJ](#rcij) | [MAD](#mad) |   |   | ▶ |
 
 ### MemoryMenu
 

@@ -69,6 +69,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg` (`Average`, `Mean`, `ΣMean`)
+* `AXL` (`ArrayToFromList`)
 * `Background`
 * `Bar` (`BarPlot`)
 * `Base`
@@ -363,6 +364,7 @@ spellings.
 * `Gray` (`GrayPattern`, `Grey`, `GreyPattern`)
 * `GrobAdd` (`GraphicStack`)
 * `GXor` (`GraphicXor`)
+* `HADAMARD` (`HadamardProduct`)
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -387,6 +389,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT` (`HilbertMatrix`)
 * `Histogram` (`HistogramPlot`)
 * `HMS+` (`HMSAdd`)
 * `HMS-` (`HMSSub`)
@@ -473,6 +476,7 @@ spellings.
 * `LR` (`LinearRegression`)
 * `LSQ` (`LeastSquares`)
 * `LU` (`LUDecomposition`, `LUFactorization`)
+* `MAD` (`MatrixAdjointDeterminant`)
 * `MainMenu`
 * `mant` (`Mantissa`)
 * `MantissaSpacing`
@@ -646,6 +650,8 @@ spellings.
 * `RANK` (`MatrixRank`)
 * `RanM` (`RandomArray`, `RandomMatrix`)
 * `RcEq` (`RecallEquation`)
+* `RCI` (`RowMultiply`)
+* `RCIJ` (`RowMultiplyAdd`)
 * `Rcl` (`Recall`)
 * `Rcl*` (`Rcl×`, `Recall*`, `RecallMul`, `Recall×`)
 * `Rcl+` (`Recall+`, `RecallAdd`)
@@ -656,6 +662,7 @@ spellings.
 * `RclMenu` (`RecallMenu`)
 * `RclΣ` (`RecallData`, `RecallΣ`)
 * `rcws` (`RecallWordSize`)
+* `RDM` (`Redimension`)
 * `rdz` (`RandomSeed`)
 * `re`
 * `RealMenu`
@@ -963,6 +970,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal` (`UnitValue`)
+* `VANDERMONDE` (`VandermondeMatrix`)
 * `Var` (`Variance`)
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -1109,6 +1117,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg`
+* `AXL`
 * `Background`
 * `Bar`
 * `Base`
@@ -1403,6 +1412,7 @@ spellings.
 * `Gray`
 * `GrobAdd`
 * `GXor`
+* `HADAMARD`
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -1427,6 +1437,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT`
 * `Histogram`
 * `HMS+`
 * `HMS-`
@@ -1513,6 +1524,7 @@ spellings.
 * `LR`
 * `LSQ`
 * `LU`
+* `MAD`
 * `MainMenu`
 * `mant`
 * `MantissaSpacing`
@@ -1686,6 +1698,8 @@ spellings.
 * `RANK`
 * `RanM`
 * `RcEq`
+* `RCI`
+* `RCIJ`
 * `Rcl`
 * `Rcl*`
 * `Rcl+`
@@ -1696,6 +1710,7 @@ spellings.
 * `RclMenu`
 * `RclΣ`
 * `rcws`
+* `RDM`
 * `rdz`
 * `re`
 * `RealMenu`
@@ -2003,6 +2018,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal`
+* `VANDERMONDE`
 * `Var`
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -2149,6 +2165,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg`
+* `AXL`
 * `Background`
 * `Bar`
 * `Base`
@@ -2443,6 +2460,7 @@ spellings.
 * `Gray`
 * `GrobAdd`
 * `GXor`
+* `HADAMARD`
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -2467,6 +2485,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT`
 * `Histogram`
 * `HMS+`
 * `HMS-`
@@ -2553,6 +2572,7 @@ spellings.
 * `LR`
 * `LSQ`
 * `LU`
+* `MAD`
 * `MainMenu`
 * `mant`
 * `MantissaSpacing`
@@ -2726,6 +2746,8 @@ spellings.
 * `RANK`
 * `RanM`
 * `RcEq`
+* `RCI`
+* `RCIJ`
 * `Rcl`
 * `Rcl*`
 * `Rcl+`
@@ -2736,6 +2758,7 @@ spellings.
 * `RclMenu`
 * `RclΣ`
 * `rcws`
+* `RDM`
 * `rdz`
 * `re`
 * `RealMenu`
@@ -3043,6 +3066,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal`
+* `VANDERMONDE`
 * `Var`
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -3159,7 +3183,6 @@ implemented by the time the project reaches version 1.0.
 * `ATICK`
 * `AUGMENT`
 * `AUTO`
-* `AXL`
 * `AXM`
 * `AXQ`
 * `BASIS`
@@ -3240,13 +3263,11 @@ implemented by the time the project reaches version 1.0.
 * `GREDUCE`
 * `GRIDMAP`
 * `*H`
-* `HADAMARD`
 * `HALFTAN`
 * `HEADER→`
 * `→HEADER`
 * `HERMITE`
 * `HESS`
-* `HILBERT`
 * `HORNER`
 * `IABCUV`
 * `IBASIS`
@@ -3286,7 +3307,6 @@ implemented by the time the project reaches version 1.0.
 * `LNCOLLECT`
 * `LOCAL`
 * `LVAR`
-* `MAD`
 * `MAIN`
 * `MATHS`
 * `MATR`
@@ -3343,10 +3363,7 @@ implemented by the time the project reaches version 1.0.
 * `QUOT`
 * `QXA`
 * `RATIO`
-* `RCI`
-* `RCIJ`
 * `RCLALARM`
-* `RDM`
 * `REMAINDER`
 * `RENAME`
 * `REORDER`
@@ -3413,7 +3430,6 @@ implemented by the time the project reaches version 1.0.
 * `UNASSIGN`
 * `UNASSUME`
 * `UNBIND`
-* `VANDERMONDE`
 * `VER`
 * `VISIT`
 * `VISITB`

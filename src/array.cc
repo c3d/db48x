@@ -3635,14 +3635,11 @@ COMMAND_BODY(RANK)
 }
 
 
-COMMAND_BODY(TRACE)
+static algebraic_p matrix_trace(array_r m)
 // ----------------------------------------------------------------------------
-//   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
+//   Trace of a square matrix, the sum of its diagonal
 // ----------------------------------------------------------------------------
 {
-    array_g m = array_argument();
-    if (!m)
-        return ERROR;
     size_t      rows  = 0;
     size_t      cols  = 0;
     size_t      depth = rt.depth();
@@ -3666,6 +3663,19 @@ COMMAND_BODY(TRACE)
         }
     }
     rt.drop(rt.depth() - depth);
+    return sum;
+}
+
+
+COMMAND_BODY(TRACE)
+// ----------------------------------------------------------------------------
+//   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    algebraic_g sum = matrix_trace(m);
     if (sum && rt.top(+sum))
         return OK;
     return ERROR;
@@ -3769,6 +3779,463 @@ COMMAND_BODY(RSD)
     algebraic_g z = +za;
     b = b - a * z;
     if (b && rt.drop(2) && rt.top(+b))
+        return OK;
+    return ERROR;
+}
+
+
+
+// ============================================================================
+//
+//   Special matrices, element-wise and row operations, redimension
+//
+// ============================================================================
+
+static object_p hilbert_item(size_t, size_t, size_t r, size_t c, void *)
+// ----------------------------------------------------------------------------
+//   Coefficient of the Hilbert matrix, 1/(i+j-1) with indices starting at 1
+// ----------------------------------------------------------------------------
+{
+    return fraction::make(1, r + c + 1);
+}
+
+
+COMMAND_BODY(HILBERT)
+// ----------------------------------------------------------------------------
+//   Build the Hilbert matrix of the given order
+// ----------------------------------------------------------------------------
+{
+    if (object_p arg = rt.top())
+    {
+        size_t n = arg->as_uint32(0, true);
+        if (!rt.error())
+        {
+            if (!n)
+                rt.domain_error();
+            else if (array_p h = array::build(n, n, hilbert_item))
+                if (rt.top(h))
+                    return OK;
+        }
+    }
+    return ERROR;
+}
+
+
+struct row_operation
+// ----------------------------------------------------------------------------
+//   Data for commands building an array from one or two arrays on the stack
+// ----------------------------------------------------------------------------
+{
+    stack_matrix a;             // First array
+    stack_matrix b;             // Second array for element-wise operations
+    size_t       source;        // Row being added in RCIJ, ~0 for RCI
+    size_t       target;        // Row being modified
+    algebraic_g  factor;        // Multiplication factor
+};
+
+
+static list_p list_as(list_r src, object::id ty);
+
+
+static object_p vandermonde_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of the Vandermonde matrix, x[i]^(j-1)
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    if (!c)
+        return integer::make(1);
+    algebraic_g x = w->get(0, r);
+    x = pow(x, ularge(c));
+    return x;
+}
+
+
+COMMAND_BODY(VANDERMONDE)
+// ----------------------------------------------------------------------------
+//   Build the Vandermonde matrix from a vector or list of values
+// ----------------------------------------------------------------------------
+{
+    object_p arg = rt.top();
+    if (!arg)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n     = 0;
+    array_g result;
+    list_g  values = arg->as_array_or_list();
+    if (values && values->type() == ID_list)
+        values = list_as(values, ID_array);
+    if (values && array_p(+values)->is_vector(&n, true) && n)
+    {
+        stack_matrix w = { 1, n, n };
+        result = array::build(n, n, vandermonde_item, &w);
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p hadamard_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Product of the coefficients of two arrays
+// ----------------------------------------------------------------------------
+{
+    row_operation *op = (row_operation *) data;
+    algebraic_g    x  = op->a.get(r, c);
+    algebraic_g    y  = op->b.get(r, c);
+    x = x * y;
+    return x;
+}
+
+
+COMMAND_BODY(HADAMARD)
+// ----------------------------------------------------------------------------
+//   Element by element product of two arrays with the same dimensions
+// ----------------------------------------------------------------------------
+{
+    array_g b = array_argument();
+    if (!b)
+        return ERROR;
+    array_g a = rt.stack(1)->as<array>();
+    if (!a)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  ar = 0, ac = 0, br = 0, bc = 0;
+    array_g result;
+    if (a->is_matrix_or_vector(&ar, &ac, true) &&
+        b->is_matrix_or_vector(&br, &bc, true))
+    {
+        if (ar != br || ac != bc)
+        {
+            rt.dimension_error();
+        }
+        else
+        {
+            // Vectors are accessed as a single column
+            size_t        cols  = ac ? ac : 1;
+            size_t        count = ar * cols;
+            row_operation op    =
+            {
+                { ar, cols, 2 * count }, { ar, cols, count }, 0, 0, nullptr
+            };
+            result = array::build(ar, ac, hadamard_item, &op);
+        }
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p row_operation_item(size_t, size_t,
+                                   size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficients for RCI (multiply a row) and RCIJ (add a multiple of a row)
+// ----------------------------------------------------------------------------
+{
+    row_operation *op = (row_operation *) data;
+    algebraic_g    x  = op->a.get(r, c);
+    if (r == op->target)
+    {
+        if (~op->source)
+        {
+            algebraic_g y = op->a.get(op->source, c);
+            x = x + op->factor * y;
+        }
+        else
+        {
+            x = x * op->factor;
+        }
+    }
+    return x;
+}
+
+
+static object::result row_operation_command(bool add)
+// ----------------------------------------------------------------------------
+//   Shared code for RCI and RCIJ
+// ----------------------------------------------------------------------------
+//   RCI:  Matrix Factor Row            → Matrix
+//   RCIJ: Matrix Factor Source Target  → Matrix
+{
+    uint     args   = add ? 4 : 3;
+    object_p tgtobj = rt.stack(0);
+    object_p srcobj = rt.stack(args - 3);
+    object_p facobj = rt.stack(args - 2);
+    object_p mobj   = rt.stack(args - 1);
+    if (!tgtobj || !srcobj || !facobj || !mobj)
+        return object::ERROR;
+
+    array_g     m      = mobj->as<array>();
+    algebraic_g factor = facobj->as_algebraic();
+    size_t      target = tgtobj->as_uint32(0, true);
+    size_t      source = srcobj->as_uint32(0, true);
+    if (rt.error())
+        return object::ERROR;
+    if (!m || !factor)
+    {
+        rt.type_error();
+        return object::ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  rows = 0, cols = 0;
+    array_g result;
+    if (m->is_matrix(&rows, &cols, true))
+    {
+        if (!target || target > rows || !source || source > rows)
+        {
+            rt.index_error();
+        }
+        else
+        {
+            row_operation op =
+            {
+                { rows, cols, rows * cols }, { 0, 0, 0 },
+                add ? source - 1 : ~size_t(0), target - 1, factor
+            };
+            result = array::build(rows, cols, row_operation_item, &op);
+        }
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop(args - 1) && rt.top(+result))
+        return object::OK;
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(RCI)
+// ----------------------------------------------------------------------------
+//   Multiply a row of a matrix by a constant
+// ----------------------------------------------------------------------------
+{
+    return row_operation_command(false);
+}
+
+
+COMMAND_BODY(RCIJ)
+// ----------------------------------------------------------------------------
+//   Multiply a row of a matrix by a constant and add it to another row
+// ----------------------------------------------------------------------------
+{
+    return row_operation_command(true);
+}
+
+
+static object_p redimension_item(size_t, size_t columns,
+                                 size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Take coefficients in row order, adding zeroes if there are not enough
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w     = (stack_matrix *) data;
+    size_t        index = columns ? r * columns + c : r;
+    if (index < w->cols)
+        return w->get(0, index);
+    return integer::make(0);
+}
+
+
+COMMAND_BODY(RDM)
+// ----------------------------------------------------------------------------
+//   Change the dimensions of an array
+// ----------------------------------------------------------------------------
+{
+    object_g dims = rt.stack(0);
+    object_p aobj = rt.stack(1);
+    if (!dims || !aobj)
+        return ERROR;
+    array_g a = aobj->as<array>();
+    if (!a)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t rows = 0, cols = 0;
+    if (!array::size_from_object(&rows, &cols, dims))
+        return ERROR;
+    if (!rows)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  ar = 0, ac = 0;
+    array_g result;
+    if (a->is_matrix_or_vector(&ar, &ac, true))
+    {
+        size_t       count = ac ? ar * ac : ar;
+        stack_matrix w     = { 1, count, count };
+        result = array::build(rows, cols, redimension_item, &w);
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static list_p list_as(list_r src, object::id ty)
+// ----------------------------------------------------------------------------
+//   Convert a list or array to the given type, including items inside it
+// ----------------------------------------------------------------------------
+{
+    scribble scr;
+    for (object_p obj : *src)
+    {
+        object_g item = obj;
+        if (item->is_array_or_list())
+        {
+            size_t  size  = 0;
+            gcbytes bytes = byte_p(list_p(+item)->objects(&size));
+            item = list::make(ty, bytes, size);
+        }
+        if (!item || !scr.append(item))
+            return nullptr;
+    }
+    return list::make(ty, scr.scratch(), scr.growth());
+}
+
+
+COMMAND_BODY(AXL)
+// ----------------------------------------------------------------------------
+//   Convert an array to a list of lists, or a list to an array
+// ----------------------------------------------------------------------------
+{
+    object_p arg = rt.top();
+    if (!arg)
+        return ERROR;
+    id ty = arg->type();
+    if (ty == ID_array || ty == ID_list)
+    {
+        list_g src    = list_p(arg);
+        list_g result = list_as(src, ty == ID_array ? ID_list : ID_array);
+        if (result && ty == ID_list &&
+            !array_p(+result)->is_matrix_or_vector(nullptr, nullptr, false))
+        {
+            rt.dimension_error();
+            return ERROR;
+        }
+        if (result && rt.top(+result))
+            return OK;
+    }
+    else
+    {
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+static algebraic_p monomial(algebraic_r x, size_t exponent)
+// ----------------------------------------------------------------------------
+//   Build a power of the variable for a polynomial expression
+// ----------------------------------------------------------------------------
+{
+    if (exponent == 1)
+        return x;
+    algebraic_g e = integer::make(exponent);
+    return pow(x, e);
+}
+
+
+COMMAND_BODY(MAD)
+// ----------------------------------------------------------------------------
+//   Determinant, inverse, adjoint coefficients and characteristic polynomial
+// ----------------------------------------------------------------------------
+//   This uses the Faddeev-LeVerrier algorithm, which only needs a division by
+//   an integer at each step, and is therefore exact for exact matrices:
+//     M[1] = I
+//     c[k] = -trace(A·M[k]) / k
+//     M[k+1] = A·M[k] + c[k]·I
+//   The characteristic polynomial is xⁿ + c[1]·xⁿ⁻¹ + ... + c[n],
+//   the determinant is (-1)ⁿ·c[n] and the inverse is -M[n] / c[n].
+//   The matrices M[k] are the coefficients of the adjoint of x·I - A.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t n = 0, cols = 0;
+    if (!a->is_matrix(&n, &cols, false))
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (n != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    algebraic_g A    = +a;
+    algebraic_g I    = +array::identity(n);
+    algebraic_g M    = I;
+    algebraic_g x    = +polynomial::main_variable();
+    algebraic_g poly = monomial(x, n);
+    algebraic_g c, det, inv;
+    list_g      mats = list::make(ID_list, nullptr, 0);
+    for (size_t k = 1; k <= n && M && mats && poly; k++)
+    {
+        mats = mats->append(+M);
+        algebraic_g AM = A * M;
+        if (!AM)
+            return ERROR;
+        array_g     am = AM->as<array>();
+        algebraic_g kk = integer::make(k);
+        c = matrix_trace(am);
+        c = -c / kk;
+        if (!c)
+            return ERROR;
+
+        // Add c·xⁿ⁻ᵏ to the polynomial, as a subtraction for negative values
+        if (!c->is_zero(false))
+        {
+            bool        neg  = c->is_real() && c->is_negative(false);
+            algebraic_g term = neg ? -c : c;
+            if (k < n)
+                term = term * monomial(x, n - k);
+            poly = neg ? poly - term : poly + term;
+        }
+
+        if (k < n)
+        {
+            M = AM + I * c;
+        }
+        else
+        {
+            det = (n & 1) ? -c : c;
+            inv = M / -c;
+        }
+        if (program::interrupted())
+            return ERROR;
+    }
+    if (det && inv && mats && poly &&
+        rt.top(+det) && rt.push(+inv) && rt.push(+mats) && rt.push(+poly))
         return OK;
     return ERROR;
 }

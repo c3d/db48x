@@ -150,6 +150,7 @@ TESTS(lu,               "LU matrix factorization");
 TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
 TESTS(eigen,            "Eigenvalues, SVD, Schur, least squares");
 TESTS(matcover,         "Matrix commands on large and special cases");
+TESTS(matops,           "Special matrices, row operations, redimension");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -285,6 +286,7 @@ int tests::run(uint onlyCurrent)
         matrix_factorizations();
         matrix_eigenvalues();
         matrix_coverage();
+        matrix_operations();
         solver_testing();
         constants_parsing();
         eqnlib_parsing();
@@ -10157,6 +10159,308 @@ void tests::matrix_coverage()
     step("Cleanup")
         .test(CLEAR, "'HILB' PURGE 'TMAT' PURGE", ENTER)
         .noerror();
+}
+
+
+
+void tests::matrix_operations()
+// ----------------------------------------------------------------------------
+//   Special matrices, element-wise product, row operations, redimension
+// ----------------------------------------------------------------------------
+{
+    BEGIN(matops);
+
+    step("Hilbert matrix")
+        .test(CLEAR, "3 HILBERT", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₃ ] [ ¹/₂ ¹/₃ ¹/₄ ] [ ¹/₃ ¹/₄ ¹/₅ ]]", 1000)
+        .test(CLEAR, "1 HilbertMatrix", ENTER)
+        .want("[[ 1 ]]", 1000);
+    step("Hilbert matrix determinant and inverse are exact")
+        .test(CLEAR, "4 HILBERT DET 6048000 *", ENTER)
+        .expect("1")
+        .test(CLEAR, "3 HILBERT INV", ENTER)
+        .want("[[ 9 -36 30 ] [ -36 192 -180 ] [ 30 -180 180 ]]", 1000);
+    step("Hilbert matrix errors")
+        .test(CLEAR, "0 HILBERT", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "-2 HILBERT", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "\"A\" HILBERT", ENTER)
+        .error("Bad argument type");
+
+    step("Vandermonde matrix from vector")
+        .test(CLEAR, "[1 2 3 4] VANDERMONDE", ENTER)
+        .want("[[ 1 1 1 1 ] [ 1 2 4 8 ] [ 1 3 9 27 ] [ 1 4 16 64 ]]", 1000);
+    step("Vandermonde matrix from list")
+        .test(CLEAR, "{ 1 2 3 } VandermondeMatrix", ENTER)
+        .want("[[ 1 1 1 ] [ 1 2 4 ] [ 1 3 9 ]]", 1000);
+    step("Vandermonde matrix with symbolic values")
+        .test(CLEAR, "{ x y z } VANDERMONDE", ENTER)
+        .want("[[ 1 x 'x²' ] [ 1 y 'y²' ] [ 1 z 'z²' ]]", 1000);
+    step("Vandermonde matrix with fractions, decimal and complex values")
+        .test(CLEAR, "[ 1/2 1.5 ⅈ ] VANDERMONDE", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₄ ] [ 1 1.5 2.25 ] [ 1 ⅈ -1 ]]", 1000);
+    step("Vandermonde matrix with zero and a single value")
+        .test(CLEAR, "[ 0 2 ] VANDERMONDE", ENTER)
+        .want("[[ 1 0 ] [ 1 2 ]]", 1000)
+        .test(CLEAR, "[ 7 ] VANDERMONDE", ENTER)
+        .want("[[ 1 ]]", 1000);
+    step("Vandermonde determinant is the product of differences")
+        .test(CLEAR, "[2 3 5 7] VANDERMONDE DET", ENTER)
+        .expect("240");
+    step("Vandermonde matrix interpolates a polynomial")
+        .test(CLEAR,
+              "[6 11 18 27] [1 2 3 4] VANDERMONDE / [3 2 1 0] - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
+    step("Vandermonde errors")
+        .test(CLEAR, "[[1 2][3 4]] VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ } VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 VANDERMONDE", ENTER)
+        .error("Bad argument type");
+
+    step("Hadamard product of matrices")
+        .test(CLEAR, "[[1 2][3 4]] [[5 6][7 8]] HADAMARD", ENTER)
+        .want("[[ 5 12 ] [ 21 32 ]]", 1000);
+    step("Hadamard product of non-square matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6]] [[2 2 2][1/2 1/5 0]] HadamardProduct",
+              ENTER)
+        .want("[[ 2 4 6 ] [ 2 1 0 ]]", 1000);
+    step("Hadamard product of vectors")
+        .test(CLEAR, "[1 2 3] [4 5 6] HADAMARD", ENTER)
+        .want("[ 4 10 18 ]", 1000);
+    step("Hadamard product of symbolic and complex values")
+        .test(CLEAR, "[[a 2][ⅈ 1.5]] [[b c][ⅈ 2]] HADAMARD", ENTER)
+        .want("[[ 'a·b' '2·c' ] [ -1 3. ]]", 1000);
+    step("Hadamard product errors")
+        .test(CLEAR, "[[1 2][3 4]] [[1 2 3][4 5 6]] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3 4] [[1 2][3 4]] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] [1 2] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] 2 HADAMARD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "2 [1 2 3] HADAMARD", ENTER)
+        .error("Bad argument type");
+
+    step("RCI multiplies a row by a constant")
+        .test(CLEAR, "[[1 2][3 4]] 5 2 RCI", ENTER)
+        .want("[[ 1 2 ] [ 15 20 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] 1/2 1 RowMultiply", ENTER)
+        .want("[[ ¹/₂ 1 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RCI with symbolic, decimal and complex factors")
+        .test(CLEAR, "[[1 2][3 4]] k 1 RCI", ENTER)
+        .want("[[ k '2·k' ] [ 3 4 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] 0.5 2. RCI", ENTER)
+        .want("[[ 1 2 ] [ 1.5 2. ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] ⅈ 2 RCI", ENTER)
+        .want("[[ 1 2 ] [ 3ⅈ 4ⅈ ]]", 1000);
+    step("RCI errors")
+        .test(CLEAR, "[[1 2][3 4]] 5 3 RCI", ENTER)
+        .error("Index out of range")
+        .test(CLEAR, "[[1 2][3 4]] 5 0 RCI", ENTER)
+        .error("Index out of range")
+        .test(CLEAR, "[[1 2][3 4]] 5 \"A\" RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] \"A\" 1 RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "1 2 3 RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "2 3 RCI", ENTER)
+        .error("Too few arguments");
+
+    step("RCIJ adds a multiple of a row to another row")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 2 RCIJ", ENTER)
+        .want("[[ 1 2 ] [ 8 14 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] -3 1 2 RowMultiplyAdd", ENTER)
+        .want("[[ 1 2 ] [ 0 -2 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] 2 3 1 RCIJ", ENTER)
+        .want("[[ 11 14 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RCIJ with the same row twice")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 1 RCIJ", ENTER)
+        .want("[[ 6 12 ] [ 3 4 ]]", 1000);
+    step("RCIJ with symbolic values")
+        .test(CLEAR, "[[a b][c d]] k 1 2 RCIJ", ENTER)
+        .want("[[ a b ] [ 'c+k·a' 'd+k·b' ]]", 1000);
+    step("RCIJ performs Gaussian elimination")
+        .test(CLEAR,
+              "[[2 1 1][4 3 3][8 7 9]] -2 1 2 RCIJ -4 1 3 RCIJ -3 2 3 RCIJ",
+              ENTER)
+        .want("[[ 2 1 1 ] [ 0 1 1 ] [ 0 0 2 ]]", 1000);
+    step("RCIJ errors")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 3 RCIJ", ENTER)
+        .error("Index out of range")
+        .test(CLEAR, "[[1 2][3 4]] 5 3 1 RCIJ", ENTER)
+        .error("Index out of range")
+        .test(CLEAR, "[[1 2][3 4]] 5 0 1 RCIJ", ENTER)
+        .error("Index out of range")
+        .test(CLEAR, "1 5 1 2 RCIJ", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 1 2 RCIJ", ENTER)
+        .error("Too few arguments");
+
+    step("RDM from vector to matrix")
+        .test(CLEAR, "[1 2 3 4 5 6] { 2 3 } RDM", ENTER)
+        .want("[[ 1 2 3 ] [ 4 5 6 ]]", 1000);
+    step("RDM from matrix to matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] { 3 2 } Redimension", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RDM fills with zeroes")
+        .test(CLEAR, "[[1 2][3 4]] { 3 3 } RDM", ENTER)
+        .want("[[ 1 2 3 ] [ 4 0 0 ] [ 0 0 0 ]]", 1000)
+        .test(CLEAR, "[1 2] { 4 } RDM", ENTER)
+        .want("[ 1 2 0 0 ]", 1000);
+    step("RDM truncates")
+        .test(CLEAR, "[[1 2 3][4 5 6]] { 4 } RDM", ENTER)
+        .want("[ 1 2 3 4 ]", 1000)
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] { 2 2 } RDM", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ]]", 1000);
+    step("RDM with a number as dimension")
+        .test(CLEAR, "[[1 2][3 4]] 3 RDM", ENTER)
+        .want("[ 1 2 3 ]", 1000);
+    step("RDM keeps symbolic and complex values")
+        .test(CLEAR, "[a 'b+1' ⅈ 1.5] { 2 2 } RDM", ENTER)
+        .want("[[ a 'b+1' ] [ ⅈ 1.5 ]]", 1000);
+    step("RDM errors")
+        .test(CLEAR, "[1 2 3] { 0 } RDM", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] { 1 2 3 } RDM", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] \"A\" RDM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 { 2 2 } RDM", ENTER)
+        .error("Bad argument type");
+
+    step("AXL from matrix to list of lists")
+        .test(CLEAR, "[[1 2][3 4]] AXL", ENTER)
+        .want("{ { 1 2 } { 3 4 } }", 1000);
+    step("AXL from list of lists to matrix")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } ArrayToFromList", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ]]", 1000);
+    step("AXL from vector to list and back")
+        .test(CLEAR, "[1 2 3] AXL", ENTER)
+        .want("{ 1 2 3 }", 1000)
+        .test(CLEAR, "{ 1 2 3 } AXL", ENTER)
+        .want("[ 1 2 3 ]", 1000);
+    step("AXL twice returns the original object")
+        .test(CLEAR, "[[1 a][2.5 ⅈ][1/3 'b+c']] DUP AXL AXL SAME", ENTER)
+        .expect("True")
+        .test(CLEAR, "{ { 1 2 3 } { 4 5 6 } } DUP AXL AXL SAME", ENTER)
+        .expect("True");
+    step("AXL result is usable as a matrix")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } AXL DET", ENTER)
+        .expect("-2");
+    step("AXL errors")
+        .test(CLEAR, "{ { 1 2 } { 3 } } AXL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "{ 1 { 2 3 } } AXL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "12 AXL", ENTER)
+        .error("Bad argument type");
+
+    // Reference values computed with Julia using Rational{BigInt}
+    step("MAD returns determinant, inverse, adjoint terms and polynomial")
+        .test(CLEAR, "[[1 2][3 4]] MAD", ENTER)
+        .expect("'x↑2-5·x-2'")
+        .test(BSP)
+        .want("{ [[ 1 0 ] [ 0 1 ]] [[ -4 2 ] [ 3 -1 ]] }", 1000)
+        .test(BSP, "[[-2 1][3/2 -1/2]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP)
+        .expect("-2");
+    step("MAD on a 3x3 matrix")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] MAD", ENTER)
+        .expect("'x↑3-9·x↑2+24·x-18'")
+        .test(BSP)
+        .want("{ [[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]] "
+              "[[ -7 1 0 ] [ 1 -6 1 ] [ 0 1 -5 ]] "
+              "[[ 11 -4 1 ] [ -4 8 -2 ] [ 1 -2 5 ]] }", 1000)
+        .test(BSP)
+        .want("[[ ¹¹/₁₈ -²/₉ ¹/₁₈ ] [ -²/₉ ⁴/₉ -¹/₉ ] [ ¹/₁₈ -¹/₉ ⁵/₁₈ ]]",
+              1000)
+        .test(BSP)
+        .expect("18");
+    step("MAD on a 5x5 integer matrix")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " 'M5' STO M5 MAD", ENTER)
+        .test("'x↑5-30·x↑4+377·x↑3-2453·x↑2+8223·x-11526' SAME", ENTER)
+        .expect("True")
+        .test(BSP, BSP, "M5 * 5 IDN - NORM", ENTER)
+        .expect("0.")
+        .test(BSP, "11526 -", ENTER)
+        .expect("0");
+    step("MAD agrees with DET and INV")
+        .test(CLEAR, "M5 MAD DROP2 M5 INV - NORM SWAP M5 DET - +", ENTER)
+        .expect("0")
+        .test(CLEAR, "'M5' PURGE", ENTER).noerror();
+    step("MAD on the Hilbert matrix of order 4")
+        .test(CLEAR, "4 HILBERT MAD "
+              "'x↑4-176/105·x↑3+3341/12600·x↑2-41/23625·x+1/6048000' SAME",
+              ENTER)
+        .expect("True")
+        .test(BSP, BSP,
+              "[[16 -120 240 -140][-120 1200 -2700 1680]"
+              "[240 -2700 6480 -4200][-140 1680 -4200 2800]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP, "6048000 *", ENTER)
+        .expect("1");
+    step("MAD adjoint terms give the adjoint of x·I-A")
+        .test(CLEAR,
+              "[[2 1 0][1 3 1][0 1 4]] MAD DROP LIST→ DROP "
+              "ROT 49 * ROT 7 * + + "
+              "[[5 -1 0][-1 4 -1][0 -1 3]] * "
+              "[[2 1 0][1 3 1][0 1 4]] MAD 4 ROLLD 3 DROPN "
+              "7 'x' STO EVAL 'x' PURGE 3 IDN * - NORM", ENTER)
+        .expect("0.");
+    step("MAD with decimal values")
+        .test(CLEAR, "[[1. 2.][3. 4.]] MAD", ENTER)
+        .expect("'x↑2-5.·x-2.'")
+        .test(BSP, BSP, "[[-2 1][1.5 -0.5]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP)
+        .expect("-2.");
+    step("MAD with complex values")
+        .test(CLEAR, "[[1 ⅈ][2 3]] MAD", ENTER)
+        .expect("'x↑2-4·x+(3-2ⅈ)'")
+        .test(BSP, BSP, BSP)
+        .expect("3-2ⅈ");
+    step("MAD with polynomial terms that are zero")
+        .test(CLEAR, "[[0 1][-1 0]] MAD", ENTER)
+        .expect("'x↑2+1'")
+        .test(CLEAR, "[[5]] MAD", ENTER)
+        .expect("'x-5'")
+        .test(BSP)
+        .want("{ [[ 1 ]] }", 1000)
+        .test(BSP)
+        .want("[[ ¹/₅ ]]", 1000)
+        .test(BSP)
+        .expect("5");
+    step("MAD uses the current algebra variable")
+        .test(CLEAR, "'t' Storeⓧ [[1 2][3 4]] MAD", ENTER)
+        .expect("'t↑2-5·t-2'")
+        .test(CLEAR, "'x' Storeⓧ [[1 2][3 4]] MAD", ENTER)
+        .expect("'x↑2-5·x-2'");
+    step("MAD with symbolic values")
+        .test(CLEAR,
+              "[[ka kb][kc kd]] MAD 4 ROLLD 3 DROPN "
+              "1 'ka' STO 2 'kb' STO 3 'kc' STO 4 'kd' STO 10 'x' STO EVAL "
+              "'ka' PURGE 'kb' PURGE 'kc' PURGE 'kd' PURGE 'x' PURGE", ENTER)
+        .expect("48");
+    step("MAD errors")
+        .test(CLEAR, "[[1 2][2 4]] MAD", ENTER)
+        .error("Divide by zero")
+        .test(CLEAR, "[[1 2 3][4 5 6]] MAD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] MAD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 MAD", ENTER)
+        .error("Bad argument type");
 }
 
 

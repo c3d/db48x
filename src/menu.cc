@@ -632,11 +632,21 @@ MENU(MatrixMenu,
      "Trace",   ID_TRACE,
      "SpecNrm", ID_SNRM,
 
+     "Hilbert", ID_HILBERT,
+     "Vanderm", ID_VANDERMONDE,
+     "Hadamard",ID_HADAMARD,
+     "Redim",   ID_RDM,
+     "A↔L",     ID_AXL,
+
      "Row+",    ID_AddRow,
      "Row-",    ID_DeleteRow,
      "→Row",    ID_MatrixToRows,
      "Row→",    ID_RowsToMatrix,
-     "RowSwp",  ID_RowSwap);
+     "RowSwp",  ID_RowSwap,
+
+     "RCI",     ID_RCI,
+     "RCIJ",    ID_RCIJ,
+     "MAD",     ID_MAD);
 
 
 MENU(PolynomialsMenu,

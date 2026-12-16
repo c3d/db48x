@@ -339,7 +339,29 @@ Create a matrix with the given diagonal elements
 
 
 ## AXL
-Convert a matrix to list and vice versa
+
+Convert an array to a list, or a list to an array.
+
+A vector becomes a list with the same elements, and a matrix becomes a list
+containing one list per row. Conversely, a list of values becomes a vector,
+and a list of lists with the same size becomes a matrix. If the lists do not
+all have the same size, the command reports an `Invalid dimension` error.
+
+`[[A]]` → `{ { A } }`
+
+`{ { A } }` → `[[A]]`
+
+```rpl
+[[1 2][3 4]] AXL
+@ Expecting { { 1 2 } { 3 4 } }
+```
+
+```rpl
+{ { 1 2 } { 3 4 } } AXL
+@ Expecting [[ 1 2 ] [ 3 4 ]]
+```
+
+See also: `→Array`, `Array→`, `→List`, `List→`.
 
 
 ## BASIS
@@ -568,11 +590,40 @@ See also: `EGV`, `SVL`.
 
 
 ## HADAMARD
-Multiply corresponding elements in a matrix
+
+Element by element product of two arrays.
+
+The two arrays must be two vectors or two matrices with the same dimensions.
+Each element of the result is the product of the elements at the same position
+in the two arguments.
+
+`A` `B` → `C`
+
+```rpl
+[[1 2][3 4]] [[5 6][7 8]] HADAMARD
+@ Expecting [[ 5 12 ] [ 21 32 ]]
+```
+
+See also: `DOT`, `Cross`.
 
 
 ## HILBERT
-Assemble a Hilbert symbolic array
+
+Build the Hilbert matrix of order `n`.
+
+The element at row `i` and column `j` is `1/(i+j-1)`. The result contains exact
+fractions. Hilbert matrices are symmetric, positive definite and increasingly
+ill-conditioned as `n` grows, which makes them a classical test for linear
+algebra algorithms. Use `→Num` to get a decimal matrix.
+
+`n` → `H`
+
+```rpl
+3 HILBERT
+@ Expecting [[ 1 ¹/₂ ¹/₃ ] [ ¹/₂ ¹/₃ ¹/₄ ] [ ¹/₃ ¹/₄ ¹/₅ ]]
+```
+
+See also: `VANDERMONDE`, `COND`, `IdentityMatrix`, `ConstantArray`.
 
 
 ## IBASIS
@@ -696,6 +747,35 @@ See also: `REF`, `RREF`, `QRFactorization`, `DET`, `INV`, `LSQ`.
 
 ## MAD
 
+Matrix adjoint and determinant. For a square matrix `A` of order `n`, this
+command returns four values:
+
+* The determinant of `A`
+* The inverse of `A`
+* A list of `n` matrices, which are the coefficients of the adjoint of
+  `x·I-A` seen as a polynomial in `x`, starting with the highest degree. The
+  first one is always the identity matrix.
+* The characteristic polynomial of `A`, as an expression of the current
+  algebra variable, which is `x` by default.
+
+The computation uses the Faddeev-LeVerrier algorithm. With integer, fraction or
+symbolic values, the results are exact. If the matrix is singular, it has no
+inverse, and the command reports a `Divide by zero` error.
+
+`A` → `Det` `A⁻¹` `{ M₁ … Mₙ }` `P`
+
+```rpl
+[[1 2][3 4]] MAD
+@ Expecting 'x↑2-5·x-2'
+```
+
+```rpl
+[[1 2][3 4]] MAD DROP
+@ Expecting { [[ 1 0 ] [ 0 1 ]] [[ -4 2 ] [ 3 -1 ]] }
+```
+
+See also: `DET`, `INV`, `TRACE`, `EGVL`, `Schur`.
+
 
 ## MKISOM
 
@@ -753,15 +833,65 @@ Returns an array containing random integer values between -9 and 9.
 
 
 ## RCI
-Multiply a row by a constant
+
+Multiply a row of a matrix by a constant.
+
+The command takes a matrix, a factor and a row number, and returns the matrix
+where the given row was multiplied by the factor. This is one of the elementary
+row operations used in Gaussian elimination.
+
+`A` `Factor` `Row` → `B`
+
+```rpl
+[[1 2][3 4]] 5 2 RCI
+@ Expecting [[ 1 2 ] [ 15 20 ]]
+```
+
+See also: `RCIJ`, `RSWP`, `REF`, `RREF`.
 
 
 ## RCIJ
-Multiply a row by a constant and add to other row
+
+Multiply a row of a matrix by a constant and add it to another row.
+
+The command takes a matrix, a factor and two row numbers `i` and `j`. It
+returns the matrix where row `j` was replaced with the sum of row `j` and of
+row `i` multiplied by the factor. Row `i` is unchanged. This is one of the
+elementary row operations used in Gaussian elimination.
+
+`A` `Factor` `i` `j` → `B`
+
+```rpl
+[[1 2][3 4]] -3 1 2 RCIJ
+@ Expecting [[ 1 2 ] [ 0 -2 ]]
+```
+
+See also: `RCI`, `RSWP`, `REF`, `RREF`.
 
 
 ## RDM
-Change dimensions of an array
+
+Change the dimensions of an array.
+
+The command takes an array and its new dimensions, given either as a list
+`{ n }` or a number `n` for a vector, or as a list `{ rows columns }` for a
+matrix. The elements are taken from the original array in row order. If the new
+array is larger, it is filled with zeroes. If it is smaller, the remaining
+elements are dropped.
+
+`A` `{ rows columns }` → `B`
+
+```rpl
+[1 2 3 4 5 6] { 2 3 } RDM
+@ Expecting [[ 1 2 3 ] [ 4 5 6 ]]
+```
+
+```rpl
+[[1 2][3 4]] { 3 3 } RDM
+@ Expecting [[ 1 2 3 ] [ 4 0 0 ] [ 0 0 0 ]]
+```
+
+See also: `SIZE`, `→Array`, `ConstantArray`, `TRN`.
 
 
 ## REF
@@ -1003,6 +1133,21 @@ Complex conjugate transpose of a matrix
 
 
 ## VANDERMONDE
+
+Build the Vandermonde matrix from a vector or a list of values.
+
+For `n` values `x₁` to `xₙ`, the result is a square matrix of order `n` where
+row `i` contains the successive powers of `xᵢ`, from `xᵢ⁰=1` to `xᵢⁿ⁻¹`. This
+matrix is used to fit a polynomial of degree `n-1` through `n` points.
+
+`[ x₁ … xₙ ]` → `V`
+
+```rpl
+[1 2 3] VANDERMONDE
+@ Expecting [[ 1 1 1 ] [ 1 2 4 ] [ 1 3 9 ]]
+```
+
+See also: `HILBERT`, `LSQ`.
 
 
 ## LDUP

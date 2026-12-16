@@ -107,6 +107,7 @@ struct tests
     void matrix_factorizations();
     void matrix_eigenvalues();
     void matrix_coverage();
+    void matrix_operations();
     void solver_testing();
     void constants_parsing();
     void eqnlib_parsing();

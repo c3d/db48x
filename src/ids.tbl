@@ -488,6 +488,14 @@ NAMED(RANK,     "MatrixRank")
 NAMED(TRACE,    "MatrixTrace")
 NAMED(LSQ,      "LeastSquares")
 NAMED(RSD,      "Residual")
+NAMED(HILBERT,  "HilbertMatrix")
+NAMED(VANDERMONDE, "VandermondeMatrix")
+NAMED(HADAMARD, "HadamardProduct")
+NAMED(RCI,      "RowMultiply")
+NAMED(RCIJ,     "RowMultiplyAdd")
+NAMED(RDM,      "Redimension")
+NAMED(AXL,      "ArrayToFromList")
+NAMED(MAD,      "MatrixAdjointDeterminant")
 
 
 
