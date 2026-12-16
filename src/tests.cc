@@ -149,6 +149,7 @@ TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
 TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
 TESTS(eigen,            "Eigenvalues, SVD, Schur, least squares");
+TESTS(matcover,         "Matrix commands on large and special cases");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -283,6 +284,7 @@ int tests::run(uint onlyCurrent)
         lu_decomposition();
         matrix_factorizations();
         matrix_eigenvalues();
+        matrix_coverage();
         solver_testing();
         constants_parsing();
         eqnlib_parsing();
@@ -9719,6 +9721,334 @@ void tests::matrix_eigenvalues()
         .error("Bad argument type")
         .test(CLEAR, "12 SNRM", ENTER)
         .error("Bad argument type");
+}
+
+
+void tests::matrix_coverage()
+// ----------------------------------------------------------------------------
+//   Matrix commands on ill-conditioned, large, 1x1 and degenerate matrices
+// ----------------------------------------------------------------------------
+//   Reference values were computed with Julia using 256-bit BigFloat
+{
+    BEGIN(matcover);
+
+    step("Programs building Hilbert matrices and a fixed test matrix")
+        .test(CLEAR,
+              "« → n « 1 n FOR i 1 n FOR j 1 i j + 1 - / NEXT NEXT "
+              "n n 2 →List →Array » » 'HILB' STO "
+              "« → n « 1 n FOR i 1 n FOR j "
+              "7 i * 13 j * + i j * + 11 MOD 5 - "
+              "IF i j - NOT THEN 20 + END NEXT NEXT "
+              "n n 2 →List →Array » » 'TMAT' STO", ENTER)
+        .noerror()
+        .test(CLEAR, "3 HILB", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₃ ] [ ¹/₂ ¹/₃ ¹/₄ ] [ ¹/₃ ¹/₄ ¹/₅ ]]", 1000)
+        .test(CLEAR, "3 TMAT", ENTER)
+        .want("[[ 25 -3 0 ] [ 2 15 -1 ] [ -1 4 18 ]]", 1000);
+
+    step("Condition number of Hilbert matrices is exact")
+        .test(CLEAR, "6 HILB COND 29070279 -", ENTER)
+        .expect("0")
+        .test(CLEAR, "8 HILB COND 33872791095 -", ENTER)
+        .expect("0")
+        .test(CLEAR, "10 HILB COND 35357439251992 -", ENTER)
+        .expect("0");
+    step("Cholesky of Hilbert matrices")
+        .test(CLEAR,
+              "6 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "6 HILB →Num Cholesky { 6 6 } GET "
+              "1.196473589594300089868301853056E-3 / 1 - ABS 1E-14 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num Cholesky { 10 10 } GET "
+              "4.718546562537263798996494818961E-6 / 1 - ABS 1E-10 <", ENTER)
+        .expect("True");
+    step("QR factorization of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-19 <",
+              ENTER)
+        .expect("True");
+    step("SVD of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP SVD → A U V S "
+              "« A U S 10 Diag→ * V * - NORM » 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num SVL DUP 1 GET "
+              "1.751919670265177522413757763139 - ABS 1E-18 < SWAP 10 GET "
+              "1.093153819379665763816866910498E-13 / 1 - ABS 1E-9 < AND",
+              ENTER)
+        .expect("True")
+        .test(CLEAR, "10 HILB →Num RANK", ENTER)
+        .expect("10");
+    step("Eigenvalues of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP EGV 10 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num SRAD "
+              "1.751919670265177522413757763139 - ABS 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with Hilbert matrices loses digits as expected")
+        .test(CLEAR,
+              "6 HILB →Num DUP [1 1 1 1 1 1] * SWAP LSQ "
+              "[1 1 1 1 1 1] - NORM 1E-14 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP [1 1 1 1 1 1 1 1 1 1] * SWAP LSQ "
+              "[1 1 1 1 1 1 1 1 1 1] - NORM 1E-8 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP [1 1 1 1 1 1 1 1 1 1] * SWAP DUP2 LSQ RSD NORM 1E-20 <", ENTER)
+        .expect("True");
+
+    step("Factorizations of a fixed 10x10 matrix")
+        .test(CLEAR,
+              "10 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP LQ → A L Q P "
+              "« P A * L Q * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP SVD → A U V S "
+              "« A U S 10 Diag→ * V * - NORM » 1E-17 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP TRN * DUP Cholesky DUP TRN SWAP * - NORM 1E-17 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvalues and Schur decomposition of a fixed 10x10 matrix")
+        .test(CLEAR,
+              "10 TMAT DUP EGV 10 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-16 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP Schur → A Q T "
+              "« Q T * Q TRN * A - NORM Q DUP TRN * 10 IDN - NORM + » 1E-16 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR, "10 TMAT EGVL [1 1 1 1 1 1 1 1 1 1] DOT 194 - ABS 1E-17 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT SRAD 28.94867781259554502121401441329 - ABS 1E-17 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT SRAD 25.46241105537278486095755522586 - ABS 1E-17 <",
+              ENTER)
+        .expect("True");
+    step("Norms, rank, trace and condition number of fixed matrices")
+        .test(CLEAR,
+              "10 TMAT SNRM 29.55205481055368333160997725934 - ABS 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT SVL 10 GET "
+              "10.27711709351395329070706052624 - ABS 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT RANK 10 TMAT TRACE 8 TMAT DET 22316867160 - 3 →List",
+              ENTER)
+        .want("{ 10 194 0 }", 1000)
+        .test(CLEAR,
+              "8 TMAT COND →Num "
+              "6.019351327446804589932415943995 - ABS 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT COND →Num "
+              "8.250977337974246346727781161567 - ABS 1E-20 <", ENTER)
+        .expect("True");
+    step("Least squares with 10 equations and 8 unknowns")
+        .test(CLEAR,
+              "[1 2 3 4 5 6 7 8 9 10] 10 TMAT 9 COL- DROP 9 COL- DROP "
+              "DUP2 LSQ DUP "
+              "[ 0.1308919757685348157663082787117 "
+              "0.2061348599697091450070924063947 "
+              "0.3538535690273249165632879500780 "
+              "0.1908068527432596626192890931852 "
+              "0.5123059579792881843498567340257 "
+              "0.4761840486059714393352018552877 "
+              "0.2807252264331708880554856295012 "
+              "0.1376402256021091314898130348970 ] - NORM 4 ROLLD "
+              "RSD NORM 8.156267468977806584603262725674 - ABS + 1E-19 <",
+              ENTER)
+        .expect("True");
+
+    step("Residuals scale with a precision of 12 digits")
+        .test(CLEAR, "12 Precision", ENTER).noerror()
+        .test(CLEAR,
+              "8 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM » 1E-7 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP SVD → A U V S "
+              "« A U S 8 Diag→ * V * - NORM » 1E-6 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP EGV 8 Diag→ → A V D « A V * V D * - NORM » 1E-5 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-10 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] LSQ [3.5 1.4] - NORM 1E-8 <",
+              ENTER)
+        .expect("True");
+    step("Residuals scale with a precision of 50 digits")
+        .test(CLEAR, "50 Precision", ENTER).noerror()
+        .test(CLEAR,
+              "8 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM » 1E-45 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP SVD → A U V S "
+              "« A U S 8 Diag→ * V * - NORM » 1E-44 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP EGV 8 Diag→ → A V D « A V * V D * - NORM » 1E-43 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-48 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT SRAD "
+              "25.46241105537278486095755522586 - ABS 1E-29 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "24 Precision", ENTER).noerror();
+
+    step("1x1 matrices in factorizations")
+        .test(CLEAR, "[[4]] Cholesky", ENTER)
+        .want("[[ 2. ]]", 1000)
+        .test(CLEAR, "[[4]] QRFactorization 3 →List", ENTER)
+        .want("{ [[ -1. ]] [[ -4. ]] [[ 1 ]] }", 1000)
+        .test(CLEAR, "[[4]] LQ 3 →List", ENTER)
+        .want("{ [[ -4. ]] [[ -1. ]] [[ 1 ]] }", 1000)
+        .test(CLEAR, "[[-4]] SVD 3 →List", ENTER)
+        .want("{ [[ -1. ]] [[ 1 ]] [ 4. ] }", 1000)
+        .test(CLEAR, "[[4]] Schur 2 →List", ENTER)
+        .want("{ [[ 1 ]] [[ 4. ]] }", 1000)
+        .test(CLEAR, "[[4]] EGV 2 →List", ENTER)
+        .want("{ [[ 1 ]] [ 4. ] }", 1000);
+    step("1x1 matrices in other commands")
+        .test(CLEAR,
+              "[[4]] EGVL [[-4]] SVL [[-4]] SRAD [[-4]] SNRM [[4]] COND "
+              "[[4]] RANK [[0]] RANK [[4]] TRACE [[4]] →Diag 9 →List", ENTER)
+        .want("{ [ 4. ] [ 4. ] 4. 4. 1 1 0 4 [ 4 ] }", 1000)
+        .test(CLEAR, "[8] [[4]] LSQ", ENTER)
+        .want("[ 2. ]", 1000)
+        .test(CLEAR, "[8] [[4]] [2] RSD", ENTER)
+        .want("[ 0 ]", 1000);
+
+    step("Repeated eigenvalues in symmetric matrices")
+        .test(CLEAR, "3 IDN EGV", ENTER)
+        .want("[ 1. 1. 1. ]", 1000)
+        .test(BSP, "3 IDN - NORM", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[2 0][0 2]] EGV", ENTER)
+        .want("[ 2. 2. ]", 1000)
+        .test(CLEAR,
+              "[[2 1 1][1 2 1][1 1 2]] DUP EGV → A V D "
+              "« A V * V D 3 Diag→ * - NORM 1E-18 < V DET ABS 0.1 > AND "
+              "D [1 1 1] DOT 6 - ABS 1E-18 < AND »", ENTER)
+        .expect("True");
+    step("Eigenvectors of defective matrices are repeated")
+        .test(CLEAR, "[[1 1][0 1]] EGV", ENTER)
+        .want("[ 1. 1. ]", 1000)
+        .test(CLEAR,
+              "[[1 1][0 1]] EGV DROP [[1 1][0 0]] - NORM 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[2 1 0][0 2 1][0 0 2]] EGV [2 2 2] - NORM SWAP "
+              "[[1 1 1][0 0 0][0 0 0]] - NORM + 1E-18 <", ENTER)
+        .expect("True");
+
+    step("Cholesky needs a positive definite matrix")
+        .test(CLEAR, "[[1 1][1 1]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[0 0][0 0]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 2][2 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky with decimal values")
+        .test(CLEAR, "[[2.25 1.5][1.5 5.0]] Cholesky", ENTER)
+        .want("[[ 1.5 1 ] [ 0 2. ]]", 1000);
+    step("Cholesky only reads the upper triangle")
+        .test(CLEAR, "[[4 2][7 3]] Cholesky [[4 2][2 3]] Cholesky - NORM", ENTER)
+        .expect("0.");
+
+    step("QR factorization of a rank-deficient matrix")
+        .test(CLEAR,
+              "[[1 2][2 4][3 6]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < R { 2 2 } GET ABS 1E-20 < AND "
+              "Q DUP TRN * 3 IDN - NORM 1E-18 < AND »", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 2 3][2 4 6][1 0 1][3 6 9]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < R { 3 3 } GET ABS 1E-20 < AND »",
+              ENTER)
+        .expect("True");
+    step("Condition number of a complex matrix")
+        .test(CLEAR, "[[1 ⅈ][2 3]] COND 20 13 √ / - ABS 1E-20 <", ENTER)
+        .expect("True");
+    step("Complex matrices are rejected by real-only commands")
+        .test(CLEAR, "[[1 ⅈ][2 3]] QRFactorization", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 ⅈ][2 3]] LQ", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 ⅈ][2 3]] SVD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 ⅈ][2 3]] RANK", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 ⅈ][2 3]] SNRM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2] [[1 ⅈ][2 3]] LSQ", ENTER)
+        .error("Bad argument type");
+
+    // The following cases give the same values as an HP50G, but in a
+    // different order or with different signs, because these depend on
+    // rounding during the QR iterations. They document the current behaviour.
+    step("Eigenvalue order of a 4x4 matrix (HP50G: -2 36.67 0 0.327)")
+        .test(CLEAR,
+              "[[1 2 3 4][5 6 7 8][9 10 11 12][13 14 15 17]] EGVL "
+              "[ 36.6727818454 -2 0 0.327218154614 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Signs in Schur form of a 3x3 matrix (HP50G: opposite last column)")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] Schur NIP "
+              "[[ 16.7074933161 4.75995718513 1.1544838513 ]"
+              " [ 0 -0.905740179522 -0.0998730836982 ]"
+              " [ 0 0 0.198246863397 ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur form with a complex pair (HP50G: same T, different Q)")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] Schur DROP 3 COL- NIP "
+              "[ -0.57735026919 -0.57735026919 -0.57735026919 ] - "
+              "NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Complex Schur form (HP50G: different phase in second column)")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] Schur NIP "
+              "[[ 0.727980350486-0.786151377757ⅈ -1.38196601125+0.786151377757ⅈ ]"
+              " [ 0 3.27201964951+0.786151377757ⅈ ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+
+    step("Cleanup")
+        .test(CLEAR, "'HILB' PURGE 'TMAT' PURGE", ENTER)
+        .noerror();
 }
 
 
