@@ -10015,9 +10015,83 @@ void tests::matrix_coverage()
     step("Cholesky with decimal values")
         .test(CLEAR, "[[2.25 1.5][1.5 5.0]] Cholesky", ENTER)
         .want("[[ 1.5 1 ] [ 0 2. ]]", 1000);
-    step("Cholesky only reads the upper triangle")
-        .test(CLEAR, "[[4 2][7 3]] Cholesky [[4 2][2 3]] Cholesky - NORM", ENTER)
+    step("Cholesky rejects matrices that are not symmetric")
+        .test(CLEAR, "[[4 2][7 3]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4 2 1][2 5 3][1 4 6]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4. 2.][2.000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4 1/3][0.333333 3]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky rejects complex matrices that are not Hermitian")
+        .test(CLEAR, "[[1 ⅈ][ⅈ 2]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[2 1+ⅈ][1+ⅈ 3]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[2+ⅈ 1][1 3]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky accepts Hermitian matrices")
+        .test(CLEAR,
+              "[[2 1+ⅈ][1-ⅈ 3]] DUP Cholesky DUP TRN SWAP * - NORM 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[2. 1.+2.ⅈ][1.-2.ⅈ 7.]] DUP Cholesky DUP TRN SWAP * - "
+              "NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Cholesky compares integers and fractions exactly")
+        .test(CLEAR,
+              "[[100000000000000000000000000000 1]"
+              "[2 100000000000000000000000000000]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR,
+              "[[4 100000000000000000000000000001/3]"
+              "[100000000000000000000000000002/3 "
+              "1000000000000000000000000000000000000000000000000000000000000]]"
+              " Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4 1/3][2/6 3]] Cholesky TYPENAME", ENTER)
+        .expect("\"array\"");
+    step("Cholesky accepts integers matching decimal values")
+        .test(CLEAR, "[[4 2][2. 3]] Cholesky [[4 2][2 3]] Cholesky - NORM", ENTER)
         .expect("0.");
+    step("Cholesky tolerates rounding errors in decimal values")
+        .test(CLEAR,
+              "[[4. 2.][2.00000000000000000000001 3.]] Cholesky "
+              "[[4 2][2 3]] Cholesky - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[4. 2.][2.0000000000000000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR,
+              "[[1 1E-30][1.000000000000000000000001E-30 1]] Cholesky "
+              "TYPENAME", ENTER)
+        .expect("\"array\"")
+        .test(CLEAR, "[[1 1E-30][1.0001E-30 1]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 0][1E-30 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky symmetry tolerance follows the precision")
+        .test(CLEAR,
+              "12 Precision [[4. 2.][2.00000000001 3.]] Cholesky TYPENAME "
+              "24 Precision", ENTER)
+        .expect("\"array\"")
+        .test(CLEAR,
+              "12 Precision [[4. 2.][2.0000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "24 Precision", ENTER).noerror();
+    step("Cholesky rejects symbolic matrices that are not symmetric")
+        .test(CLEAR, "[[a b][c d]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[a b][b d]] Cholesky TYPENAME", ENTER)
+        .expect("\"array\"");
+    step("Cholesky on products that are symmetric by construction")
+        .test(CLEAR,
+              "[[1.1 2.3 0.7][0.2 1.9 3.3][2.7 0.1 1.3][0.9 0.4 2.1]] "
+              "DUP TRN SWAP * DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
 
     step("QR factorization of a rank-deficient matrix")
         .test(CLEAR,

@@ -1589,12 +1589,74 @@ static object_p stack_matrix_item(size_t, size_t,
 }
 
 
+static bool is_approximate(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Check if a value contains floating-point data
+// ----------------------------------------------------------------------------
+{
+    if (complex_p z = x->as_complex())
+    {
+        algebraic_g re = z->re();
+        algebraic_g im = z->im();
+        return (re && re->is_fp()) || (im && im->is_fp());
+    }
+    return x->is_fp();
+}
+
+
+static bool is_hermitian(const stack_matrix &w)
+// ----------------------------------------------------------------------------
+//   Check if a square matrix is symmetric, or Hermitian if it is complex
+// ----------------------------------------------------------------------------
+//   The diagonal is checked too, since it must be real in a Hermitian matrix.
+//   Integer, fraction and symbolic values must match exactly.
+//   Floating-point values may differ by rounding errors, the tolerance being
+//   relative to the magnitude of the two values being compared.
+{
+    algebraic_g eps = +decimal::make(1, 3 - large(Settings.Precision()));
+    for (size_t i = 0; i < w.rows; i++)
+    {
+        for (size_t j = i; j < w.cols; j++)
+        {
+            cleaner     purge;
+            algebraic_g x = w.get(i, j);
+            algebraic_g y = w.get(j, i);
+            if (!x || !y)
+                return false;
+            if (y->is_complex())
+                y = conj::run(y);
+            if (!y)
+                return false;
+            if (x->is_same_as(+y))
+                continue;
+            bool        approx = is_approximate(x) || is_approximate(y);
+            algebraic_g diff   = x - y;
+            if (!diff)
+                return false;
+            if (diff->is_zero(false))
+                continue;
+            if (approx)
+            {
+                algebraic_g scale = abs::run(x) + abs::run(y);
+                scale = scale * eps;
+                if (scale && !smaller_magnitude(scale, diff))
+                    continue;
+            }
+            if (!rt.error())
+                rt.domain_error();
+            return false;
+        }
+    }
+    return true;
+}
+
+
 array_p array::cholesky() const
 // ----------------------------------------------------------------------------
 //   Cholesky factorization of a positive-definite matrix, A = Uᴴ·U
 // ----------------------------------------------------------------------------
-//   Like on HP calculators, this returns the upper-triangular factor,
-//   and only the upper triangle of the input matrix is used
+//   Like on HP calculators, this returns the upper-triangular factor.
+//   The matrix must be symmetric, or Hermitian if it is complex.
 {
     size_t  n     = 0;
     size_t  cols  = 0;
@@ -1612,7 +1674,7 @@ array_p array::cholesky() const
     else
     {
         stack_matrix w  = { n, n, n * n };
-        bool         ok = true;
+        bool         ok = is_hermitian(w);
         for (size_t i = 0; ok && i < n; i++)
         {
             for (size_t j = i; ok && j < n; j++)

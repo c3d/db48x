@@ -351,9 +351,13 @@ Find vectors forming a basis of the subspace represented by the matrix
 Cholesky factorization of a square positive-definite matrix `A`.
 
 Returns the upper-triangular matrix `U` such that `A = Uᵀ·U`. For a complex
-hermitian matrix, the result is such that `A = Uᴴ·U`. Only the upper triangle
-of `A` is used. If the matrix is not positive definite, the command reports
-an `Argument outside domain` error.
+hermitian matrix, the result is such that `A = Uᴴ·U`.
+
+If the matrix is not symmetric (or not hermitian when it is complex), or if it
+is not positive definite, the command reports an `Argument outside domain`
+error. Integer, fraction and symbolic coefficients must match exactly. Decimal
+coefficients may differ by rounding errors, up to a few units in the last
+digits of the current `Precision`.
 
 `A` → `U`
 
