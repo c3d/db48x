@@ -672,9 +672,8 @@ Basis of the intersection of two vector spaces.
 
 Each of the two arguments describes a vector space as a list of vectors, or as
 a matrix where each row is a vector. The result is a list of vectors forming a
-basis of the space of vectors that belong to both. It is an empty list when
-the two spaces only share the null vector, a case where an HP50G returns
-nothing.
+basis of the space of vectors that belong to both. Like on the HP50G, the
+command returns nothing when the two spaces only share the null vector.
 
 `{ U₁ … Uₙ }` `{ V₁ … Vₘ }` → `{ B₁ … Bₖ }`
 

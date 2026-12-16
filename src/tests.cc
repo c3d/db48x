@@ -10639,8 +10639,8 @@ void tests::matrix_operations()
         .test(CLEAR, "{ [1 2 3] [0 1 1] } { [1 3 4] [5 5 5] } IBASIS", ENTER)
         .want("{ [ 1 3 4 ] }", 1000);
     step("IBASIS of spaces sharing only the null vector")
-        .test(CLEAR, "{ [1 0 0] } { [0 1 0] } IBASIS", ENTER)
-        .want("{ }", 1000);
+        .test(CLEAR, "{ [1 0 0] } { [0 1 0] } IBASIS DEPTH", ENTER)
+        .expect("0");
     step("IBASIS with matrices and dependent vectors")
         .test(CLEAR,
               "[[1 0 0 0][0 1 0 0][1 1 0 0][0 0 1 0]] "

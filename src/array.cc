@@ -4612,6 +4612,10 @@ COMMAND_BODY(IBASIS)
         result = subspace(v, false);
     }
     rt.drop(rt.depth() - depth);
+
+    // Like on the HP50G, return nothing if the intersection is null
+    if (result && !result->items())
+        return rt.drop(2) ? OK : ERROR;
     if (result && rt.drop() && rt.top(+result))
         return OK;
     return ERROR;
