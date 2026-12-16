@@ -1053,14 +1053,32 @@ echelon_result array::row_echelon(array_r m, echelon_options opt)
         if (program::interrupted())
             goto err;
 
-        object_p pivot_obj = echelon_element(row, col, cols, base);
-        if (!pivot_obj)
-            goto err;
-        if (pivot_obj->is_zero(false))
+        // Find a row with a non-zero pivot in this column, and exchange rows
+        object_p pivot_obj = nullptr;
+        size_t   pivot_row = row;
+        while (pivot_row < rows)
+        {
+            pivot_obj = echelon_element(pivot_row, col, cols, base);
+            if (!pivot_obj)
+                goto err;
+            if (!pivot_obj->is_zero(false))
+                break;
+            pivot_row++;
+        }
+        if (pivot_row >= rows)
         {
             record(echelon, "skip zero pivot at row=%zu col=%zu", row, col);
             col++;
             continue;
+        }
+        if (pivot_row != row)
+        {
+            record(echelon, "exchange rows %zu and %zu", row, pivot_row);
+            if (!echelon_swap_rows(row, pivot_row, cols, base))
+                goto err;
+            pivot_obj = echelon_element(row, col, cols, base);
+            if (!pivot_obj)
+                goto err;
         }
 
         algebraic_p pivot = pivot_obj->as_algebraic();

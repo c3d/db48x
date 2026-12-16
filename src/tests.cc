@@ -9096,6 +9096,31 @@ void tests::row_echelon()
         .test(CLEAR, "[[1 2 3][2 4 6]] RREF", ENTER)
         .want("[[ 1 2 3 ] [ 0 0 0 ]]");
 
+    step("RREF exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 1][1 0]] RREF", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]")
+        .test(CLEAR, "[[0 2 4][3 6 9]] RREF", ENTER)
+        .want("[[ 1 0 -1 ] [ 0 1 2 ]]")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] RREF", ENTER)
+        .want("[[ 1 0 -1 ] [ 0 1 2 ] [ 0 0 0 ]]")
+        .test(CLEAR, "[[0 0][1 2][2 4]] RREF", ENTER)
+        .want("[[ 1 2 ] [ 0 0 ] [ 0 0 ]]")
+        .test(CLEAR, "[[0 0 1][0 2 0][3 0 0]] RREF", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]");
+    step("REF exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 1][1 0]] REF", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] REF", ENTER)
+        .want("[[ 1 2 3 ] [ 0 -1 -2 ] [ 0 0 0 ]]");
+    step("RREFP exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 2][3 4]] RREFP", ENTER)
+        .want("[[ 6 0 ] [ 0 2 ]]")
+        .test(BSP)
+        .want("{ 6 2 }");
+    step("RREF solves a system with a zero on the diagonal")
+        .test(CLEAR, "[[0 1 1 5][1 0 1 4][1 1 0 3]] RREF", ENTER)
+        .want("[[ 1 0 0 1 ] [ 0 1 0 2 ] [ 0 0 1 3 ]]");
+
     step("RREF on symbolic matrix")
         .test(CLEAR, "[[a b c][d e f]] RREF", ENTER)
         .want("[[ 1 0 'c÷a-b÷a·((a·f-d·c)÷(a·e-d·b))' ] "
