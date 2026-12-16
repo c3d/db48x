@@ -1665,64 +1665,110 @@ COMMAND_BODY(Cholesky)
 }
 
 
-static algebraic_p column_dot(const stack_matrix &a, size_t ca,
-                              const stack_matrix &b, size_t cb,
-                              size_t first)
+struct stack_line
 // ----------------------------------------------------------------------------
-//   Dot product of two columns of stack matrices, starting at a given row
+//   Part of a row or column of a stack matrix, starting at a given position
 // ----------------------------------------------------------------------------
+{
+    const stack_matrix &matrix;
+    bool                row;
+    size_t              index;
+    size_t              first;
+
+    algebraic_p get(size_t i) const
+    {
+        return row ? matrix.get(index, first + i) : matrix.get(first + i, index);
+    }
+    bool set(size_t i, algebraic_r value) const
+    {
+        return row ? matrix.set(index, first + i, value)
+                   : matrix.set(first + i, index, value);
+    }
+};
+
+
+static algebraic_p line_dot(const stack_line &a, const stack_line &b,
+                            size_t count, bool real = false)
+// ----------------------------------------------------------------------------
+//   Dot product of the first elements of two lines
+// ----------------------------------------------------------------------------
+//   This is shared by all algorithms that need a norm or a projection.
+//   When `real` is set, emit a type error for values that are not real.
 {
     cleaner     purge;
     algebraic_g sum;
-    for (size_t i = first; i < a.rows; i++)
+    for (size_t i = 0; i < count; i++)
     {
-        algebraic_g x = a.get(i, ca);
-        algebraic_g y = b.get(i - first, cb);
+        algebraic_g x = a.get(i);
+        algebraic_g y = b.get(i);
         if (!x || !y)
             return nullptr;
+        if (real && !x->is_real())
+        {
+            rt.type_error();
+            return nullptr;
+        }
         x = x * y;
         sum = sum ? sum + x : x;
         if (!sum)
             return nullptr;
     }
+    if (!sum)
+        return integer::make(0);
     return purge(sum);
 }
 
 
-static algebraic_p row_dot(const stack_matrix &q, size_t row,
-                           const stack_matrix &v, size_t first)
+static bool line_subtract(const stack_line &x, algebraic_r scale,
+                          const stack_line &u, size_t count)
 // ----------------------------------------------------------------------------
-//   Dot product of a row of Q (from a given column) with the vector v
+//   Compute x = x - scale·u for the first elements of two lines
 // ----------------------------------------------------------------------------
+//   This is shared by all Householder reflections
 {
-    cleaner     purge;
-    algebraic_g sum;
-    for (size_t l = first; l < q.cols; l++)
+    for (size_t i = 0; i < count; i++)
     {
-        algebraic_g x = q.get(row, l);
-        algebraic_g y = v.get(l - first, 0);
-        if (!x || !y)
-            return nullptr;
-        x = x * y;
-        sum = sum ? sum + x : x;
-        if (!sum)
-            return nullptr;
+        cleaner     purge;
+        algebraic_g xi = x.get(i);
+        algebraic_g ui = u.get(i);
+        xi = xi - scale * ui;
+        xi = purge(xi);
+        if (!x.set(i, xi))
+            return false;
     }
-    return purge(sum);
+    return true;
 }
 
 
-static bool subtract_scaled(const stack_matrix &m, size_t r, size_t c,
-                            algebraic_r scale, algebraic_r value)
+static bool reflect(const stack_matrix &w, bool rows,
+                    size_t pos, size_t count,
+                    const stack_line &a, const stack_line &b,
+                    algebraic_r divisor, bool twice,
+                    size_t first, size_t last)
 // ----------------------------------------------------------------------------
-//   Compute m[r,c] -= scale * value
+//   Apply the reflector I - b·aᵀ·factor to `count` rows or columns of w
 // ----------------------------------------------------------------------------
+//   For each line x across rows or columns pos..pos+count-1, computes
+//   p = factor·(a·x) and then x = x - p·b. The factor is 2/divisor if `twice`
+//   is set, 1/divisor if there is a divisor, and 1 otherwise.
+//   This is used for the QR and LQ factorizations, for the reduction to
+//   Hessenberg form and for the QR iterations of the Schur decomposition.
 {
-    cleaner     purge;
-    algebraic_g x = m.get(r, c);
-    x = x - scale * value;
-    x = purge(x);
-    return m.set(r, c, x);
+    for (size_t j = first; j < last; j++)
+    {
+        stack_line  x = { w, !rows, j, pos };
+        algebraic_g p = line_dot(a, x, count);
+        if (twice)
+        {
+            algebraic_g two = +integer::make(2);
+            p = two * p;
+        }
+        if (divisor)
+            p = p / divisor;
+        if (!p || !line_subtract(x, p, b, count))
+            return false;
+    }
+    return true;
 }
 
 
@@ -1740,7 +1786,6 @@ static bool householder_step(const stack_matrix &r,
     size_t      m     = r.rows;
     size_t      n     = r.cols;
     algebraic_g zero  = +integer::make(0);
-    algebraic_g two   = +integer::make(2);
 
     // Copy column k of R in v
     for (size_t i = k; i < m; i++)
@@ -1758,7 +1803,10 @@ static bool householder_step(const stack_matrix &r,
     }
 
     // Compute the norm of x, nothing to do if the column is already zero
-    algebraic_g norm2 = column_dot(r, k, v, 0, k);
+    size_t      count = m - k;
+    stack_line  vl    = { v, false, 0, 0 };
+    stack_line  rk    = { r, false, k, k };
+    algebraic_g norm2 = line_dot(rk, vl, count);
     if (!norm2)
         return false;
     if (norm2->is_zero(false))
@@ -1774,36 +1822,17 @@ static bool householder_step(const stack_matrix &r,
     xk = xk - alpha;
     if (!v.set(0, 0, xk))
         return false;
-    algebraic_g vnorm2;
-    {
-        cleaner purge;
-        for (size_t i = k; i < m; i++)
-        {
-            algebraic_g vi = v.get(i - k, 0);
-            vi = vi * vi;
-            vnorm2 = vnorm2 ? vnorm2 + vi : vi;
-            if (!vnorm2)
-                return false;
-        }
-        vnorm2 = purge(vnorm2);
-    }
+    algebraic_g vnorm2 = line_dot(vl, vl, count);
+    if (!vnorm2)
+        return false;
     if (vnorm2->is_zero(false))
         return true;
 
-    // Update the remaining columns of R
-    for (size_t j = k + 1; j < n; j++)
-    {
-        algebraic_g scale = column_dot(r, j, v, 0, k);
-        scale = two * scale / vnorm2;
-        if (!scale || program::interrupted())
-            return false;
-        for (size_t i = k; i < m; i++)
-        {
-            algebraic_g vi = v.get(i - k, 0);
-            if (!subtract_scaled(r, i, j, scale, vi))
-                return false;
-        }
-    }
+    // Update the remaining columns of R and accumulate the reflection in Q
+    if (!reflect(r, true, k, count, vl, vl, vnorm2, true, k + 1, n) ||
+        !reflect(q, false, k, count, vl, vl, vnorm2, true, 0, m)    ||
+        program::interrupted())
+        return false;
 
     // Column k of R is now α followed by zeroes
     if (!r.set(k, k, alpha))
@@ -1811,46 +1840,7 @@ static bool householder_step(const stack_matrix &r,
     for (size_t i = k + 1; i < m; i++)
         if (!r.set(i, k, zero))
             return false;
-
-    // Accumulate the reflection in Q
-    for (size_t i = 0; i < m; i++)
-    {
-        algebraic_g scale = row_dot(q, i, v, k);
-        scale = two * scale / vnorm2;
-        if (!scale || program::interrupted())
-            return false;
-        for (size_t l = k; l < m; l++)
-        {
-            algebraic_g vl = v.get(l - k, 0);
-            if (!subtract_scaled(q, i, l, scale, vl))
-                return false;
-        }
-    }
     return true;
-}
-
-
-static algebraic_p partial_norm_square(const stack_matrix &w,
-                                       size_t col, size_t first)
-// ----------------------------------------------------------------------------
-//   Square of the norm of a column of a real matrix, starting at a given row
-// ----------------------------------------------------------------------------
-{
-    cleaner     purge;
-    algebraic_g sum = +integer::make(0);
-    for (size_t i = first; i < w.rows; i++)
-    {
-        algebraic_g x = w.get(i, col);
-        if (!x || !x->is_real())
-        {
-            rt.type_error();
-            return nullptr;
-        }
-        sum = sum + x * x;
-        if (!sum)
-            return nullptr;
-    }
-    return purge(sum);
 }
 
 
@@ -1873,10 +1863,13 @@ static bool pivot_column(const stack_matrix &r, size_t k, size_t *perm)
 // ----------------------------------------------------------------------------
 {
     size_t      best = k;
-    algebraic_g top  = partial_norm_square(r, k, k);
+    size_t      rows = r.rows - k;
+    stack_line  lk   = { r, false, k, k };
+    algebraic_g top  = line_dot(lk, lk, rows, true);
     for (size_t j = k + 1; top && j < r.cols; j++)
     {
-        algebraic_g norm = partial_norm_square(r, j, k);
+        stack_line  lj   = { r, false, j, k };
+        algebraic_g norm = line_dot(lj, lj, rows, true);
         if (!norm)
             return false;
         if (algebraic::compare(top, norm) < 0)
@@ -2219,19 +2212,11 @@ static algebraic_p matrix_tolerance(const stack_matrix &w)
 //   Value under which a coefficient is negligible for the current precision
 // ----------------------------------------------------------------------------
 {
-    cleaner     purge;
-    algebraic_g sum = +integer::make(0);
-    for (size_t r = 0; r < w.rows; r++)
-    {
-        for (size_t c = 0; c < w.cols; c++)
-        {
-            algebraic_g x = w.get(r, c);
-            sum = sum + x * x;
-        }
-    }
+    stack_line  all = { w, true, 0, 0 };
+    algebraic_g sum = line_dot(all, all, w.rows * w.cols);
     algebraic_g eps = +decimal::make(1, 2 - large(Settings.Precision()));
     sum = sqrt::run(sum) * eps;
-    return purge(sum);
+    return sum;
 }
 
 
@@ -2590,38 +2575,6 @@ static bool schur_iterations(const stack_matrix &h,
 }
 
 
-static bool householder(const stack_matrix &w, const stack_matrix &u,
-                        algebraic_r scale, bool rows,
-                        size_t m, size_t n, size_t first, size_t last)
-// ----------------------------------------------------------------------------
-//   Apply the Householder reflector I - u·uᵀ/scale to rows or columns m..n-1
-// ----------------------------------------------------------------------------
-{
-    for (size_t j = first; j < last; j++)
-    {
-        cleaner     purge;
-        algebraic_g f = +integer::make(0);
-        for (size_t i = m; i < n; i++)
-        {
-            algebraic_g x  = rows ? w.get(i, j) : w.get(j, i);
-            algebraic_g ui = u.get(i, 0);
-            f = f + ui * x;
-        }
-        f = f / scale;
-        f = purge(f);
-        for (size_t i = m; i < n; i++)
-        {
-            algebraic_g x  = rows ? w.get(i, j) : w.get(j, i);
-            algebraic_g ui = u.get(i, 0);
-            x = x - f * ui;
-            if (!(rows ? w.set(i, j, x) : w.set(j, i, x)))
-                return false;
-        }
-    }
-    return true;
-}
-
-
 static bool isolate_eigenvalues(const stack_matrix &h,
                                 const stack_matrix &q,
                                 size_t &lo, size_t &hi)
@@ -2709,10 +2662,11 @@ static bool real_hessenberg(const stack_matrix &h,
             g = zero - g;
         scale = scale - x * g;
         x = x - g;
+        stack_line ul = { u, false, 0, m };
         if (!scale || !u.set(m, 0, x)                           ||
-            !householder(h, u, scale, true, m, end, m, n)       ||
-            !householder(h, u, scale, false, m, end, 0, end)    ||
-            !householder(q, u, scale, false, m, end, 0, n)      ||
+            !reflect(h, true, m, end - m, ul, ul, scale, false, m, n)    ||
+            !reflect(h, false, m, end - m, ul, ul, scale, false, 0, end) ||
+            !reflect(q, false, m, end - m, ul, ul, scale, false, 0, n)   ||
             !h.set(m, m - 1, g))
             return false;
         for (size_t i = m + 1; i < end; i++)
@@ -2723,39 +2677,8 @@ static bool real_hessenberg(const stack_matrix &h,
 }
 
 
-static bool reflect(const stack_matrix &w, size_t k, bool three, bool rows,
-                    algebraic_g a[3], algebraic_g b[3],
-                    size_t first, size_t last)
-// ----------------------------------------------------------------------------
-//   Apply a 2 or 3 elements reflector to rows or columns k, k+1 and k+2
-// ----------------------------------------------------------------------------
-//   For each row or column x, computes p = a·x and then x = x - p·b
-{
-    size_t count = three ? 3 : 2;
-    for (size_t j = first; j < last; j++)
-    {
-        cleaner     purge;
-        algebraic_g p = +integer::make(0);
-        for (size_t i = 0; i < count; i++)
-        {
-            algebraic_g x = rows ? w.get(k + i, j) : w.get(j, k + i);
-            p = p + a[i] * x;
-        }
-        p = purge(p);
-        for (size_t i = 0; i < count; i++)
-        {
-            algebraic_g x = rows ? w.get(k + i, j) : w.get(j, k + i);
-            x = x - p * b[i];
-            if (!(rows ? w.set(k + i, j, x) : w.set(j, k + i, x)))
-                return false;
-        }
-    }
-    return true;
-}
-
-
 static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v,
-                                  size_t lo, size_t hi)
+                                  const stack_matrix &u, size_t lo, size_t hi)
 // ----------------------------------------------------------------------------
 //   Francis double-shift QR iterations on a real Hessenberg matrix
 // ----------------------------------------------------------------------------
@@ -2999,11 +2922,16 @@ static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v,
             p = p + s;
             algebraic_g a[3] = { one, q / p, r / p };
             algebraic_g b[3] = { p / s, q / s, r / s };
-            size_t last = size_t(n < k + 3 ? n : k + 3) + 1;
-            if (!a[1] || !a[2] || !b[0] || !b[1] || !b[2]      ||
-                !reflect(h, k, three, true, a, b, k, nn)        ||
-                !reflect(h, k, three, false, b, a, 0, last)     ||
-                !reflect(v, k, three, false, b, a, 0, nn))
+            size_t      last  = size_t(n < k + 3 ? n : k + 3) + 1;
+            size_t      count = three ? 3 : 2;
+            stack_line  al    = { u, false, 0, 0 };
+            stack_line  bl    = { u, false, 1, 0 };
+            for (size_t i = 0; i < 3; i++)
+                if (!al.set(i, a[i]) || !bl.set(i, b[i]))
+                    return false;
+            if (!reflect(h, true, k, count, al, bl, nullptr, false, k, nn)  ||
+                !reflect(h, false, k, count, bl, al, nullptr, false, 0, last) ||
+                !reflect(v, false, k, count, bl, al, nullptr, false, 0, nn))
                 return false;
         }
     }
@@ -3089,7 +3017,7 @@ schur_result array::schur(array_r a, schur_mode mode)
                 (real
                  ? (isolate_eigenvalues(h, q, lo, hi) &&
                     real_hessenberg(h, q, rot, lo, hi) &&
-                    real_schur_iterations(h, q, lo, hi))
+                    real_schur_iterations(h, q, rot, lo, hi))
                  : hessenberg(h, q) && schur_iterations(h, q, rot));
 
             if (ok && mode == schur_mode::SCHUR)
@@ -3340,9 +3268,11 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
         {
             for (size_t q = p + 1; q < n; q++)
             {
-                algebraic_g alpha = column_dot(g, p, g, p, 0);
-                algebraic_g beta  = column_dot(g, q, g, q, 0);
-                algebraic_g gamma = column_dot(g, p, g, q, 0);
+                stack_line  gp    = { g, false, p, 0 };
+                stack_line  gq    = { g, false, q, 0 };
+                algebraic_g alpha = line_dot(gp, gp, g.rows);
+                algebraic_g beta  = line_dot(gq, gq, g.rows);
+                algebraic_g gamma = line_dot(gp, gq, g.rows);
                 if (!alpha || !beta || !gamma || program::interrupted())
                     return false;
                 algebraic_g limit = sqrt::run(alpha * beta) * eps;
@@ -3474,7 +3404,8 @@ svd_result array::svd(array_r a, bool vectors)
         // Compute singular values
         for (size_t j = 0; ok && j < n; j++)
         {
-            algebraic_g sigma = column_dot(g, j, g, j, 0);
+            stack_line  gj    = { g, false, j, 0 };
+            algebraic_g sigma = line_dot(gj, gj, g.rows);
             sigma = sqrt::run(sigma);
             ok = s.set(0, j, sigma);
         }
