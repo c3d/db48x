@@ -519,21 +519,21 @@ See also: `ToDiagonal`, `Idn`, `Con`.
 Compute the eigenvectors and eigenvalues of a square matrix `A`.
 
 Returns a matrix `V` with the eigenvectors as columns, and a vector `D` with
-the corresponding eigenvalues, such that `A·V = V·diag(D)`. The eigenvalues
-are sorted in decreasing order of their real part, then of their imaginary
-part, and each eigenvector has a unit norm. An HP50G does not sort the
-eigenvalues, and scales each eigenvector so that its largest component is 1.
+the corresponding eigenvalues, such that `A·V = V·diag(D)`. Like on the
+HP50G, the eigenvalues are not sorted, and each eigenvector is scaled so that
+its component with the largest magnitude is 1. The results may be complex even
+if the input matrix is real.
 
-For real symmetric matrices, the implementation uses the cyclic Jacobi method,
-and `V` is an orthogonal matrix. For other real or complex matrices, it uses
-the Schur decomposition, and the results may be complex even if the input
-matrix is real.
+The eigenvalues are in the order in which they appear on the diagonal of the
+Schur decomposition given by `Schur`. For matrices larger than 2×2, that order
+depends on rounding during the computation, so it may differ from the order
+given by an HP50G, which computes with 12 digits.
 
 `A` → `V` `D`
 
 ```rpl
-[[2 1][1 2]] EGV
-@ Expecting [ 3. 1. ]
+[[4 3][2 1]] EGV DROP 1 COL- NIP
+@ Expecting [ 1 0.45742 71077 56 ]
 ```
 
 See also: `EGVL`, `Schur`, `SRAD`, `SVD`, `FromDiagonal`.
@@ -543,15 +543,18 @@ See also: `EGVL`, `Schur`, `SRAD`, `SVD`, `FromDiagonal`.
 
 Compute the eigenvalues of a square matrix `A`.
 
-Returns a vector with the eigenvalues sorted in decreasing order of their
-real part, then of their imaginary part. The eigenvalues of a real matrix
-that is not symmetric may be complex.
+Returns a vector with the eigenvalues in the same order as `EGV`. The
+eigenvalues of a real matrix that is not symmetric may be complex.
+
+Eigenvalues that are negligible for the current `Precision` are replaced with
+an exact zero. An HP50G returns the rounding residue instead, for example
+`-6.7E-14` for the last eigenvalue in the example below.
 
 `A` → `D`
 
 ```rpl
-[[1 0 0][0 3 0][0 0 2]] EGVL
-@ Expecting [ 3. 2. 1. ]
+[[1 2 3][4 5 6][7 8 9]] EGVL 3 GET
+@ Expecting 0.
 ```
 
 See also: `EGV`, `SVL`.
@@ -818,20 +821,26 @@ lists.
 
 Schur decomposition of a square matrix `A`.
 
-Returns a unitary matrix `Q` and an upper-triangular matrix `T` such that
-`A = Q·T·Qᴴ`, where `Qᴴ` is what `TRN` returns. The diagonal of `T` contains
-the eigenvalues of `A`. The implementation reduces the matrix to Hessenberg
-form, then uses the shifted QR algorithm.
+Returns a unitary matrix `Q` and a matrix `T` such that `A = Q·T·Qᴴ`, where
+`Qᴴ` is what `TRN` returns. The implementation reduces the matrix to
+Hessenberg form, then uses the shifted QR algorithm.
 
-Unlike an HP50G, which returns a block-triangular real matrix in that case,
-this command returns the complex Schur form when a real matrix has complex
-eigenvalues, so that `T` is always upper triangular.
+Like on the HP50G, for a real matrix, `Q` is a real orthogonal matrix and `T`
+is the real Schur form: an upper triangular matrix with the real eigenvalues
+on its diagonal, except for 2×2 diagonal blocks that correspond to pairs of
+complex conjugate eigenvalues. The two diagonal elements of such a block are
+equal. For a complex matrix, `T` is upper triangular and its diagonal contains
+the eigenvalues.
+
+The Schur decomposition is not unique. For matrices larger than 2×2, the order
+of the eigenvalues and the signs of the columns of `Q` depend on rounding
+during the computation, so they may differ from what an HP50G returns.
 
 `A` → `Q` `T`
 
 ```rpl
-[[2 0][0 3]] Schur NIP
-@ Expecting [[ 2. 0. ] [ 0 3. ]]
+[[0 1][-1 0]] Schur NIP
+@ Expecting [[ 0 1. ] [ -1. 0 ]]
 ```
 
 See also: `EGV`, `EGVL`, `SRAD`, `QRFactorization`.

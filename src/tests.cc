@@ -9367,16 +9367,21 @@ void tests::matrix_eigenvalues()
     step("Eigenvalues with a negative value")
         .test(CLEAR, "[[0 1][1 0]] Eigenvalues", ENTER)
         .want("[ 1. -1. ]", 1000);
-    step("Eigenvalues of a diagonal matrix are sorted")
+    step("Eigenvalues of a diagonal matrix are not sorted")
         .test(CLEAR, "[[1 0 0][0 3 0][0 0 2]] EGVL", ENTER)
-        .want("[ 3. 2. 1. ]", 1000);
+        .want("[ 1. 3. 2. ]", 1000);
     step("Eigenvalues of a rank-deficient matrix")
-        .test(CLEAR, "[[1 1 1][1 1 1][1 1 1]] EGVL", ENTER)
-        .want("[ 3. 0. 0. ]", 1000);
-    step("Eigenvalues of a symmetric 3x3 matrix")
+        .test(CLEAR,
+              "[[1 1 1][1 1 1][1 1 1]] EGVL "
+              "DUP NORM 3 - ABS SWAP [ 1 1 1 ] DOT 3 - ABS + 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvalues of a singular matrix include an exact zero")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] EGVL 3 GET", ENTER)
+        .expect("0.");
+    step("Eigenvalues of a symmetric 3x3 matrix in HP50G order")
         .test(CLEAR,
               "[[4 1 2][1 3 0][2 0 5]] EGVL "
-              "[ 6.66907908828 3.47602360292 1.85489730880 ] - NORM 1E-10 <",
+              "[ 1.8548973088 6.66907908828 3.47602360292 ] - NORM 1E-10 <",
               ENTER)
         .expect("True");
     step("Eigenvectors returns eigenvalues on level 1")
@@ -9387,11 +9392,23 @@ void tests::matrix_eigenvalues()
               "[[4 1 2][1 3 0][2 0 5]] DUP Eigenvectors 3 Diag→ "
               "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
         .expect("True");
-    step("Eigenvectors are orthonormal")
+    step("Eigenvectors have their largest component equal to 1 (HP50G)")
         .test(CLEAR,
               "[[4 1 2][1 3 0][2 0 5]] EGV DROP "
-              "DUP TRN * 3 IDN - NORM 1E-18 <", ENTER)
+              "[[ 1 0.834539544141 0.476023602918 ]"
+              " [ -0.873284123498 0.227452045612 1 ]"
+              " [ -0.635909283851 1 -0.624712566191 ]] - NORM 1E-10 <", ENTER)
         .expect("True");
+    step("Eigenvectors of a 2x2 matrix match HP50G")
+        .test(CLEAR,
+              "[[4 3][2 1]] EGV "
+              "[ 5.37228132327 -0.372281323269 ] - NORM SWAP "
+              "[[ 1 -0.686140661635 ][ 0.457427107756 1 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvectors of a zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] EGV", ENTER)
+        .want("[ 0. 0. ]", 1000);
     step("Eigenvalues with fractions and decimals")
         .test(CLEAR,
               "[[1/2 0.25][1/4 0.5]] EGVL [ 0.75 0.25 ] - NORM 1E-18 <",
@@ -9490,8 +9507,26 @@ void tests::matrix_eigenvalues()
               "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
         .expect("True");
     step("Real eigenvalue stays real with complex eigenvalues around")
-        .test(CLEAR, "[[0 1 0][0 0 1][1 0 0]] EGVL 1 GET", ENTER)
+        .test(CLEAR, "[[0 1 0][0 0 1][1 0 0]] EGVL 3 GET", ENTER)
         .expect("1.");
+    step("Eigenvectors of a non-symmetric 3x3 matrix match HP50G")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] EGV "
+              "[ 16.7074933161 -0.905740179522 0.198246863397 ] - NORM SWAP "
+              "[[ 0.267900622635 1 -0.334552570549 ]"
+              " [ 0.60402361971 -0.0989220057289 1 ]"
+              " [ 1 -0.569298722688 -0.577257142401 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Complex eigenvectors match HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] EGV "
+              "[ 0.727980350486-0.786151377757ⅈ 3.27201964951+0.786151377757ⅈ ]"
+              " - NORM SWAP "
+              "[[ 1 0.136009824757+0.393075688879ⅈ ]"
+              " [ -0.786151377757+0.272019649514ⅈ 1 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
     step("Eigenvectors of a complex matrix")
         .test(CLEAR,
               "[[1 ⅈ][2 3]] DUP EGV 2 Diag→ "
@@ -9505,6 +9540,33 @@ void tests::matrix_eigenvalues()
         .test(CLEAR,
               "[[1 2][3 4]] DUP Schur "
               "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a 2x2 matrix matches HP50G")
+        .test(CLEAR,
+              "[[1 2][3 4]] Schur "
+              "[[ 5.37228132327 -1 ][ 0 -0.372281323269 ]] - NORM SWAP "
+              "[[ 0.415973557919 -0.909376709132 ]"
+              " [ 0.909376709132 0.415973557919 ]] - NORM + 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a symmetric matrix matches HP50G")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] Schur DROP "
+              "[[ 0.679313061986 -0.631178968776 -0.374361954783 ]"
+              " [ -0.593233311917 -0.172026536793 -0.786435698751 ]"
+              " [ -0.431981482759 -0.756320024866 0.491296263512 ]] - "
+              "NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition keeps 2x2 blocks for complex eigenvalues")
+        .test(CLEAR, "[[0 1][-1 0]] Schur", ENTER)
+        .want("[[ 0 1. ] [ -1. 0 ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000);
+    step("Schur decomposition standardizes 2x2 blocks like HP50G")
+        .test(CLEAR,
+              "[[1 -2][3 2]] Schur "
+              "[[ 1.5 -1.79289321881 ][ 3.20710678119 1.5 ]] - NORM SWAP "
+              "[[ 0.923879532511 -0.382683432365 ]"
+              " [ 0.382683432365 0.923879532511 ]] - NORM + 1E-10 <", ENTER)
         .expect("True");
     step("Schur decomposition gives upper triangular T")
         .test(CLEAR,
@@ -9521,6 +9583,13 @@ void tests::matrix_eigenvalues()
         .test(CLEAR,
               "[[0 1 0][0 0 1][1 0 0]] DUP Schur "
               "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition with complex eigenvalues is real")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] Schur NIP "
+              "[[ -0.5 0.866025403784 0 ]"
+              " [ -0.866025403784 -0.5 0 ]"
+              " [ 0 0 1 ]] - NORM 1E-10 <", ENTER)
         .expect("True");
     step("Schur decomposition of a complex matrix")
         .test(CLEAR,
