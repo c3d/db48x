@@ -1815,15 +1815,105 @@ static bool householder_step(const stack_matrix &r,
 }
 
 
+static algebraic_p partial_norm_square(const stack_matrix &w,
+                                       size_t col, size_t first)
+// ----------------------------------------------------------------------------
+//   Square of the norm of a column of a real matrix, starting at a given row
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g sum = +integer::make(0);
+    for (size_t i = first; i < w.rows; i++)
+    {
+        algebraic_g x = w.get(i, col);
+        if (!x || !x->is_real())
+        {
+            rt.type_error();
+            return nullptr;
+        }
+        sum = sum + x * x;
+        if (!sum)
+            return nullptr;
+    }
+    return purge(sum);
+}
+
+
+static bool swap_columns(const stack_matrix &w, size_t a, size_t b)
+// ----------------------------------------------------------------------------
+//   Swap two columns in a stack matrix
+// ----------------------------------------------------------------------------
+{
+    for (size_t r = 0; r < w.rows; r++)
+        if (!rt.swap(w.base + ~echelon_index(r, a, w.cols),
+                     w.base + ~echelon_index(r, b, w.cols)))
+            return false;
+    return true;
+}
+
+
+static bool pivot_column(const stack_matrix &r, size_t k, size_t *perm)
+// ----------------------------------------------------------------------------
+//   Bring the remaining column with the largest norm in position k
+// ----------------------------------------------------------------------------
+{
+    size_t      best = k;
+    algebraic_g top  = partial_norm_square(r, k, k);
+    for (size_t j = k + 1; top && j < r.cols; j++)
+    {
+        algebraic_g norm = partial_norm_square(r, j, k);
+        if (!norm)
+            return false;
+        if (algebraic::compare(top, norm) < 0)
+        {
+            best = j;
+            top  = norm;
+        }
+    }
+    if (!top)
+        return false;
+    if (best != k)
+    {
+        std::swap(perm[k], perm[best]);
+        return swap_columns(r, k, best);
+    }
+    return true;
+}
+
+
+struct permutation_context
+// ----------------------------------------------------------------------------
+//   Context for building a permutation matrix
+// ----------------------------------------------------------------------------
+{
+    size_t *perm;
+    bool    transpose;
+};
+
+
+static object_p permutation_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of the matrix moving column perm[c] to column c
+// ----------------------------------------------------------------------------
+{
+    permutation_context *ctx = (permutation_context *) data;
+    if (ctx->transpose)
+        std::swap(r, c);
+    return +integer::make(uint(ctx->perm[c] == r));
+}
+
+
 qr_result array::qr_factorization(array_r a, bool lq)
 // ----------------------------------------------------------------------------
-//   QR factorization using Householder reflections
+//   QR factorization using Householder reflections with column pivoting
 // ----------------------------------------------------------------------------
 //   For QR, we return Q, R and P such that A·P = Q·R, where Q is an m×m
 //   orthogonal matrix and R is an m×n upper-triangular (trapezoidal) matrix.
 //   For LQ, we return L, Q and P such that P·A = L·Q, which is obtained by
 //   transposing the QR factorization of the transpose of A.
-//   We do not perform any pivoting, so P is always an identity matrix.
+//   Like on the HP50G, at each step, we select the remaining column with the
+//   largest norm, so that the diagonal of R has decreasing magnitude, and
+//   we also apply a reflection to the last diagonal element.
 {
     qr_result result;
     size_t    m     = 0;
@@ -1846,17 +1936,21 @@ qr_result array::qr_factorization(array_r a, bool lq)
         stack_matrix v     = { m, 1, m };
         stack_matrix q     = { m, m, m + m * m };
         stack_matrix r     = { m, n, m + m * m + m * n };
-        size_t       steps = m - 1 < n ? m - 1 : n;
+        size_t       steps = m < n ? m : n;
         bool         ok    = true;
+        size_t       perm[n];
 
+        for (size_t k = 0; k < n; k++)
+            perm[k] = k;
         for (size_t k = 0; ok && k < steps; k++)
-            ok = householder_step(r, q, v, k);
+            ok = pivot_column(r, k, perm) && householder_step(r, q, v, k);
 
         if (ok)
         {
             array_g Q = build(m, m, stack_matrix_item, &q);
             array_g R = build(m, n, upper_triangular_item, &r);
-            array_g P = identity(n);
+            permutation_context ctx = { perm, lq };
+            array_g P = build(n, n, permutation_item, &ctx);
             if (lq && Q && R)
             {
                 Q = Q->transpose();

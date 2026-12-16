@@ -559,14 +559,16 @@ LQ factorization of an `m×n` matrix `A`.
 
 Returns `L`, `Q`, and a permutation matrix `P` such that `P·A = L·Q`.
 `L` is an `m×n` lower-trapezoidal matrix and `Q` is an `n×n` orthogonal
-matrix. The implementation uses Householder reflections without pivoting,
-so that `P` is always an identity matrix. The matrix must be numerical.
+matrix. The implementation uses Householder reflections with row pivoting:
+like on the HP50G, at each step, the remaining row with the largest norm is
+selected, so that the diagonal of `L` has decreasing magnitude.
+The matrix must be real and numerical.
 
 `A` → `L` `Q` `P`
 
 ```rpl
-[[12 6 -4][-51 167 24][4 -68 -41]] LQ DROP2
-@ Expecting [[ -14. 0 0 ] [ -21. -175. 0 ] [ 14. 70. -35. ]]
+[[1 2 3][4 5 6]] LQ NIP NIP
+@ Expecting [[ 0 1 ] [ 1 0 ]]
 ```
 
 See also: `QRFactorization`, `LU`, `Cholesky`.
@@ -609,8 +611,10 @@ QR factorization of an `m×n` matrix `A`.
 
 Returns `Q`, `R`, and a permutation matrix `P` such that `A·P = Q·R`.
 `Q` is an `m×m` orthogonal matrix and `R` is an `m×n` upper-trapezoidal
-matrix. The implementation uses Householder reflections without pivoting,
-so that `P` is always an identity matrix. The matrix must be numerical.
+matrix. The implementation uses Householder reflections with column pivoting:
+like on the HP50G, at each step, the remaining column with the largest norm is
+selected, so that the diagonal of `R` has decreasing magnitude.
+The matrix must be real and numerical.
 
 Unlike on the HP50G, this command cannot be spelled `QR`, because `qr` is the
 name of a variable in the heat transfer equations of the equation library.
@@ -619,8 +623,8 @@ The `QR` key in the matrix menu invokes it.
 `A` → `Q` `R` `P`
 
 ```rpl
-[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization DROP NIP
-@ Expecting [[ -14. -21. 14. ] [ 0 -175. 70. ] [ 0 0 -35. ]]
+[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization NIP NIP
+@ Expecting [[ 0 0 1 ] [ 1 0 0 ] [ 0 1 0 ]]
 ```
 
 See also: `LQ`, `LU`, `Cholesky`, `LSQ`.
