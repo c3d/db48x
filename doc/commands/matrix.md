@@ -884,6 +884,12 @@ complex conjugate eigenvalues. The two diagonal elements of such a block are
 equal. For a complex matrix, `T` is upper triangular and its diagonal contains
 the eigenvalues.
 
+Like on the HP50G, when a row or a column of `A` is zero outside of the
+diagonal, its diagonal element is an eigenvalue. The matrix is first permuted
+to move such rows to the bottom and such columns to the left, and `Q` then
+includes that permutation. A triangular matrix is its own Schur form, possibly
+after such a permutation.
+
 The Schur decomposition is not unique. For matrices larger than 2×2, the order
 of the eigenvalues and the signs of the columns of `Q` depend on rounding
 during the computation, so they may differ from what an HP50G returns.

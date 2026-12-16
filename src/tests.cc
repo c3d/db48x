@@ -9600,7 +9600,36 @@ void tests::matrix_eigenvalues()
         .expect("True");
     step("Schur decomposition of a diagonal matrix")
         .test(CLEAR, "[[2 0][0 3]] Schur", ENTER)
-        .want("[[ 2. 0. ] [ 0 3. ]]", 1000);
+        .want("[[ 2. 0. ] [ 0. 3. ]]", 1000);
+    step("Schur decomposition moves isolated eigenvalues like HP50G")
+        .test(CLEAR,
+              "[[2 0 0][0 3 4][0 4 9]] Schur "
+              "[[ 11 0 0 ][ 0 1 0 ][ 0 0 2 ]] - NORM SWAP "
+              "[[ 0 0 1 ]"
+              " [ 0.4472135955 0.894427191 0 ]"
+              " [ 0.894427191 -0.4472135955 0 ]] - NORM + 1E-10 <", ENTER)
+        .expect("True");
+    step("Eigenvectors with isolated eigenvalues match HP50G")
+        .test(CLEAR,
+              "[[2 0 0][0 3 4][0 4 9]] EGV "
+              "[ 11 1 2 ] - NORM SWAP "
+              "[[ 0 0 1 ][ 0.5 1 0 ][ 1 -0.5 0 ]] - NORM + 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of triangular matrices")
+        .test(CLEAR, "[[1 2 3][0 4 5][0 0 6]] Schur", ENTER)
+        .want("[[ 1. 2. 3. ] [ 0. 4. 5. ] [ 0. 0. 6. ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]", 1000)
+        .test(CLEAR, "[[1 0 0][2 4 0][3 5 6]] Schur", ENTER)
+        .want("[[ 6. 5. 3. ] [ 0. 4. 2. ] [ 0. 0. 1. ]]", 1000)
+        .test(BSP)
+        .want("[[ 0 0 1 ] [ 0 1 0 ] [ 1 0 0 ]]", 1000);
+    step("Schur decomposition with an isolated eigenvalue in the middle")
+        .test(CLEAR,
+              "[[1 2 0 5][3 4 0 6][0 0 7 0][1 1 1 9]] DUP Schur → A Q T "
+              "« Q T * Q TRN * A - NORM 1E-18 < "
+              "T { 4 4 } GET 7 - ABS 1E-18 < AND »", ENTER)
+        .expect("True");
 
     step("Spectral radius of a symmetric matrix")
         .test(CLEAR,

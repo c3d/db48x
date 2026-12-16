@@ -2611,12 +2611,11 @@ static bool schur_iterations(const stack_matrix &h,
 
 static bool householder(const stack_matrix &w, const stack_matrix &u,
                         algebraic_r scale, bool rows,
-                        size_t m, size_t first, size_t last)
+                        size_t m, size_t n, size_t first, size_t last)
 // ----------------------------------------------------------------------------
 //   Apply the Householder reflector I - u·uᵀ/scale to rows or columns m..n-1
 // ----------------------------------------------------------------------------
 {
-    size_t n = w.rows;
     for (size_t j = first; j < last; j++)
     {
         cleaner     purge;
@@ -2642,21 +2641,75 @@ static bool householder(const stack_matrix &w, const stack_matrix &u,
 }
 
 
+static bool isolate_eigenvalues(const stack_matrix &h,
+                                const stack_matrix &q,
+                                size_t &lo, size_t &hi)
+// ----------------------------------------------------------------------------
+//   Permute a matrix to move isolated eigenvalues out of rows lo..hi
+// ----------------------------------------------------------------------------
+//   A row or column that is zero outside of the diagonal gives an eigenvalue.
+//   Like on the HP50G and in the LAPACK balancing step, such rows are moved
+//   to the bottom of the matrix, and such columns are moved to the left.
+//   The permutations are recorded in q.
+{
+    size_t n = h.rows;
+    lo = 0;
+    hi = n - 1;
+    for (uint columns = 0; columns < 2; columns++)
+    {
+        bool found = true;
+        while (found && lo < hi)
+        {
+            found = false;
+            for (size_t k = 0; !found && k <= hi - lo; k++)
+            {
+                size_t j = columns ? lo + k : hi - k;
+                found = true;
+                for (size_t i = lo; found && i <= hi; i++)
+                {
+                    algebraic_g x = columns ? h.get(i, j) : h.get(j, i);
+                    if (!x)
+                        return false;
+                    found = i == j || x->is_zero(false);
+                }
+                if (found)
+                {
+                    size_t t = columns ? lo++ : hi--;
+                    if (j != t)
+                    {
+                        for (size_t c = 0; c < n; c++)
+                            if (!rt.swap(h.base + ~echelon_index(j, c, n),
+                                         h.base + ~echelon_index(t, c, n)))
+                                return false;
+                        if (!swap_columns(h, j, t) || !swap_columns(q, j, t))
+                            return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+
 static bool real_hessenberg(const stack_matrix &h,
                             const stack_matrix &q,
-                            const stack_matrix &u)
+                            const stack_matrix &u,
+                            size_t lo, size_t hi)
 // ----------------------------------------------------------------------------
 //   Reduce a real matrix to upper Hessenberg form H, with A = Q·H·Qᵀ
 // ----------------------------------------------------------------------------
 //   This uses Householder reflectors with the same sign conventions as the
-//   EISPACK `orthes` routine, which gives the same results as the HP50G
+//   EISPACK `orthes` routine, which gives the same results as the HP50G.
+//   Only rows and columns lo..hi need to be reduced.
 {
     size_t      n    = h.rows;
+    size_t      end  = hi + 1;
     algebraic_g zero = +integer::make(0);
-    for (size_t m = 1; m + 1 < n; m++)
+    for (size_t m = lo + 1; m + 1 < end; m++)
     {
         algebraic_g scale = zero;
-        for (size_t i = m; i < n; i++)
+        for (size_t i = m; i < end; i++)
         {
             algebraic_g x = h.get(i, m - 1);
             scale = scale + x * x;
@@ -2675,13 +2728,13 @@ static bool real_hessenberg(const stack_matrix &h,
             g = zero - g;
         scale = scale - x * g;
         x = x - g;
-        if (!scale || !u.set(m, 0, x)                   ||
-            !householder(h, u, scale, true, m, m, n)    ||
-            !householder(h, u, scale, false, m, 0, n)   ||
-            !householder(q, u, scale, false, m, 0, n)   ||
+        if (!scale || !u.set(m, 0, x)                           ||
+            !householder(h, u, scale, true, m, end, m, n)       ||
+            !householder(h, u, scale, false, m, end, 0, end)    ||
+            !householder(q, u, scale, false, m, end, 0, n)      ||
             !h.set(m, m - 1, g))
             return false;
-        for (size_t i = m + 1; i < n; i++)
+        for (size_t i = m + 1; i < end; i++)
             if (!h.set(i, m - 1, zero))
                 return false;
     }
@@ -2720,7 +2773,8 @@ static bool reflect(const stack_matrix &w, size_t k, bool three, bool rows,
 }
 
 
-static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v)
+static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v,
+                                  size_t lo, size_t hi)
 // ----------------------------------------------------------------------------
 //   Francis double-shift QR iterations on a real Hessenberg matrix
 // ----------------------------------------------------------------------------
@@ -2729,9 +2783,11 @@ static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v)
 //   and v contains the orthogonal matrix Q such that A = Q·T·Qᵀ.
 //   This follows the classical EISPACK `hqr2` algorithm, except that pairs of
 //   real eigenvalues are ordered like on the HP50G.
+//   The iterations only apply to rows and columns low..hi.
 {
     int         nn      = int(h.rows);
-    int         n       = nn - 1;
+    int         low     = int(lo);
+    int         n       = int(hi);
     uint        iter    = 0;
     algebraic_g zero    = +integer::make(0);
     algebraic_g one     = +integer::make(1);
@@ -2741,14 +2797,14 @@ static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v)
     algebraic_g exshift = zero;
     algebraic_g p, q, r, s, w, x, y, z;
 
-    while (n >= 0)
+    while (n >= low)
     {
         if (rt.error() || program::interrupted())
             return false;
 
         // Look for a negligible subdiagonal element to split the problem
         int l = n;
-        while (l > 0)
+        while (l > low)
         {
             x = h.get(l - 1, l - 1);
             y = h.get(l, l);
@@ -2871,7 +2927,7 @@ static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v)
         {
             // Exceptional shift when we stagnate
             exshift = exshift + x;
-            if (!shift_diagonal(h, 0, n, x, false))
+            if (!shift_diagonal(h, low, n, x, false))
                 return false;
             x = h.get(n, n - 1);
             y = h.get(n - 1, n - 2);
@@ -3044,11 +3100,15 @@ schur_result array::schur(array_r a, schur_mode mode)
             stack_matrix q   = { n, n, 3 * nn + 2 * n };
             stack_matrix h   = { n, n, 4 * nn + 2 * n };
             algebraic_g  tol = matrix_tolerance(h);
+            size_t       lo  = 0;
+            size_t       hi  = n - 1;
             if (tol && tol->is_zero(false))
                 tol = +decimal::make(1, -large(Settings.Precision()));
             bool         ok  = tol &&
                 (real
-                 ? real_hessenberg(h, q, rot) && real_schur_iterations(h, q)
+                 ? (isolate_eigenvalues(h, q, lo, hi) &&
+                    real_hessenberg(h, q, rot, lo, hi) &&
+                    real_schur_iterations(h, q, lo, hi))
                  : hessenberg(h, q) && schur_iterations(h, q, rot));
 
             if (ok && mode == schur_mode::SCHUR)
