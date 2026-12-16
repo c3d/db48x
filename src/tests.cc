@@ -10851,6 +10851,140 @@ void tests::matrix_operations()
         .error("Bad argument type")
         .test(CLEAR, "'LDCHK' PURGE", ENTER).noerror();
 
+    step("GRAMSCHMIDT with the dot product, same values as HP50G")
+        .test(CLEAR,
+              "[[1 1 0][1 0 1][0 1 1]] « DOT » GRAMSCHMIDT "
+              "[[1 1 0][1 -1 2][-1 1 1]] "
+              "2 √ INV 1 RCI 6 √ INV 2 RCI 3 √ INV 3 RCI - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT gives an orthonormal basis")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] « → U V « U V DOT » » Orthonormalize "
+              "DUP TRN * 3 IDN - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "[[3 4][1 0]] « DOT » GRAMSCHMIDT", ENTER)
+        .want("[[ 0.6 0.8 ] [ 0.8 -0.6 ]]", 1000);
+    step("GRAMSCHMIDT with another inner product")
+        .test(CLEAR,
+              "[[1 0][1 1]] « → U V « U [[2 0][0 1]] V * DOT » » GRAMSCHMIDT "
+              "DUP [[2 0][0 1]] * SWAP TRN * 2 IDN - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT with fewer vectors than the dimension")
+        .test(CLEAR,
+              "[[1 1 1 1][1 2 3 4]] « DOT » GRAMSCHMIDT "
+              "DUP TRN * 2 IDN - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT errors")
+        .test(CLEAR, "[[1 2][2 4]] « DOT » GRAMSCHMIDT", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "{ [1 2] [3 4] } « DOT » GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] 5 GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] « DROP » GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] « DUP » GRAMSCHMIDT", ENTER)
+        .error("Invalid function")
+        .test(CLEAR, "« DOT » GRAMSCHMIDT", ENTER)
+        .error("Too few arguments");
+
+    step("ISOM on rotations and reflections of the plane, like HP50G")
+        .test(CLEAR, "DEG [[0 -1][1 0]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .expect("90 °")
+        .test(CLEAR, "[[0 1][1 0]] IsometryElements", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ -1 1 ]", 1000);
+    step("ISOM on rotations and reflections of space, like HP50G")
+        .test(CLEAR, "[[0 0 1][1 0 0][0 1 0]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ [ -1 -1 -1 ] -120. ° }", 1000)
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 -1]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ 0 0 -1 ]", 1000);
+    step("ISOM on special cases")
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 1]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ [ -1 0 0 ] 0 ° }", 1000)
+        .test(CLEAR, "[[-1 0 0][0 -1 0][0 0 1]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ [ 0 0 -1 ] 180 ° }", 1000)
+        .test(CLEAR, "[[0 -1 0][1 0 0][0 0 -1]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("{ [ 0 0 -1 ] -90 ° }", 1000);
+    step("ISOM with decimal values")
+        .test(CLEAR, "[[0.6 0.8][0.8 -0.6]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ -1. 2. ]", 1000)
+        .test(CLEAR, "[[0.6 -0.8][0.8 0.6]] ISOM DROP 4 3 ATAN2 - ABS", ENTER)
+        .expect("0 °");
+    step("ISOM errors")
+        .test(CLEAR, "[[1 2][3 4]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[a b][c d]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 0][0 1][0 0]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "4 IDN ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 ISOM", ENTER)
+        .error("Bad argument type");
+
+    step("MKISOM builds rotations and reflections of the plane")
+        .test(CLEAR, "90 1 MKISOM", ENTER)
+        .want("[[ 0 -1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR, "[-1 1] -1 MakeIsometry", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR, "[3 4] -1 MKISOM", ENTER)
+        .want("[[ ⁷/₂₅ -²⁴/₂₅ ] [ -²⁴/₂₅ -⁷/₂₅ ]]", 1000);
+    step("MKISOM builds rotations and reflections of space")
+        .test(CLEAR, "[0 0 -1] -1 MKISOM", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 -1 ]]", 1000)
+        .test(CLEAR, "{ [0 0 1] 90 } 1 MKISOM", ENTER)
+        .want("[[ 0 -1 0 ] [ 1 0 0 ] [ 0 0 1 ]]", 1000)
+        .test(CLEAR, "{ [0 0 1] 90 } -1 MKISOM", ENTER)
+        .want("[[ 0 -1 0 ] [ 1 0 0 ] [ 0 0 -1 ]]", 1000)
+        .test(CLEAR,
+              "{ [-1 -1 -1] -120 } 1 MKISOM "
+              "[[0 0 1][1 0 0][0 1 0]] - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("MKISOM is the reverse of ISOM")
+        .test(CLEAR,
+              "[[0.36 0.48 -0.8][-0.8 0.6 0][0.48 0.64 0.6]] "
+              "DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "{ [1 2 2] 30 } -1 MKISOM DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[1 2 3] -1 MKISOM DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("MKISOM with a symbolic angle")
+        .test(CLEAR, "'x' 1 MKISOM", ENTER)
+        .want("[[ 'cos x' '-sin x' ] [ 'sin x' 'cos x' ]]", 1000);
+    step("MKISOM errors")
+        .test(CLEAR, "[1 2 3] 1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "90 -1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ [1 2] 90 } 1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3 4] -1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "90 2 MKISOM", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "1 MKISOM", ENTER)
+        .error("Too few arguments");
+
     step("MMAP applies a program to the elements of a matrix")
         .test(CLEAR, "[[1 2][3 4]] « SQ » MMAP", ENTER)
         .want("[[ 1 4 ] [ 9 16 ]]", 1000)

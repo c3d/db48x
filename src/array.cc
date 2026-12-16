@@ -4927,6 +4927,353 @@ COMMAND_BODY(LDUP)
 }
 
 
+// ============================================================================
+//
+//   Gram-Schmidt orthonormalization and isometries
+//
+// ============================================================================
+
+static bool negligible(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Check if a value is zero, or small enough to be a rounding error
+// ----------------------------------------------------------------------------
+{
+    if (!x || x->is_zero(false))
+        return x;
+    algebraic_g eps = +decimal::make(1, 3 - large(Settings.Precision()));
+    return is_approximate(x) && smaller_magnitude(x, eps);
+}
+
+
+static algebraic_p inner_product(program_r prog, algebraic_r x, algebraic_r y)
+// ----------------------------------------------------------------------------
+//   Evaluate the program computing the inner product of two values
+// ----------------------------------------------------------------------------
+{
+    size_t depth = rt.depth();
+    if (!x || !y || !rt.push(+x) || !rt.push(+y) ||
+        program::run(+prog) != object::OK)
+        return nullptr;
+    if (rt.depth() != depth + 1)
+    {
+        rt.invalid_function_error();
+        return nullptr;
+    }
+    object_p result = rt.pop();
+    if (!result->is_extended_algebraic())
+    {
+        rt.type_error();
+        return nullptr;
+    }
+    return algebraic_p(result);
+}
+
+
+COMMAND_BODY(GRAMSCHMIDT)
+// ----------------------------------------------------------------------------
+//   Orthonormal basis for an inner product given as a program
+// ----------------------------------------------------------------------------
+//   The basis is a vector of values or a matrix with one vector per row.
+//   This uses the modified Gram-Schmidt process, where the projections are
+//   computed from the vector being reduced.
+{
+    object_p pobj = rt.stack(0);
+    object_p bobj = rt.stack(1);
+    if (!pobj || !bobj)
+        return ERROR;
+    program_g prog  = pobj->as_program();
+    array_g   basis = bobj->as<array>();
+    if (!prog || !basis)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t  depth  = rt.depth();
+    size_t  count  = basis->items();
+    array_g result = array_p(list::make(ID_array, nullptr, 0));
+    for (size_t i = 0; result && i < count; i++)
+    {
+        object_p    obj = basis->at(i);
+        algebraic_g w   = obj->is_extended_algebraic() ? algebraic_p(obj)
+                                                       : nullptr;
+        if (!w)
+            rt.type_error();
+        for (size_t j = 0; w && j < i; j++)
+        {
+            algebraic_g e = algebraic_p(result->at(j));
+            algebraic_g c = inner_product(prog, w, e);
+            w = w - e * c;
+        }
+        algebraic_g norm = inner_product(prog, w, w);
+        if (norm && negligible(norm))
+            rt.domain_error();
+        else
+            norm = sqrt::run(norm);
+        w = w / norm;
+        if (!w || rt.error() || program::interrupted())
+            result = nullptr;
+        else
+            result = result->append(+w);
+    }
+    if (rt.depth() > depth)
+        rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+struct isometry_data
+// ----------------------------------------------------------------------------
+//   Data to build the matrix of an isometry from its axis and angle
+// ----------------------------------------------------------------------------
+{
+    stack_matrix u;             // The three coordinates of the axis
+    algebraic_g  a;             // Factor for the identity, cos θ
+    algebraic_g  b;             // Factor for u·uᵀ, (det - cos θ) / ‖u‖²
+    algebraic_g  s;             // Factor for the cross-product, sin θ / ‖u‖
+};
+
+
+static object_p isometry_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of a·I + b·u·uᵀ + s·[u]×, which covers all isometries
+// ----------------------------------------------------------------------------
+//   Rotations use the Rodrigues formula, and reflections have a null angle.
+//   In two dimensions, we take the first two rows and columns, with an axis
+//   along z for rotations and in the plane for reflections.
+{
+    isometry_data *d  = (isometry_data *) data;
+    algebraic_g    ur = d->u.get(r, 0);
+    algebraic_g    uc = d->u.get(c, 0);
+    algebraic_g    x  = d->b * ur * uc;
+    if (r == c)
+        return x + d->a;
+    algebraic_g uk = d->u.get(3 - r - c, 0);
+    uk = uk * d->s;
+    return (c + 3 - r) % 3 == 1 ? x - uk : x + uk;
+}
+
+
+COMMAND_BODY(MKISOM)
+// ----------------------------------------------------------------------------
+//   Build the matrix of an isometry from its elements, the reverse of ISOM
+// ----------------------------------------------------------------------------
+//     Angle 1              Rotation in the plane
+//     [ Normal ] -1        Reflection in the plane or in space
+//     { [ Axis ] Angle } 1 Rotation in space, or rotation-reflection for -1
+{
+    object_p dobj = rt.stack(0);
+    object_g eobj = rt.stack(1);
+    if (!dobj || !eobj)
+        return ERROR;
+
+    algebraic_g det   = dobj->as_algebraic();
+    algebraic_g one   = integer::make(1);
+    algebraic_g zero  = integer::make(0);
+    algebraic_g angle;
+    object_g    axis  = eobj;
+    size_t      size  = 0;
+    size_t      n     = 3;
+    size_t      depth = rt.depth();
+    bool        direct = det && det->is_one(false);
+    array_g     result;
+    if (list_p l = eobj->as<list>())
+    {
+        axis = l->at(0);
+        if (object_p aobj = l->at(1))
+            angle = aobj->as_extended_algebraic();
+    }
+    else if (eobj->type() != ID_array)
+    {
+        axis = nullptr;
+        angle = eobj->as_extended_algebraic();
+        n = 2;
+    }
+    if (!det || (!direct && !(-det)->is_one(false)))
+    {
+        rt.value_error();
+    }
+    else if (axis ? (axis->type() != ID_array ||
+                     !array_p(+axis)->is_vector(&size, true) ||
+                     (angle ? size != 3 : direct || (size != 2 && size != 3)))
+                  : (!angle || !direct))
+    {
+        if (!rt.error())
+            rt.type_error();
+    }
+    else if (axis ? size == 3 || rt.push(+zero)
+                  : rt.push(+zero) && rt.push(+zero) && rt.push(+one))
+    {
+        isometry_data d    = { { 3, 1, 3 }, one, nullptr, zero };
+        algebraic_g   len2 = zero;
+        for (size_t i = 0; i < 3; i++)
+        {
+            algebraic_g x = d.u.get(i, 0);
+            len2 = len2 + x * x;
+        }
+        if (angle)
+        {
+            d.a = cos::run(angle);
+            d.s = sin::run(angle);
+            d.s = d.s / sqrt::run(len2);
+        }
+        else if (size == 2)
+        {
+            n = 2;
+        }
+        d.b = (det - d.a) / len2;
+        if (d.a && d.b && d.s)
+            result = array::build(n, n, isometry_item, &d);
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(ISOM)
+// ----------------------------------------------------------------------------
+//   Elements of an isometry given by a 2×2 or 3×3 matrix
+// ----------------------------------------------------------------------------
+//   Like on the HP50G, the last result is 1 for a direct isometry and -1 for an
+//   indirect isometry. The first result is the angle of a rotation in the
+//   plane, a list with the axis and the angle for a rotation in space, or a
+//   vector normal to the line or plane of a reflection.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+
+    // Check that the transpose of the matrix is its inverse
+    size_t      n = 0, cols = 0;
+    algebraic_g A = +a;
+    algebraic_g I, tr, det;
+    if (a->is_matrix(&n, &cols, false) && n == cols && (n == 2 || n == 3))
+    {
+        algebraic_g At  = +a->transpose();
+        I = +array::identity(n);
+        At = At * A - I;
+        At = At && At->type() == ID_array ? array_p(+At)->norm() : nullptr;
+        tr = matrix_trace(a);
+        det = a->determinant();
+        if (!At || !tr || !det || !negligible(At))
+        {
+            rt.clear_error();
+            n = 0;
+        }
+    }
+    else
+    {
+        n = 0;
+    }
+    if (!n)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t      depth  = rt.depth();
+    bool        direct = !det->is_negative(false);
+    algebraic_g sign   = integer::make(direct ? 1 : -1);
+    algebraic_g two    = integer::make(2);
+    algebraic_g zero   = integer::make(0);
+    object_g    result;
+    if (a->is_matrix(&n, &cols, true))
+    {
+        stack_matrix w = { n, n, n * n };
+        if (n == 2 && direct)
+        {
+            algebraic_g y = w.get(1, 0);
+            algebraic_g x = w.get(0, 0);
+            result = +atan2::evaluate(y, x);
+        }
+        else if (!direct && (n == 2 || negligible(tr - sign - two)))
+        {
+            // Reflection: The columns of A-I are multiples of the normal
+            size_t      col = 0;
+            algebraic_g scale;
+            for (col = 0; col < n; col++)
+            {
+                for (size_t r = 0; !scale && r < n; r++)
+                {
+                    algebraic_g x = w.get(r, col);
+                    if (r == col)
+                        x = x - sign * sign;
+                    if (x && !negligible(x))
+                        scale = abs::run(x);
+                }
+                if (scale)
+                    break;
+            }
+            for (size_t r = 0; scale && r < n; r++)
+            {
+                algebraic_g x = w.get(r, col);
+                if (r == col)
+                    x = x - sign * sign;
+                x = x / scale;
+                if (!x || !rt.push(+x))
+                    scale = nullptr;
+                w.base++;
+            }
+            if (scale)
+            {
+                stack_matrix v = { n, 1, n };
+                result = +array::build(n, 0, stack_matrix_item, &v);
+            }
+        }
+        else
+        {
+            // Rotation or rotation-reflection: The axis is in the kernel
+            // of A-det·I, or else it is given by the antisymmetric part
+            algebraic_g wv[3];
+            for (size_t i = 0; i < 3; i++)
+            {
+                algebraic_g x = w.get((i + 2) % 3, (i + 1) % 3);
+                algebraic_g y = w.get((i + 1) % 3, (i + 2) % 3);
+                wv[i] = x - y;
+            }
+            A = A - I * sign;
+            array_g  m    = A ? A->as<array>() : nullptr;
+            list_g   ker  = m ? subspace(m, true) : nullptr;
+            object_g axis = ker ? ker->at(0) : nullptr;
+            size_t   size = 0;
+            if (axis ? array_p(+axis)->is_vector(&size, true)
+                     : rt.push(+wv[0]) && rt.push(+wv[1]) && rt.push(+wv[2]))
+            {
+                stack_matrix u    = { 3, 1, 3 };
+                algebraic_g  dot  = zero;
+                algebraic_g  len2 = zero;
+                for (size_t i = 0; i < 3; i++)
+                {
+                    algebraic_g x = u.get(i, 0);
+                    dot  = dot + x * wv[i];
+                    len2 = len2 + x * x;
+                }
+                dot = dot / sqrt::run(len2);
+                tr = tr - sign;
+                algebraic_g angle = atan2::evaluate(dot, tr);
+                if (!axis)
+                    axis = +array::build(3, 0, stack_matrix_item, &u);
+                if (angle && axis)
+                {
+                    result = list::make(ID_list, nullptr, 0);
+                    result = list_p(+result)->append(+axis);
+                    if (result)
+                        result = list_p(+result)->append(+angle);
+                }
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result) && rt.push(+sign))
+        return OK;
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix

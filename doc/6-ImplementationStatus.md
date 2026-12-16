@@ -347,6 +347,7 @@ spellings.
 * `GetI` (`GetIteration`)
 * `GOr` (`GraphicOr`)
 * `Grad` (`Grads`)
+* `GRAMSCHMIDT` (`Orthonormalize`)
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -428,6 +429,7 @@ spellings.
 * `IOMenu`
 * `IP` (`IntegerPart`, `IntPart`)
 * `Isol` (`Isolate`)
+* `ISOM` (`IsometryElements`)
 * `IsPrime`
 * `JDN` (`JulianDayNumber`)
 * `JDN→` (`DateFromJulianDayNumber`)
@@ -514,6 +516,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ` (`MinData`, `ΣMin`)
 * `MixedFractions`
+* `MKISOM` (`MakeIsometry`)
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -1402,6 +1405,7 @@ spellings.
 * `GetI`
 * `GOr`
 * `Grad`
+* `GRAMSCHMIDT`
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -1483,6 +1487,7 @@ spellings.
 * `IOMenu`
 * `IP`
 * `Isol`
+* `ISOM`
 * `IsPrime`
 * `JDN`
 * `JDN→`
@@ -1569,6 +1574,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ`
 * `MixedFractions`
+* `MKISOM`
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -2457,6 +2463,7 @@ spellings.
 * `GetI`
 * `GOr`
 * `Grad`
+* `GRAMSCHMIDT`
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -2538,6 +2545,7 @@ spellings.
 * `IOMenu`
 * `IP`
 * `Isol`
+* `ISOM`
 * `IsPrime`
 * `JDN`
 * `JDN→`
@@ -2624,6 +2632,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ`
 * `MixedFractions`
+* `MKISOM`
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -3278,7 +3287,6 @@ implemented by the time the project reaches version 1.0.
 * `GBASIS`
 * `GCDMOD`
 * `GRAD`
-* `GRAMSCHMIDT`
 * `GRAPH`
 * `GREDUCE`
 * `GRIDMAP`
@@ -3303,7 +3311,6 @@ implemented by the time the project reaches version 1.0.
 * `INVMOD`
 * `IQUOT`
 * `IREMAINDER`
-* `ISOM`
 * `I→R`
 * `JORDAN`
 * `KEY`
@@ -3335,7 +3342,6 @@ implemented by the time the project reaches version 1.0.
 * `MINIT`
 * `MINR`
 * `MITM`
-* `MKISOM`
 * `MODSTO`
 * `MODULAR`
 * `MOLWT`

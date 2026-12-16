@@ -604,6 +604,30 @@ See also: `EGV`, `SVL`.
 
 ## GRAMSCHMIDT
 
+Orthonormal basis of a vector space for a given inner product, using the
+Gram-Schmidt process.
+
+The first argument is the basis, given as a matrix where each row is a vector,
+or as a vector of values. The second argument is a program computing the inner
+product: it takes two values and returns a number. The result has the same
+shape as the basis. Its vectors are orthogonal to one another, and their norm
+for the inner product is 1.
+
+`[ V₁ … Vₙ ]` `« Program »` → `[ E₁ … Eₙ ]`
+
+```rpl
+[[3 4][1 0]] « DOT » GRAMSCHMIDT
+@ Expecting [[ 0.6 0.8 ] [ 0.8 -0.6 ]]
+```
+
+The results are numerical, where an HP50G in exact mode returns expressions
+such as `1/√2`. If the vectors are not independent, the command reports an
+`Argument outside domain` error. The example of the HP50G with polynomials,
+where the inner product is an integral, requires a symbolic integration that
+`Integrate` does not perform.
+
+See also: `QRFactorization`, `BASIS`, `DOT`, `Norm`.
+
 
 ## HADAMARD
 
@@ -716,6 +740,40 @@ See also: `KER`, `BASIS`, `IBASIS`, `RANK`.
 
 
 ## ISOM
+
+Elements of an isometry of the plane or of space, given by a `2×2` or `3×3`
+orthogonal matrix.
+
+Like on the HP50G, the command returns two values. The last one is 1 for a
+direct isometry, which preserves orientation, and -1 for an indirect one. The
+first one depends on the kind of isometry:
+
+* For a rotation of the plane, the angle of the rotation.
+* For a rotation of space, a list `{ Axis Angle }` containing a vector along
+  the axis of the rotation, and the angle around that vector.
+* For a reflection, a vector normal to the line or plane of the reflection.
+* For the other indirect isometries of space, a list `{ Axis Angle }` for a
+  rotation followed by a reflection in the plane normal to its axis.
+
+The angle is in the current angle mode. If the matrix is not orthogonal, the
+command reports a `Bad argument type` error like the HP50G.
+
+`A` → `Elements` `Sign`
+
+```rpl
+DEG [[0 -1][1 0]] ISOM DROP
+@ Expecting 90 °
+```
+
+```rpl
+[[0 1][1 0]] ISOM DROP
+@ Expecting [ -1 1 ]
+```
+
+The angles are numerical, where an HP50G in exact mode returns expressions
+such as `2·π/3`.
+
+See also: `MKISOM`, `DET`, `EGV`.
 
 
 ## JORDAN
@@ -845,6 +903,33 @@ See also: `DET`, `INV`, `TRACE`, `EGVL`, `Schur`.
 
 
 ## MKISOM
+
+Build the matrix of an isometry of the plane or of space from its elements.
+This is the reverse of `ISOM`, and it takes the same two values:
+
+* An angle and 1 for a rotation of the plane.
+* A list `{ Axis Angle }` and 1 for a rotation of space around a vector.
+* A vector with two or three coordinates and -1 for the reflection in the line
+  or plane normal to that vector.
+* A list `{ Axis Angle }` and -1 for a rotation of space followed by the
+  reflection in the plane normal to its axis.
+
+The angle is in the current angle mode, unless it has a unit. The vectors do
+not need to be normalized.
+
+`Elements` `Sign` → `A`
+
+```rpl
+DEG 90 1 MKISOM
+@ Expecting [[ 0 -1 ] [ 1 0 ]]
+```
+
+```rpl
+[3 4] -1 MKISOM
+@ Expecting [[ ⁷/₂₅ -²⁴/₂₅ ] [ -²⁴/₂₅ -⁷/₂₅ ]]
+```
+
+See also: `ISOM`, `IdentityMatrix`, `Cross`.
 
 
 ## PMINI

@@ -461,7 +461,7 @@ Access: [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F6; [ModesMenu](#mo
 
 Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmenu-reference) F5; [VectorMenu](#vectormenu) 🟨 F6
 
-*4 pages · 55 items total*
+*4 pages · 58 items total*
 
 **Page 1**
 
@@ -491,7 +491,7 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-|   |   |   |   |   |   |
+| [GramSch](#gramschmidt) | [Isom](#isom) | [MkIsom](#mkisom) |   |   |   |
 | [Basis](#basis) | [IBasis](#ibasis) | [PMini](#pmini) | [Sylvest](#sylvester) | [LDUP](#ldup) | ◀ |
 | [RCI](#rci) | [RCIJ](#rcij) | [MAD](#mad) | [Ker](#ker) | [Image](#image) | ▶ |
 

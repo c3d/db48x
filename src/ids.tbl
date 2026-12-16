@@ -503,6 +503,9 @@ NAMED(IBASIS,   "VectorSpaceIntersection")
 NAMED(PMINI,    "MinimalPolynomial")
 NAMED(SYLVESTER, "SylvesterDiagonalization")
 NAMED(LDUP,     "FractionFreeLU")
+NAMED(GRAMSCHMIDT, "Orthonormalize")
+NAMED(ISOM,     "IsometryElements")
+NAMED(MKISOM,   "MakeIsometry")
 
 
 
