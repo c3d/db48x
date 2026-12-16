@@ -753,7 +753,8 @@ Returns `L`, `Q`, and a permutation matrix `P` such that `P·A = L·Q`.
 matrix. The implementation uses Householder reflections with row pivoting:
 like on the HP50G, at each step, the remaining row with the largest norm is
 selected, so that the diagonal of `L` has decreasing magnitude.
-The matrix must be real and numerical.
+The matrix must be numerical. For a complex matrix, `Q` is unitary, and like
+on the HP50G, the diagonal of `L` is real.
 
 `A` → `L` `Q` `P`
 
@@ -780,7 +781,7 @@ Minimum norm least squares solution of the linear system `A·X=B`.
 
 Like on the HP50G, the arguments are `B` then `A`. The implementation uses
 the singular value decomposition given by `SVD` to compute the pseudo-inverse
-of `A`. The arrays must be real and numerical.
+of `A`. The arrays must be numerical, and can be real or complex.
 
 `B` `A` → `X`
 
@@ -877,7 +878,8 @@ Returns `Q`, `R`, and a permutation matrix `P` such that `A·P = Q·R`.
 matrix. The implementation uses Householder reflections with column pivoting:
 like on the HP50G, at each step, the remaining column with the largest norm is
 selected, so that the diagonal of `R` has decreasing magnitude.
-The matrix must be real and numerical.
+The matrix must be numerical. For a complex matrix, `Q` is unitary, and like
+on the HP50G, the diagonal of `R` is real.
 
 Unlike on the HP50G, this command cannot be spelled `QR`, because `qr` is the
 name of a variable in the heat transfer equations of the equation library.
@@ -899,7 +901,8 @@ Rank of a matrix `A`, which is the number of its singular values that are not
 negligible for the current `Precision`.
 
 Like on the HP50G, the rank is computed numerically, so the matrix must be
-real and numerical.
+numerical. It can be real or complex. The rank of `[[1 ⅈ][ⅈ -1]]` is 1, while
+an HP50G in exact mode reports 2 for that matrix.
 
 `A` → `Rank`
 
@@ -1154,13 +1157,14 @@ See also: `EGVL`, `Schur`, `COND`, `Norm`.
 
 ## SVD
 
-Singular value decomposition of an `m×n` real matrix `A`.
+Singular value decomposition of an `m×n` real or complex matrix `A`.
 
 Returns `U`, `V` and `S` such that `A = U·diag(S)·V`. `U` is an `m×m`
 orthogonal matrix, `V` is an `n×n` orthogonal matrix, and `S` is a vector
 containing the singular values in decreasing order. Like on the HP50G, `V`
 is the matrix that is often written `Vᵀ` in textbooks. To rebuild `A`, the
 vector `S` must be turned into an `m×n` matrix using `FromDiagonal`.
+For a complex matrix, `U` and `V` are unitary and `S` is real.
 
 The implementation uses the one-sided Jacobi method.
 
@@ -1176,7 +1180,7 @@ See also: `SVL`, `EGV`, `QRFactorization`, `FromDiagonal`.
 
 ## SVL
 
-Singular values of an `m×n` real matrix `A`.
+Singular values of an `m×n` real or complex matrix `A`.
 
 Returns a vector containing the singular values in decreasing order.
 

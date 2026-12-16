@@ -9284,10 +9284,10 @@ void tests::matrix_factorizations()
     step("QR on zero matrix")
         .test(CLEAR, "[[0 0][0 0]] QRFactorization DROP2", ENTER)
         .want("[[ 1 0 ] [ 0 1 ]]", 1000);
-    step("QR rejects symbolic and complex matrices")
+    step("QR rejects symbolic matrices")
         .test(CLEAR, "[[a b][c d]] QRFactorization", ENTER)
         .error("Bad argument type")
-        .test(CLEAR, "[[1 2][3 ⅈ]] QRFactorization", ENTER)
+        .test(CLEAR, "[[1 2][3 a]] QRFactorization", ENTER)
         .error("Bad argument type");
     step("QR rejects vectors")
         .test(CLEAR, "[1 2 3] QRFactorization", ENTER)
@@ -10139,19 +10139,67 @@ void tests::matrix_coverage()
     step("Condition number of a complex matrix")
         .test(CLEAR, "[[1 ⅈ][2 3]] COND 20 13 √ / - ABS 1E-20 <", ENTER)
         .expect("True");
-    step("Complex matrices are rejected by real-only commands")
-        .test(CLEAR, "[[1 ⅈ][2 3]] QRFactorization", ENTER)
-        .error("Bad argument type")
-        .test(CLEAR, "[[1 ⅈ][2 3]] LQ", ENTER)
-        .error("Bad argument type")
-        .test(CLEAR, "[[1 ⅈ][2 3]] SVD", ENTER)
-        .error("Bad argument type")
+    step("QR of a complex matrix, real diagonal in R like HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < "
+              "Q DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "R { 1 1 } GET 10 √ + ABS 1E-20 < AND "
+              "R { 2 2 } GET 1.3 √ - ABS 1E-20 < AND "
+              "R { 2 1 } GET 0 SAME AND "
+              "P [[0 1][1 0]] SAME AND »", ENTER)
+        .expect("True");
+    step("QR of a tall complex matrix")
+        .test(CLEAR,
+              "[[1+ⅈ 2][3 ⅈ][1 1]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < "
+              "Q DUP TRN * 3 IDN - NORM 1E-18 < AND "
+              "R { 1 1 } GET 12 √ + ABS 1E-20 < AND "
+              "R { 2 2 } GET IM 0 SAME AND "
+              "P 2 IDN SAME AND »", ENTER)
+        .expect("True");
+    step("LQ of a complex matrix, real diagonal in L like HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP LQ → A L Q P "
+              "« P A * L Q * - NORM 1E-18 < "
+              "Q DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "L { 1 1 } GET 13 √ + ABS 1E-20 < AND "
+              "L { 2 2 } GET 1 - ABS 1E-20 < AND "
+              "L { 1 2 } GET 0 SAME AND »", ENTER)
+        .expect("True");
+    step("SVD of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP SVD → A U V S "
+              "« U S 2 Diag→ * V * A - NORM 1E-18 < "
+              "U DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "V DUP TRN * 2 IDN - NORM 1E-18 < AND »", ENTER)
+        .expect("True");
+    step("Singular values and spectral norm of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] SVL 2 GET "
+              "0.961003007808532969743 - ABS 1E-19 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] SNRM "
+              "3.75186263327736357037 - ABS 1E-19 <", ENTER)
+        .expect("True");
+    step("Rank of complex matrices")
         .test(CLEAR, "[[1 ⅈ][2 3]] RANK", ENTER)
-        .error("Bad argument type")
-        .test(CLEAR, "[[1 ⅈ][2 3]] SNRM", ENTER)
-        .error("Bad argument type")
-        .test(CLEAR, "[1 2] [[1 ⅈ][2 3]] LSQ", ENTER)
-        .error("Bad argument type");
+        .expect("2")
+        .test(CLEAR, "[[1 ⅈ][ⅈ -1]] RANK", ENTER)
+        .expect("1")
+        .test(CLEAR, "[[1 ⅈ 2][ⅈ -1 2ⅈ][2 2ⅈ 4]] RANK", ENTER)
+        .expect("1");
+    step("Least squares with a complex matrix, same values as HP50G")
+        .test(CLEAR,
+              "[1+ⅈ 2 3] [[1 ⅈ][2 3][ⅈ 1]] LSQ "
+              "[ 5+16ⅈ -30-6ⅈ ] 30 / + NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("Minimum norm solution with a complex matrix")
+        .test(CLEAR,
+              "[1 2] [[1 ⅈ 1][2 3 ⅈ]] LSQ "
+              "[ 9 4-2ⅈ 6-4ⅈ ] 17 / - NORM 1E-20 <", ENTER)
+        .expect("True");
 
     // The following cases give the same values as an HP50G, but in a
     // different order or with different signs, because these depend on

@@ -1768,12 +1768,14 @@ struct stack_line
 
 
 static algebraic_p line_dot(const stack_line &a, const stack_line &b,
-                            size_t count, bool real = false)
+                            size_t count, bool hermitian = false)
 // ----------------------------------------------------------------------------
 //   Dot product of the first elements of two lines
 // ----------------------------------------------------------------------------
 //   This is shared by all algorithms that need a norm or a projection.
-//   When `real` is set, emit a type error for values that are not real.
+//   When `hermitian` is set, this is the Hermitian product, where the values
+//   of the first line are conjugated, and we emit a type error for values
+//   that are neither real nor complex.
 {
     cleaner     purge;
     algebraic_g sum;
@@ -1783,10 +1785,17 @@ static algebraic_p line_dot(const stack_line &a, const stack_line &b,
         algebraic_g y = b.get(i);
         if (!x || !y)
             return nullptr;
-        if (real && !x->is_real())
+        if (hermitian)
         {
-            rt.type_error();
-            return nullptr;
+            if (x->is_complex())
+            {
+                x = conj::run(x);
+            }
+            else if (!x->is_real())
+            {
+                rt.type_error();
+                return nullptr;
+            }
         }
         x = x * y;
         sum = sum ? sum + x : x;
@@ -1800,17 +1809,21 @@ static algebraic_p line_dot(const stack_line &a, const stack_line &b,
 
 
 static bool line_subtract(const stack_line &x, algebraic_r scale,
-                          const stack_line &u, size_t count)
+                          const stack_line &u, size_t count,
+                          bool hermitian = false)
 // ----------------------------------------------------------------------------
 //   Compute x = x - scale·u for the first elements of two lines
 // ----------------------------------------------------------------------------
-//   This is shared by all Householder reflections
+//   This is shared by all Householder reflections.
+//   When `hermitian` is set, the values of u are conjugated.
 {
     for (size_t i = 0; i < count; i++)
     {
         cleaner     purge;
         algebraic_g xi = x.get(i);
         algebraic_g ui = u.get(i);
+        if (hermitian && ui && ui->is_complex())
+            ui = conj::run(ui);
         xi = xi - scale * ui;
         xi = purge(xi);
         if (!x.set(i, xi))
@@ -1824,10 +1837,12 @@ static bool reflect(const stack_matrix &w, bool rows,
                     size_t pos, size_t count,
                     const stack_line &a, const stack_line &b,
                     algebraic_r divisor, bool twice,
-                    size_t first, size_t last)
+                    size_t first, size_t last, bool hermitian = false)
 // ----------------------------------------------------------------------------
 //   Apply the reflector I - b·aᵀ·factor to `count` rows or columns of w
 // ----------------------------------------------------------------------------
+//   When `hermitian` is set, the reflector is I - b·aᴴ·factor for columns
+//   and I - bᴴ·a·factor for rows, as required for complex matrices.
 //   For each line x across rows or columns pos..pos+count-1, computes
 //   p = factor·(a·x) and then x = x - p·b. The factor is 2/divisor if `twice`
 //   is set, 1/divisor if there is a divisor, and 1 otherwise.
@@ -1837,7 +1852,7 @@ static bool reflect(const stack_matrix &w, bool rows,
     for (size_t j = first; j < last; j++)
     {
         stack_line  x = { w, !rows, j, pos };
-        algebraic_g p = line_dot(a, x, count);
+        algebraic_g p = line_dot(a, x, count, hermitian && rows);
         if (twice)
         {
             algebraic_g two = +integer::make(2);
@@ -1845,10 +1860,21 @@ static bool reflect(const stack_matrix &w, bool rows,
         }
         if (divisor)
             p = p / divisor;
-        if (!p || !line_subtract(x, p, b, count))
+        if (!p || !line_subtract(x, p, b, count, hermitian && !rows))
             return false;
     }
     return true;
+}
+
+
+static algebraic_p real_part(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Real part of the result of a Hermitian product
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_complex())
+        return re::run(x);
+    return x;
 }
 
 
@@ -1860,8 +1886,8 @@ static bool householder_step(const stack_matrix &r,
 //   Apply one Householder reflection to zero column k below the diagonal
 // ----------------------------------------------------------------------------
 //   With x the column k of R from row k down, we build v = x - α·e1,
-//   where α = -sign(x1)·‖x‖, and apply H = I - 2·v·vᵀ/(vᵀ·v) to get
-//   R ← H·R and Q ← Q·H
+//   where α = -sign(Re(x1))·‖x‖, and apply H = I - 2·v·vᵀ/(vᵀ·v) to get
+//   R ← Hᴴ·R and Q ← Q·H. When x1 is complex, H is not Hermitian.
 {
     size_t      m     = r.rows;
     size_t      n     = r.cols;
@@ -1871,14 +1897,7 @@ static bool householder_step(const stack_matrix &r,
     for (size_t i = k; i < m; i++)
     {
         algebraic_g x = r.get(i, k);
-        if (!x)
-            return false;
-        if (!x->is_real())
-        {
-            rt.type_error();
-            return false;
-        }
-        if (!v.set(i - k, 0, x))
+        if (!x || !v.set(i - k, 0, x))
             return false;
     }
 
@@ -1886,7 +1905,7 @@ static bool householder_step(const stack_matrix &r,
     size_t      count = m - k;
     stack_line  vl    = { v, false, 0, 0 };
     stack_line  rk    = { r, false, k, k };
-    algebraic_g norm2 = line_dot(rk, vl, count);
+    algebraic_g norm2 = real_part(line_dot(rk, vl, count, true));
     if (!norm2)
         return false;
     if (norm2->is_zero(false))
@@ -1895,24 +1914,46 @@ static bool householder_step(const stack_matrix &r,
     algebraic_g xk    = v.get(0, 0);
     if (!alpha || !xk)
         return false;
-    if (!xk->is_negative(false))
+    bool        cplx  = xk->is_complex();
+    algebraic_g xre   = real_part(xk);
+    if (!xre)
+        return false;
+    if (!xre->is_negative(false))
         alpha = zero - alpha;
 
-    // Compute v = x - α·e1 and vᵀ·v
+    // Compute v = x - α·e1
     xk = xk - alpha;
     if (!v.set(0, 0, xk))
         return false;
-    algebraic_g vnorm2 = line_dot(vl, vl, count);
-    if (!vnorm2)
-        return false;
-    if (vnorm2->is_zero(false))
-        return true;
 
     // Update the remaining columns of R and accumulate the reflection in Q
-    if (!reflect(r, true, k, count, vl, vl, vnorm2, true, k + 1, n) ||
-        !reflect(q, false, k, count, vl, vl, vnorm2, true, 0, m)    ||
-        program::interrupted())
-        return false;
+    if (cplx)
+    {
+        // Like LAPACK and the HP50G, use Hᴴ = I - v·vᴴ/(α·(α-x1)) so that
+        // the diagonal of R is real, which makes H unitary but not Hermitian
+        algebraic_g dr = (zero - alpha) * xk;
+        algebraic_g dq = conj::run(dr);
+        if (!dr || !dq)
+            return false;
+        if (dr->is_zero(false))
+            return true;
+        if (!reflect(r, true, k, count, vl, vl, dr, false, k + 1, n, true) ||
+            !reflect(q, false, k, count, vl, vl, dq, false, 0, m, true)    ||
+            program::interrupted())
+            return false;
+    }
+    else
+    {
+        algebraic_g vnorm2 = real_part(line_dot(vl, vl, count, true));
+        if (!vnorm2)
+            return false;
+        if (vnorm2->is_zero(false))
+            return true;
+        if (!reflect(r, true, k, count, vl, vl, vnorm2, true, k + 1, n, true) ||
+            !reflect(q, false, k, count, vl, vl, vnorm2, true, 0, m, true)    ||
+            program::interrupted())
+            return false;
+    }
 
     // Column k of R is now α followed by zeroes
     if (!r.set(k, k, alpha))
@@ -1945,11 +1986,11 @@ static bool pivot_column(const stack_matrix &r, size_t k, size_t *perm)
     size_t      best = k;
     size_t      rows = r.rows - k;
     stack_line  lk   = { r, false, k, k };
-    algebraic_g top  = line_dot(lk, lk, rows, true);
+    algebraic_g top  = real_part(line_dot(lk, lk, rows, true));
     for (size_t j = k + 1; top && j < r.cols; j++)
     {
         stack_line  lj   = { r, false, j, k };
-        algebraic_g norm = line_dot(lj, lj, rows, true);
+        algebraic_g norm = real_part(line_dot(lj, lj, rows, true));
         if (!norm)
             return false;
         if (algebraic::compare(top, norm) < 0)
@@ -1991,14 +2032,26 @@ static object_p permutation_item(size_t, size_t, size_t r, size_t c, void *data)
 }
 
 
+static array_p conjugate_transpose(array_r a)
+// ----------------------------------------------------------------------------
+//   Transpose a matrix, conjugating its elements
+// ----------------------------------------------------------------------------
+{
+    algebraic_g t = +a->transpose();
+    return array_p(conj::evaluate(t));
+}
+
+
 qr_result array::qr_factorization(array_r a, bool lq)
 // ----------------------------------------------------------------------------
 //   QR factorization using Householder reflections with column pivoting
 // ----------------------------------------------------------------------------
 //   For QR, we return Q, R and P such that A·P = Q·R, where Q is an m×m
-//   orthogonal matrix and R is an m×n upper-triangular (trapezoidal) matrix.
+//   orthogonal (unitary) matrix and R is an m×n upper-triangular matrix.
 //   For LQ, we return L, Q and P such that P·A = L·Q, which is obtained by
-//   transposing the QR factorization of the transpose of A.
+//   transposing the QR factorization of the conjugate transpose of A.
+//   For complex matrices, the reflections are those of LAPACK, so that the
+//   diagonal of R is real like on the HP50G.
 //   Like on the HP50G, at each step, we select the remaining column with the
 //   largest norm, so that the diagonal of R has decreasing magnitude, and
 //   we also apply a reflection to the last diagonal element.
@@ -2007,7 +2060,7 @@ qr_result array::qr_factorization(array_r a, bool lq)
     size_t    m     = 0;
     size_t    n     = 0;
     size_t    depth = rt.depth();
-    array_g   src   = lq ? a->transpose() : +a;
+    array_g   src   = lq ? conjugate_transpose(a) : +a;
 
     if (!src)
         return result;
@@ -2041,8 +2094,8 @@ qr_result array::qr_factorization(array_r a, bool lq)
             array_g P = build(n, n, permutation_item, &ctx);
             if (lq && Q && R)
             {
-                Q = Q->transpose();
-                R = R->transpose();
+                Q = conjugate_transpose(Q);
+                R = conjugate_transpose(R);
             }
             if (Q && R && P)
             {
@@ -2275,7 +2328,7 @@ static bool load_real_matrix(array_r a, size_t &rows, size_t &cols)
     {
         object_p obj = rt.stack(i);
         algebraic_g x = obj ? obj->as_algebraic() : nullptr;
-        if (!x || !x->is_real())
+        if (!x || !(x->is_real() || x->is_complex()))
         {
             rt.type_error();
             return false;
@@ -2293,7 +2346,7 @@ static algebraic_p matrix_tolerance(const stack_matrix &w)
 // ----------------------------------------------------------------------------
 {
     stack_line  all = { w, true, 0, 0 };
-    algebraic_g sum = line_dot(all, all, w.rows * w.cols);
+    algebraic_g sum = real_part(line_dot(all, all, w.rows * w.cols, true));
     algebraic_g eps = +decimal::make(1, 2 - large(Settings.Precision()));
     sum = sqrt::run(sum) * eps;
     return sum;
@@ -3350,9 +3403,9 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
             {
                 stack_line  gp    = { g, false, p, 0 };
                 stack_line  gq    = { g, false, q, 0 };
-                algebraic_g alpha = line_dot(gp, gp, g.rows);
-                algebraic_g beta  = line_dot(gq, gq, g.rows);
-                algebraic_g gamma = line_dot(gp, gq, g.rows);
+                algebraic_g alpha = real_part(line_dot(gp, gp, g.rows, true));
+                algebraic_g beta  = real_part(line_dot(gq, gq, g.rows, true));
+                algebraic_g gamma = line_dot(gp, gq, g.rows, true);
                 if (!alpha || !beta || !gamma || program::interrupted())
                     return false;
                 algebraic_g limit = sqrt::run(alpha * beta) * eps;
@@ -3362,14 +3415,30 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
                     continue;
                 rotations = true;
 
+                // For a complex matrix, rotate column q by the phase of
+                // the Hermitian product to get back to a real rotation
+                algebraic_g phase;
+                if (gamma->is_complex())
+                {
+                    phase = abs::run(gamma);
+                    algebraic_g tmp = conjugate(gamma) / phase;
+                    gamma = phase;
+                    phase = tmp;
+                }
                 algebraic_g zeta = (beta - alpha) / (two * gamma);
                 algebraic_g c, s;
                 if (!zeta || !jacobi_rotation(zeta, c, s))
                     return false;
                 algebraic_g ms = +integer::make(0);
+                algebraic_g cq = c;
                 ms = ms - s;
-                if (!combine(g, p, q, c, ms, s, c, false, 0, g.rows) ||
-                    !combine(v, p, q, c, ms, s, c, false, 0, v.rows))
+                if (phase)
+                {
+                    ms = ms * phase;
+                    cq = cq * phase;
+                }
+                if (!combine(g, p, q, c, ms, s, cq, false, 0, g.rows) ||
+                    !combine(v, p, q, c, ms, s, cq, false, 0, v.rows))
                     return false;
             }
         }
@@ -3416,7 +3485,11 @@ static object_p completion_item(size_t, size_t, size_t r, size_t c, void *data)
     if (x && c < n)
     {
         algebraic_g d = ctx->r.get(c, c);
-        if (d && d->is_negative(false))
+        if (d && d->is_complex() && !d->is_zero(false))
+        {
+            x = x * d;
+        }
+        else if (d && d->is_negative(false))
         {
             d = +integer::make(0);
             x = d - x;
@@ -3485,7 +3558,7 @@ svd_result array::svd(array_r a, bool vectors)
         for (size_t j = 0; ok && j < n; j++)
         {
             stack_line  gj    = { g, false, j, 0 };
-            algebraic_g sigma = line_dot(gj, gj, g.rows);
+            algebraic_g sigma = real_part(line_dot(gj, gj, g.rows, true));
             sigma = sqrt::run(sigma);
             ok = s.set(0, j, sigma);
         }
@@ -3543,6 +3616,8 @@ svd_result array::svd(array_r a, bool vectors)
             {
                 u1 = build(m, n, stack_matrix_item, &g);
                 vt = build(n, n, transposed_item, &v);
+                if (vt)
+                    vt = array_p(conj::evaluate(+vt));
             }
         }
     }
@@ -3758,8 +3833,8 @@ COMMAND_BODY(LSQ)
     svd_result r = array::svd(a, true);
     if (!r.U || !r.V || !r.S)
         return ERROR;
-    array_g     ut = r.U->transpose();
-    array_g     vt = r.V->transpose();
+    array_g     ut = conjugate_transpose(r.U);
+    array_g     vt = conjugate_transpose(r.V);
     array_g     sp = array::build(n, m, pseudo_inverse_item, &r.S);
     algebraic_g x  = +b;
     algebraic_g f  = +ut;
