@@ -4089,17 +4089,19 @@ static object::result row_operation_command(bool add)
     size_t  depth = rt.depth();
     size_t  rows = 0, cols = 0;
     array_g result;
-    if (m->is_matrix(&rows, &cols, true))
+    if (m->is_matrix_or_vector(&rows, &cols, true))
     {
+        // Like on the HP50G, the components of a vector are its rows
+        size_t width = cols ? cols : 1;
         if (!target || target > rows || !source || source > rows)
         {
-            rt.index_error();
+            rt.value_error();
         }
         else
         {
             row_operation op =
             {
-                { rows, cols, rows * cols }, { 0, 0, 0 },
+                { rows, width, rows * width }, { 0, 0, 0 },
                 add ? source - 1 : ~size_t(0), target - 1, factor
             };
             result = array::build(rows, cols, row_operation_item, &op);
@@ -4164,7 +4166,13 @@ COMMAND_BODY(RDM)
         return ERROR;
     }
 
+    // Like on the HP50G, the dimensions must be given as a list
     size_t rows = 0, cols = 0;
+    if (!dims->is_array_or_list())
+    {
+        rt.type_error();
+        return ERROR;
+    }
     if (!array::size_from_object(&rows, &cols, dims))
         return ERROR;
     if (!rows)
@@ -4282,6 +4290,16 @@ static void add_term(algebraic_g &poly,
 }
 
 
+static object_p fill_item(size_t, size_t, size_t, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Fill an array with the same value
+// ----------------------------------------------------------------------------
+{
+    algebraic_g *value = (algebraic_g *) data;
+    return +*value;
+}
+
+
 COMMAND_BODY(MAD)
 // ----------------------------------------------------------------------------
 //   Determinant, inverse, adjoint coefficients and characteristic polynomial
@@ -4294,6 +4312,8 @@ COMMAND_BODY(MAD)
 //   The characteristic polynomial is xⁿ + c[1]·xⁿ⁻¹ + ... + c[n],
 //   the determinant is (-1)ⁿ·c[n] and the inverse is -M[n] / c[n].
 //   The matrices M[k] are the coefficients of the adjoint of x·I - A.
+//   Like on the HP50G, a singular matrix is not an error: the determinant is
+//   zero and the inverse is filled with infinities.
 {
     array_g a = array_argument();
     if (!a)
@@ -4339,7 +4359,15 @@ COMMAND_BODY(MAD)
         else
         {
             det = (n & 1) ? -c : c;
-            inv = M / -c;
+            if (c->is_zero(false))
+            {
+                algebraic_g inf = rt.infinity(false);
+                inv = +array::build(n, n, fill_item, &inf);
+            }
+            else
+            {
+                inv = M / -c;
+            }
         }
         if (program::interrupted())
             return ERROR;

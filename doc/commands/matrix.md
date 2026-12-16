@@ -825,8 +825,8 @@ command returns four values:
   algebra variable, which is `x` by default.
 
 The computation uses the Faddeev-LeVerrier algorithm. With integer, fraction or
-symbolic values, the results are exact. If the matrix is singular, it has no
-inverse, and the command reports a `Divide by zero` error.
+symbolic values, the results are exact. Like on the HP50G, a singular matrix
+is not an error: the determinant is zero and the inverse is filled with `∞`.
 
 `A` → `Det` `A⁻¹` `{ M₁ … Mₙ }` `P`
 
@@ -925,7 +925,8 @@ Multiply a row of a matrix by a constant.
 
 The command takes a matrix, a factor and a row number, and returns the matrix
 where the given row was multiplied by the factor. This is one of the elementary
-row operations used in Gaussian elimination.
+row operations used in Gaussian elimination. Like on the HP50G, the command
+also accepts a vector, and multiplies one of its components.
 
 `A` `Factor` `Row` → `B`
 
@@ -960,9 +961,8 @@ See also: `RCI`, `RSWP`, `REF`, `RREF`.
 
 Change the dimensions of an array.
 
-The command takes an array and its new dimensions, given either as a list
-`{ n }` or a number `n` for a vector, or as a list `{ rows columns }` for a
-matrix. The elements are taken from the original array in row order. If the new
+The command takes an array and its new dimensions, given as a list `{ n }`
+for a vector, or as a list `{ rows columns }` for a matrix. The elements are taken from the original array in row order. If the new
 array is larger, it is filled with zeroes. If it is smaller, the remaining
 elements are dropped.
 
