@@ -649,7 +649,8 @@ Basis of the intersection of two vector spaces.
 Each of the two arguments describes a vector space as a list of vectors, or as
 a matrix where each row is a vector. The result is a list of vectors forming a
 basis of the space of vectors that belong to both. It is an empty list when
-the two spaces only share the null vector.
+the two spaces only share the null vector, a case where an HP50G returns
+nothing.
 
 `{ U₁ … Uₙ }` `{ V₁ … Vₘ }` → `{ B₁ … Bₖ }`
 
@@ -858,6 +859,10 @@ when all the eigenvalues are distinct.
 
 The result is an expression of the current algebra variable, which is `x` by
 default. With integer, fraction or symbolic values, the result is exact.
+
+An HP50G returns a matrix showing the steps of the computation instead, where
+the minimal polynomial is the last element of the first row that only contains
+zeroes before it.
 
 `A` → `P`
 
@@ -1207,13 +1212,22 @@ are positive, the matrix is positive definite.
 With integer, fraction or symbolic values, the result is exact. For a complex
 hermitian matrix, the result is such that `A = Pᴴ·diag(D)·P`. If the matrix is
 not symmetric (or not hermitian when it is complex), the command reports an
-`Argument outside domain` error.
+`Argument outside domain` error, where an HP50G reports `Non-symmetric matrix`.
+
+Like on the HP50G, the result is obtained by completing the squares: each row
+of `P` except the last one is the linear form being squared, and the
+corresponding value in `D` is the inverse of its pivot.
 
 `A` → `D` `P`
 
 ```rpl
 [[1 2][2 3]] SYLVESTER
 @ Expecting [[ 1 2 ] [ 0 1 ]]
+```
+
+```rpl
+[[2 1 0][1 3 1][0 1 4]] SYLVESTER DROP
+@ Expecting [ ¹/₂ ²/₅ 3 ³/₅ ]
 ```
 
 ```rpl

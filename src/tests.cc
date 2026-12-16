@@ -10714,7 +10714,7 @@ void tests::matrix_operations()
         .test(BSP)
         .want("[ 1 -1 ]", 1000)
         .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] SylvesterDiagonalization "
-              "[[1 1/2 0][0 1 2/5][0 0 1]] - NORM SWAP [2 5/2 18/5] - NORM +",
+              "[[2 1 0][0 5/2 1][0 0 1]] - NORM SWAP [1/2 2/5 18/5] - NORM +",
               ENTER)
         .expect("0.");
     step("SYLVESTER on a singular matrix")
@@ -10739,9 +10739,11 @@ void tests::matrix_operations()
         .expect("0.")
         .test(CLEAR, "5 HILBERT SYLCHK", ENTER)
         .expect("0.");
-    step("SYLVESTER with zeroes on the diagonal")
-        .test(CLEAR, "[[0 1][1 0]] DUP SYLCHK SWAP SYLVESTER DROP", ENTER)
-        .want("[ 2 -¹/₂ ]", 1000)
+    step("SYLVESTER with zeroes on the diagonal, same values as HP50G")
+        .test(CLEAR, "[[0 1][1 0]] DUP SYLCHK SWAP SYLVESTER", ENTER)
+        .want("[[ 1 1 ] [ -¹/₂ ¹/₂ ]]", 1000)
+        .test(BSP)
+        .want("[ ¹/₂ -2 ]", 1000)
         .test(BSP)
         .expect("0.")
         .test(CLEAR, "[[0 0 1][0 1 0][1 0 0]] SYLCHK", ENTER)
@@ -10766,9 +10768,9 @@ void tests::matrix_operations()
         .test(CLEAR, "[[0 1+ⅈ][1-ⅈ 0]] SYLCHK", ENTER)
         .expect("0.")
         .test(CLEAR, "[[a b][b d]] SYLVESTER", ENTER)
-        .want("[[ 1 'b÷a' ] [ 0 1 ]]", 1000)
+        .want("[[ a b ] [ 0 1 ]]", 1000)
         .test(BSP)
-        .want("[ a 'd-b÷a·b' ]", 1000);
+        .want("[ 'a⁻¹' 'd-b÷a·b' ]", 1000);
     step("SYLVESTER errors")
         .test(CLEAR, "[[1 2][3 4]] SYLVESTER", ENTER)
         .error("Argument outside domain")

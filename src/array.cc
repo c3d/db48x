@@ -4693,8 +4693,8 @@ COMMAND_BODY(SYLVESTER)
 //   This applies the same elimination on rows and columns, which keeps the
 //   matrix symmetric, while recording in P the inverse of the operations.
 //   When a diagonal value is zero, we first try to exchange it with a
-//   non-zero diagonal value below, or else to add a row and column having a
-//   non-zero value in that column.
+//   non-zero diagonal value below, or else to combine it with a row and
+//   column having a non-zero value in that column.
 {
     array_g a = array_argument();
     if (!a)
@@ -4732,26 +4732,29 @@ COMMAND_BODY(SYLVESTER)
                 }
                 else
                 {
-                    // Look for a non-zero value in the column, add that row
+                    // Look for a non-zero value in the column, and like the
+                    // HP50G, replace x[k] with u-v and x[j] with u+v
                     j = k + 1;
                     while (j < n && w.get(j, k)->is_zero(false))
                         j++;
                     if (j >= n)
                         continue;
+                    algebraic_g two = integer::make(2);
                     for (size_t i = 0; ok && i < n; i++)
                     {
                         algebraic_g x = w.get(k, i);
                         algebraic_g y = w.get(j, i);
-                        ok = w.set(k, i, x + y);
+                        ok = w.set(k, i, x + y) && w.set(j, i, y - x);
                     }
                     for (size_t i = 0; ok && i < n; i++)
                     {
                         algebraic_g x = w.get(i, k);
                         algebraic_g y = w.get(i, j);
-                        ok = w.set(i, k, x + y);
-                        x = pm.get(j, i);
-                        y = pm.get(k, i);
-                        ok = ok && pm.set(j, i, x - y);
+                        ok = w.set(i, k, x + y) && w.set(i, j, y - x);
+                        x = pm.get(k, i);
+                        y = pm.get(j, i);
+                        ok = ok && pm.set(k, i, (x + y) / two)
+                                && pm.set(j, i, (y - x) / two);
                     }
                 }
                 wkk = w.get(k, k);
@@ -4762,12 +4765,25 @@ COMMAND_BODY(SYLVESTER)
                 }
             }
 
+            // Like on the HP50G, which completes the squares, all rows of P
+            // except the last one are scaled by the pivot, and D contains
+            // the inverse of the pivot
+            if (k + 1 == n || !ok)
+                break;
+            if (!wkk->is_one(false))
+            {
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = pm.get(k, i);
+                    ok = pm.set(k, i, x * wkk);
+                }
+            }
             for (size_t j = k + 1; ok && j < n; j++)
             {
-                algebraic_g m = w.get(j, k);
-                if (!m || m->is_zero(false))
+                algebraic_g wjk = w.get(j, k);
+                if (!wjk || wjk->is_zero(false))
                     continue;
-                m = m / wkk;
+                algebraic_g m = wjk / wkk;
                 for (size_t i = k + 1; ok && i < n; i++)
                 {
                     algebraic_g x = w.get(j, i);
@@ -4775,7 +4791,7 @@ COMMAND_BODY(SYLVESTER)
                     ok = w.set(j, i, x - m * y);
                 }
                 algebraic_g zero = integer::make(0);
-                algebraic_g mc   = conjugate(m);
+                algebraic_g mc   = conjugate(wjk);
                 ok = ok && w.set(j, k, zero);
                 for (size_t i = 0; ok && i < n; i++)
                 {
@@ -4784,6 +4800,11 @@ COMMAND_BODY(SYLVESTER)
                     ok = pm.set(k, i, x + mc * y);
                 }
                 ok = ok && !program::interrupted();
+            }
+            if (ok && !wkk->is_one(false))
+            {
+                algebraic_g one = integer::make(1);
+                ok = w.set(k, k, one / wkk);
             }
         }
         if (ok)
