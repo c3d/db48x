@@ -471,6 +471,10 @@ NAMED(RREF,     "RowReducedEchelonForm")
 NAMED(RREFP,    "RowReducedEchelonFormPivots")  ALIAS(RREFP, "RREFPivots")
 NAMED(RREFMOD,  "RowReducedEchelonFormModulo")
 NAMED(LU,       "LUFactorization")              ALIAS(LU, "LUDecomposition")
+CMD(QRFactorization)                            ALIAS(QRFactorization, "QRDecomposition")
+NAMED(LQ,       "LQFactorization")              ALIAS(LQ, "LQDecomposition")
+NAMED(Cholesky, "CholeskyFactorization")        ALIAS(Cholesky, "CholeskyDecomposition")
+NAMED(COND,     "ConditionNumber")              ALIAS(COND, "CondNum")
 
 
 

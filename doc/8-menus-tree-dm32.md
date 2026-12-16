@@ -467,7 +467,7 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| [RowNrm](#rownorm) | [ColNrm](#columnnorm) | _CondNum_ | [Size](#size) | \[[Vector](#vectormenu)\] |   |
+| [RowNrm](#rownorm) | [ColNrm](#columnnorm) | [CondNum](#cond) | [Size](#size) | \[[Vector](#vectormenu)\] |   |
 | [Det](#determinant) | [Norm](#norm) | [→Array](#array) | [Array→](#array-1) | [Random](#random) | ◀ |
 | `[]` | [Idnty](#identitymatrix) | [Const](#constantarray) | Transp | TrConj | ▶ |
 
@@ -476,7 +476,7 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
 | _SVD_ | _SVL_ | _Diag→_ | _→Diag_ | _SpecRad_ |   |
-| [LU](#lu) | _LQ_ | _QR_ | _Schur_ | _Cholesky_ | ◀ |
+| [LU](#lu) | [LQ](#lq) | [QR](#qrfactorization) | _Schur_ | [Cholesky](#cholesky) | ◀ |
 | [Col+](#col) | [Col-](#col-) | →Col | Col→ | ColSwp | ▶ |
 
 **Page 3**

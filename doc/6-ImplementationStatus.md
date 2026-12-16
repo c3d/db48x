@@ -109,6 +109,7 @@ spellings.
 * `CF` (`ClearFlag`)
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky` (`CholeskyDecomposition`, `CholeskyFactorization`)
 * `Chr` (`Code→Char`, `Code→Text`, `UnicodeToText`)
 * `ChronoTime`
 * `Circle` (`DrawCircle`)
@@ -142,6 +143,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con` (`ConstantArray`)
+* `COND` (`CondNum`, `ConditionNumber`)
 * `conj`
 * `ConLib` (`ConstantsLibrary`, `ConstantsMenu`)
 * `Const` (`LibraryConstant`)
@@ -464,6 +466,7 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase` (`LowerCaseCommands`)
 * `LowerCaseNames` (`LowerCaseSymbols`)
+* `LQ` (`LQDecomposition`, `LQFactorization`)
 * `LR` (`LinearRegression`)
 * `LU` (`LUDecomposition`, `LUFactorization`)
 * `MainMenu`
@@ -627,6 +630,7 @@ spellings.
 * `P→R` (`PolarToReal`, `Polarℂ→ℝ`)
 * `QSort` (`QuickSort`)
 * `QuickUnique`
+* `QRFactorization` (`QRDecomposition`)
 * `Quote`
 * `Rad` (`Radians`)
 * `rand` (`RandomNumber`)
@@ -1132,6 +1136,7 @@ spellings.
 * `CF`
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky`
 * `Chr`
 * `ChronoTime`
 * `Circle`
@@ -1165,6 +1170,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con`
+* `COND`
 * `conj`
 * `ConLib`
 * `Const`
@@ -1487,6 +1493,7 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase`
 * `LowerCaseNames`
+* `LQ`
 * `LR`
 * `LU`
 * `MainMenu`
@@ -1650,6 +1657,7 @@ spellings.
 * `P→R`
 * `QSort`
 * `QuickUnique`
+* `QRFactorization`
 * `Quote`
 * `Rad`
 * `rand`
@@ -2155,6 +2163,7 @@ spellings.
 * `CF`
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky`
 * `Chr`
 * `ChronoTime`
 * `Circle`
@@ -2188,6 +2197,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con`
+* `COND`
 * `conj`
 * `ConLib`
 * `Const`
@@ -2510,6 +2520,7 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase`
 * `LowerCaseNames`
+* `LQ`
 * `LR`
 * `LU`
 * `MainMenu`
@@ -2673,6 +2684,7 @@ spellings.
 * `P→R`
 * `QSort`
 * `QuickUnique`
+* `QRFactorization`
 * `Quote`
 * `Rad`
 * `rand`
@@ -3117,14 +3129,12 @@ implemented by the time the project reaches version 1.0.
 * `CASCFG`
 * `CASCMD`
 * `CHINREM`
-* `CHOLESKY`
 * `CHOOSE`
 * `CIRC`
 * `CLUSR`
 * `CLVAR`
 * `CMPLX`
 * `COLCT`
-* `COND`
 * `CONIC`
 * `CURL`
 * `CYCLOTOMIC`
@@ -3240,7 +3250,6 @@ implemented by the time the project reaches version 1.0.
 * `LINSOLVE`
 * `LNCOLLECT`
 * `LOCAL`
-* `LQ`
 * `LSQ`
 * `LVAR`
 * `MAD`
@@ -3296,7 +3305,6 @@ implemented by the time the project reaches version 1.0.
 * `PVIEW`
 * `PX→C`
 * `qr`
-* `QR`
 * `QUAD`
 * `QUOT`
 * `QXA`

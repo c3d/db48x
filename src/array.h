@@ -80,6 +80,17 @@ struct lu_result
 };
 
 
+struct qr_result
+// ----------------------------------------------------------------------------
+//   QR and LQ decompositions give three matrices as results
+// ----------------------------------------------------------------------------
+{
+    array_g Q;
+    array_g R;
+    array_g P;
+};
+
+
 struct array : list
 // ----------------------------------------------------------------------------
 //   An array is a list with [ and ] as delimiters
@@ -165,6 +176,8 @@ struct array : list
     static echelon_result row_echelon(array_r m, echelon_options opt);
     static object::result echelon_command(echelon_mode mode);
     static lu_result      lu_factorization(array_r m);
+    static qr_result      qr_factorization(array_r m, bool lq);
+    array_p               cholesky() const;
 
 public:
     OBJECT_DECL(array);
@@ -209,6 +222,10 @@ COMMAND_DECLARE(RREF, 1);
 COMMAND_DECLARE(RREFP, 1);
 COMMAND_DECLARE(RREFMOD, 1);
 COMMAND_DECLARE(LU, 1);
+COMMAND_DECLARE(QRFactorization, 1);
+COMMAND_DECLARE(LQ, 1);
+COMMAND_DECLARE(Cholesky, 1);
+COMMAND_DECLARE(COND, 1);
 
 COMMAND_DECLARE_FN(To2DVector, 2);
 COMMAND_DECLARE_FN(To3DVector, 3);
