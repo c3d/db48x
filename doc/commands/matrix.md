@@ -520,10 +520,14 @@ Compute the eigenvectors and eigenvalues of a square matrix `A`.
 
 Returns a matrix `V` with the eigenvectors as columns, and a vector `D` with
 the corresponding eigenvalues, such that `A·V = V·diag(D)`. The eigenvalues
-are sorted in decreasing order, and the eigenvectors are normalized.
+are sorted in decreasing order of their real part, then of their imaginary
+part, and each eigenvector has a unit norm. An HP50G does not sort the
+eigenvalues, and scales each eigenvector so that its largest component is 1.
 
-At the moment, this is only implemented for real symmetric matrices, using
-the cyclic Jacobi method. In that case, `V` is an orthogonal matrix.
+For real symmetric matrices, the implementation uses the cyclic Jacobi method,
+and `V` is an orthogonal matrix. For other real or complex matrices, it uses
+the Schur decomposition, and the results may be complex even if the input
+matrix is real.
 
 `A` → `V` `D`
 
@@ -532,15 +536,16 @@ the cyclic Jacobi method. In that case, `V` is an orthogonal matrix.
 @ Expecting [ 3. 1. ]
 ```
 
-See also: `EGVL`, `SVD`, `FromDiagonal`.
+See also: `EGVL`, `Schur`, `SRAD`, `SVD`, `FromDiagonal`.
 
 
 ## EGVL
 
 Compute the eigenvalues of a square matrix `A`.
 
-Returns a vector with the eigenvalues sorted in decreasing order. At the
-moment, this is only implemented for real symmetric matrices.
+Returns a vector with the eigenvalues sorted in decreasing order of their
+real part, then of their imaginary part. The eigenvalues of a real matrix
+that is not symmetric may be complex.
 
 `A` → `D`
 
@@ -809,13 +814,45 @@ lists.
 
 
 
-## SCHUR
+## Schur
+
+Schur decomposition of a square matrix `A`.
+
+Returns a unitary matrix `Q` and an upper-triangular matrix `T` such that
+`A = Q·T·Qᴴ`, where `Qᴴ` is what `TRN` returns. The diagonal of `T` contains
+the eigenvalues of `A`. The implementation reduces the matrix to Hessenberg
+form, then uses the shifted QR algorithm.
+
+Unlike an HP50G, which returns a block-triangular real matrix in that case,
+this command returns the complex Schur form when a real matrix has complex
+eigenvalues, so that `T` is always upper triangular.
+
+`A` → `Q` `T`
+
+```rpl
+[[2 0][0 3]] Schur NIP
+@ Expecting [[ 2. 0. ] [ 0 3. ]]
+```
+
+See also: `EGV`, `EGVL`, `SRAD`, `QRFactorization`.
 
 
 ## SNRM
 
 
 ## SRAD
+
+Spectral radius of a square matrix `A`, which is the largest magnitude of
+its eigenvalues.
+
+`A` → `Radius`
+
+```rpl
+[[-3 0][0 2]] SRAD
+@ Expecting 3.
+```
+
+See also: `EGVL`, `Schur`, `COND`, `Norm`.
 
 
 ## SVD

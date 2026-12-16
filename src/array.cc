@@ -2371,6 +2371,581 @@ static bool symmetric_eigen(const stack_matrix &a, const stack_matrix &v)
 }
 
 
+// ============================================================================
+//
+//   Schur decomposition and eigenvalues of general matrices
+//
+// ============================================================================
+
+static bool load_complex_matrix(array_r a, size_t &rows, size_t &cols,
+                                bool &real)
+// ----------------------------------------------------------------------------
+//   Push a matrix on the stack, converting all elements to decimal
+// ----------------------------------------------------------------------------
+{
+    if (!a->is_matrix(&rows, &cols, true) || !rows || !cols)
+    {
+        rt.type_error();
+        return false;
+    }
+    size_t count = rows * cols;
+    real = true;
+    for (size_t i = 0; i < count; i++)
+    {
+        object_p obj = rt.stack(i);
+        algebraic_g x = obj ? obj->as_algebraic() : nullptr;
+        if (x && x->is_complex())
+        {
+            real = false;
+            algebraic_g re = re::run(x);
+            algebraic_g im = im::run(x);
+            if (!re || !im || !re->is_real() || !im->is_real())
+            {
+                rt.type_error();
+                return false;
+            }
+            if (!algebraic::to_decimal(re) || !algebraic::to_decimal(im))
+                return false;
+            x = +rectangular::make(re, im);
+        }
+        else if (!x || !x->is_real())
+        {
+            rt.type_error();
+            return false;
+        }
+        else if (!algebraic::to_decimal(x))
+        {
+            return false;
+        }
+        if (!x || !rt.stack(i, +x))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p conjugate(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Complex conjugate, leaving real values alone
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_complex())
+        return conj::run(x);
+    return x;
+}
+
+
+static algebraic_p complex_sqrt(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Square root giving complex results irrespective of settings
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_real() && x->is_negative(false))
+    {
+        algebraic_g zero = +integer::make(0);
+        algebraic_g im   = sqrt::run(zero - x);
+        return rectangular::make(zero, im);
+    }
+    return sqrt::run(x);
+}
+
+
+static bool combine(const stack_matrix &w, size_t p, size_t q,
+                    algebraic_r xx, algebraic_r xy,
+                    algebraic_r yx, algebraic_r yy,
+                    bool rows, size_t first, size_t last)
+// ----------------------------------------------------------------------------
+//   Linear combination of two columns (or rows) p and q of a stack matrix
+// ----------------------------------------------------------------------------
+//   Computes x' = xx·x + xy·y and y' = yx·x + yy·y, where x and y are the
+//   elements of columns (or rows) p and q in rows (or columns) first..last-1
+{
+    for (size_t k = first; k < last; k++)
+    {
+        algebraic_g x  = rows ? w.get(p, k) : w.get(k, p);
+        algebraic_g y  = rows ? w.get(q, k) : w.get(k, q);
+        algebraic_g xr = rotated(xx, x, xy, y);
+        algebraic_g yr = rotated(yx, x, yy, y);
+        if (!(rows ? w.set(p, k, xr) : w.set(k, p, xr)) ||
+            !(rows ? w.set(q, k, yr) : w.set(k, q, yr)))
+            return false;
+    }
+    return true;
+}
+
+
+struct givens
+// ----------------------------------------------------------------------------
+//   Complex Givens rotation G = [[conj(a) conj(b)][-b a]] zeroing (x,y)
+// ----------------------------------------------------------------------------
+//   With r = sqrt(|x|²+|y|²), a = x/r and b = y/r, we have G·[x;y] = [r;0]
+{
+    algebraic_g a, b, ca, cb, mb, mcb;
+
+    bool set(algebraic_r sa, algebraic_r sb)
+    {
+        algebraic_g zero = +integer::make(0);
+        a   = sa;
+        b   = sb;
+        ca  = conjugate(a);
+        cb  = conjugate(b);
+        mb  = zero - b;
+        mcb = zero - cb;
+        return a && b && ca && cb && mb && mcb;
+    }
+    bool compute(algebraic_r x, algebraic_r y)
+    {
+        algebraic_g ax = abs::run(x);
+        algebraic_g ay = abs::run(y);
+        algebraic_g r  = sqrt::run(ax * ax + ay * ay);
+        algebraic_g sa = x / r;
+        algebraic_g sb = y / r;
+        return set(sa, sb);
+    }
+    bool left(const stack_matrix &w, size_t p, size_t q,
+              size_t first, size_t last) const
+    {
+        // Compute G·W on rows p and q
+        return combine(w, p, q, ca, cb, mb, a, true, first, last);
+    }
+    bool right(const stack_matrix &w, size_t p, size_t q,
+               size_t first, size_t last) const
+    {
+        // Compute W·Gᴴ on columns p and q
+        return combine(w, p, q, a, b, mcb, ca, false, first, last);
+    }
+};
+
+
+static bool hessenberg(const stack_matrix &h, const stack_matrix &q)
+// ----------------------------------------------------------------------------
+//   Reduce a matrix to upper Hessenberg form H, with A = Q·H·Qᴴ
+// ----------------------------------------------------------------------------
+{
+    size_t      n    = h.rows;
+    algebraic_g zero = +integer::make(0);
+    for (size_t k = 0; k + 2 < n; k++)
+    {
+        for (size_t i = k + 2; i < n; i++)
+        {
+            algebraic_g x = h.get(k + 1, k);
+            algebraic_g y = h.get(i, k);
+            if (!x || !y || program::interrupted())
+                return false;
+            if (y->is_zero(false))
+                continue;
+            givens g;
+            if (!g.compute(x, y)                ||
+                !g.left(h, k + 1, i, k, n)      ||
+                !g.right(h, k + 1, i, 0, n)     ||
+                !g.right(q, k + 1, i, 0, n)     ||
+                !h.set(i, k, zero))
+                return false;
+        }
+    }
+    return true;
+}
+
+
+static algebraic_p wilkinson_shift(const stack_matrix &h, size_t hi)
+// ----------------------------------------------------------------------------
+//   Eigenvalue of the trailing 2x2 block that is closest to the last element
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g a    = h.get(hi - 1, hi - 1);
+    algebraic_g b    = h.get(hi - 1, hi);
+    algebraic_g c    = h.get(hi, hi - 1);
+    algebraic_g d    = h.get(hi, hi);
+    algebraic_g two  = +integer::make(2);
+    algebraic_g half = (a - d) / two;
+    algebraic_g root = complex_sqrt(half * half + b * c);
+    algebraic_g plus = half + root;
+    algebraic_g minus = half - root;
+    if (!plus || !minus)
+        return nullptr;
+    d = d + (smaller_magnitude(plus, minus) ? plus : minus);
+    return purge(d);
+}
+
+
+static bool shift_diagonal(const stack_matrix &h, size_t lo, size_t hi,
+                           algebraic_r shift, bool add)
+// ----------------------------------------------------------------------------
+//   Add or subtract the shift on the diagonal of the active window
+// ----------------------------------------------------------------------------
+{
+    for (size_t k = lo; k <= hi; k++)
+    {
+        cleaner     purge;
+        algebraic_g d = h.get(k, k);
+        d = add ? d + shift : d - shift;
+        d = purge(d);
+        if (!h.set(k, k, d))
+            return false;
+    }
+    return true;
+}
+
+
+static const uint SCHUR_MAX_ITERATIONS = 40;
+
+
+static bool schur_iterations(const stack_matrix &h,
+                             const stack_matrix &q,
+                             const stack_matrix &rot)
+// ----------------------------------------------------------------------------
+//   Shifted QR iterations turning a Hessenberg matrix into a triangular one
+// ----------------------------------------------------------------------------
+//   On exit, h contains the upper-triangular T, and q contains the unitary
+//   matrix Q such that A = Q·T·Qᴴ. This is the complex Schur form, including
+//   for real matrices that have complex eigenvalues.
+{
+    size_t      n    = h.rows;
+    algebraic_g zero = +integer::make(0);
+    algebraic_g one  = +integer::make(1);
+    algebraic_g tol  = matrix_tolerance(h);
+    size_t      hi   = n - 1;
+    uint        iter = 0;
+    if (!tol)
+        return false;
+
+    while (hi > 0)
+    {
+        // Look for a negligible subdiagonal element to split the problem
+        size_t lo = hi;
+        while (lo > 0)
+        {
+            algebraic_g sub = h.get(lo, lo - 1);
+            if (!sub)
+                return false;
+            if (!smaller_magnitude(tol, sub))
+            {
+                if (!h.set(lo, lo - 1, zero))
+                    return false;
+                break;
+            }
+            lo--;
+        }
+        if (lo == hi)
+        {
+            hi--;
+            iter = 0;
+            continue;
+        }
+        if (++iter > SCHUR_MAX_ITERATIONS || program::interrupted())
+        {
+            if (!rt.error())
+                rt.domain_error();
+            return false;
+        }
+
+        // Compute the shift, with an exceptional shift if we stagnate
+        algebraic_g shift = wilkinson_shift(h, hi);
+        if (iter % 10 == 0)
+        {
+            algebraic_g sub = h.get(hi, hi - 1);
+            shift = shift + abs::run(sub);
+        }
+        if (!shift || !shift_diagonal(h, lo, hi, shift, false))
+            return false;
+
+        // QR factorization of the active window using Givens rotations
+        for (size_t k = lo; k < hi; k++)
+        {
+            algebraic_g x = h.get(k, k);
+            algebraic_g y = h.get(k + 1, k);
+            givens g;
+            if (!x || !y)
+                return false;
+            if (y->is_zero(false))
+            {
+                if (!rot.set(k, 0, one) || !rot.set(k, 1, zero))
+                    return false;
+                continue;
+            }
+            if (!g.compute(x, y)                        ||
+                !g.left(h, k, k + 1, k, n)              ||
+                !h.set(k + 1, k, zero)                  ||
+                !rot.set(k, 0, g.a) || !rot.set(k, 1, g.b))
+                return false;
+        }
+
+        // Compute R·Q and accumulate the rotations in Q
+        for (size_t k = lo; k < hi; k++)
+        {
+            algebraic_g a = rot.get(k, 0);
+            algebraic_g b = rot.get(k, 1);
+            givens g;
+            if (!a || !b)
+                return false;
+            if (b->is_zero(false))
+                continue;
+            if (!g.set(a, b)                            ||
+                !g.right(h, k, k + 1, 0, k + 2)         ||
+                !g.right(q, k, k + 1, 0, n))
+                return false;
+        }
+
+        if (!shift_diagonal(h, lo, hi, shift, true))
+            return false;
+    }
+    return true;
+}
+
+
+struct permuted_context
+// ----------------------------------------------------------------------------
+//   Context for building sorted eigenvalues and eigenvectors
+// ----------------------------------------------------------------------------
+{
+    stack_matrix source;
+    size_t      *perm;
+};
+
+
+static object_p permuted_diagonal_item(size_t, size_t,
+                                       size_t r, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item on the diagonal after permutation
+// ----------------------------------------------------------------------------
+{
+    permuted_context *ctx = (permuted_context *) data;
+    return ctx->source.get(ctx->perm[r], ctx->perm[r]);
+}
+
+
+static object_p permuted_column_item(size_t, size_t,
+                                     size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a matrix after permutation of its columns
+// ----------------------------------------------------------------------------
+{
+    permuted_context *ctx = (permuted_context *) data;
+    return ctx->source.get(r, ctx->perm[c]);
+}
+
+
+schur_result array::schur(array_r a, schur_mode mode)
+// ----------------------------------------------------------------------------
+//   Schur decomposition of a square matrix, eigenvalues and eigenvectors
+// ----------------------------------------------------------------------------
+//   In SCHUR mode, return Q and T such that A = Q·T·Qᴴ.
+//   In VALUES mode, return the eigenvalues in T as a vector.
+//   In VECTORS mode, return the eigenvectors in Q and the eigenvalues in T.
+//   Eigenvalues are sorted by decreasing real part, then imaginary part.
+{
+    schur_result result;
+    size_t       n     = 0;
+    size_t       cols  = 0;
+    size_t       depth = rt.depth();
+    bool         real  = true;
+
+    if (load_complex_matrix(a, n, cols, real))
+    {
+        if (n != cols)
+        {
+            rt.dimension_error();
+        }
+        else if (push_integers(n * n, n + 1) && push_integers(2 * n * n + 2 * n))
+        {
+            // Stack matrices: H, Q, rotations, Y (triangular eigenvectors), V
+            size_t       nn  = n * n;
+            stack_matrix v   = { n, n, nn };
+            stack_matrix y   = { n, n, 2 * nn };
+            stack_matrix rot = { n, 2, 2 * nn + 2 * n };
+            stack_matrix q   = { n, n, 3 * nn + 2 * n };
+            stack_matrix h   = { n, n, 4 * nn + 2 * n };
+            algebraic_g  tol = matrix_tolerance(h);
+            bool         ok  = tol && hessenberg(h, q) &&
+                               schur_iterations(h, q, rot);
+
+            if (ok && mode == schur_mode::SCHUR)
+            {
+                array_g Q = build(n, n, stack_matrix_item, &q);
+                array_g T = build(n, n, upper_triangular_item, &h);
+                if (Q && T)
+                {
+                    result.Q = Q;
+                    result.T = T;
+                }
+                ok = false;
+            }
+
+            // Drop negligible imaginary parts when the input matrix is real
+            for (size_t k = 0; ok && real && k < n; k++)
+            {
+                algebraic_g d = h.get(k, k);
+                if (d && d->is_complex())
+                {
+                    algebraic_g im = im::run(d);
+                    if (im && !smaller_magnitude(tol, im))
+                    {
+                        d = re::run(d);
+                        ok = h.set(k, k, d);
+                    }
+                }
+            }
+
+            // Sort eigenvalues by decreasing real and imaginary parts
+            size_t perm[n];
+            for (size_t k = 0; k < n; k++)
+                perm[k] = k;
+            for (size_t i = 0; ok && i + 1 < n; i++)
+            {
+                for (size_t j = i + 1; ok && j < n; j++)
+                {
+                    algebraic_g x   = h.get(perm[i], perm[i]);
+                    algebraic_g y   = h.get(perm[j], perm[j]);
+                    algebraic_g xre = re::run(x);
+                    algebraic_g yre = re::run(y);
+                    int         cmp = algebraic::compare(xre, yre);
+                    if (cmp == 0)
+                    {
+                        xre = im::run(x);
+                        yre = im::run(y);
+                        cmp = algebraic::compare(xre, yre);
+                    }
+                    if (cmp < 0)
+                        std::swap(perm[i], perm[j]);
+                    ok = !rt.error();
+                }
+            }
+
+            if (ok && mode == schur_mode::VECTORS)
+            {
+                // Eigenvectors of T by back-substitution, in columns of Y
+                algebraic_g one = +integer::make(1);
+                for (size_t k = 0; ok && k < n; k++)
+                {
+                    algebraic_g lambda = h.get(k, k);
+                    ok = y.set(k, k, one);
+                    for (size_t i = k; ok && i-- > 0; )
+                    {
+                        cleaner     purge;
+                        algebraic_g sum = +integer::make(0);
+                        for (size_t j = i + 1; j <= k; j++)
+                        {
+                            algebraic_g t  = h.get(i, j);
+                            algebraic_g yj = y.get(j, k);
+                            sum = sum - t * yj;
+                        }
+                        algebraic_g den = h.get(i, i);
+                        den = den - lambda;
+                        if (den && !smaller_magnitude(tol, den))
+                            den = tol;
+                        sum = sum / den;
+                        sum = purge(sum);
+                        ok = y.set(i, k, sum) && !program::interrupted();
+                    }
+                }
+
+                // Compute V = Q·Y and normalize its columns
+                for (size_t c = 0; ok && c < n; c++)
+                {
+                    algebraic_g norm = +integer::make(0);
+                    for (size_t r = 0; ok && r < n; r++)
+                    {
+                        cleaner     purge;
+                        algebraic_g sum = +integer::make(0);
+                        for (size_t j = 0; j <= c; j++)
+                        {
+                            algebraic_g qrj = q.get(r, j);
+                            algebraic_g yjc = y.get(j, c);
+                            sum = sum + qrj * yjc;
+                        }
+                        sum = purge(sum);
+                        ok = v.set(r, c, sum);
+                        algebraic_g mod = abs::run(sum);
+                        norm = norm + mod * mod;
+                    }
+                    norm = sqrt::run(norm);
+                    for (size_t r = 0; ok && r < n; r++)
+                    {
+                        cleaner     purge;
+                        algebraic_g x = v.get(r, c);
+                        x = x / norm;
+                        x = purge(x);
+                        ok = v.set(r, c, x);
+                    }
+                }
+            }
+
+            if (ok)
+            {
+                permuted_context ctx = { h, perm };
+                array_g values = build(n, 0, permuted_diagonal_item, &ctx);
+                array_g vecs   = values;
+                if (mode == schur_mode::VECTORS)
+                {
+                    ctx.source = v;
+                    vecs = build(n, n, permuted_column_item, &ctx);
+                }
+                if (values && vecs)
+                {
+                    result.T = values;
+                    result.Q = vecs;
+                }
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+COMMAND_BODY(Schur)
+// ----------------------------------------------------------------------------
+//   Schur decomposition (HP50G: A → Q T with A = Q·T·Qᴴ)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            schur_result r = array::schur(m, schur_mode::SCHUR);
+            if (r.Q && r.T && rt.top(+r.Q) && rt.push(+r.T))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+COMMAND_BODY(SRAD)
+// ----------------------------------------------------------------------------
+//   Spectral radius, the largest magnitude of the eigenvalues
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            schur_result r = array::schur(m, schur_mode::VALUES);
+            if (!r.T)
+                return ERROR;
+            algebraic_g radius;
+            for (object_p item : *r.T)
+            {
+                algebraic_g x = item->as_algebraic();
+                x = abs::run(x);
+                if (!x)
+                    return ERROR;
+                if (!radius || algebraic::compare(radius, x) < 0)
+                    radius = x;
+            }
+            if (radius && rt.top(+radius))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
 static object_p stack_matrix_item_vector(size_t, size_t,
                                          size_t r, size_t, void *data)
 // ----------------------------------------------------------------------------
@@ -2406,14 +2981,27 @@ eigen_result array::eigen(array_r m, bool vectors)
 // ----------------------------------------------------------------------------
 //   Compute eigenvalues and eigenvectors of a matrix
 // ----------------------------------------------------------------------------
-//   At the moment, this is only implemented for real symmetric matrices
+//   We use the Jacobi method for real symmetric matrices, and the Schur
+//   decomposition for other matrices
 {
     eigen_result result;
     size_t       n     = 0;
     size_t       cols  = 0;
     size_t       depth = rt.depth();
 
-    if (load_real_matrix(m, n, cols))
+    bool         general = false;
+
+    // Check if we have complex values, in which case use general algorithm
+    if (m->is_matrix(&n, &cols, true))
+    {
+        for (size_t i = 0; i < n * cols; i++)
+            if (object_p obj = rt.stack(i))
+                if (obj->is_complex())
+                    general = true;
+        rt.drop(rt.depth() - depth);
+    }
+
+    if (!general && load_real_matrix(m, n, cols))
     {
         if (n != cols)
         {
@@ -2435,7 +3023,7 @@ eigen_result array::eigen(array_r m, bool vectors)
             }
             if (!symmetric)
             {
-                rt.unimplemented_error();
+                general = true;
             }
             else if (symmetric_eigen(a, v))
             {
@@ -2452,6 +3040,14 @@ eigen_result array::eigen(array_r m, bool vectors)
         }
     }
     rt.drop(rt.depth() - depth);
+
+    if (general)
+    {
+        schur_mode   mode = vectors ? schur_mode::VECTORS : schur_mode::VALUES;
+        schur_result sr   = schur(m, mode);
+        result.values  = sr.T;
+        result.vectors = sr.Q;
+    }
     return result;
 }
 

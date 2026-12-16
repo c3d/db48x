@@ -101,6 +101,18 @@ struct svd_result
 };
 
 
+enum class schur_mode { SCHUR, VALUES, VECTORS };
+
+struct schur_result
+// ----------------------------------------------------------------------------
+//   Schur decomposition, A = Q·T·Qᴴ, or eigenvectors and eigenvalues
+// ----------------------------------------------------------------------------
+{
+    array_g Q;
+    array_g T;
+};
+
+
 struct qr_result
 // ----------------------------------------------------------------------------
 //   QR and LQ decompositions give three matrices as results
@@ -200,6 +212,7 @@ struct array : list
     static qr_result      qr_factorization(array_r m, bool lq);
     static eigen_result   eigen(array_r m, bool vectors);
     static svd_result     svd(array_r m, bool vectors);
+    static schur_result   schur(array_r m, schur_mode mode);
     array_p               cholesky() const;
 
 public:
@@ -255,6 +268,8 @@ COMMAND_DECLARE(EGV, 1);
 COMMAND_DECLARE(EGVL, 1);
 COMMAND_DECLARE(SVD, 1);
 COMMAND_DECLARE(SVL, 1);
+COMMAND_DECLARE(Schur, 1);
+COMMAND_DECLARE(SRAD, 1);
 
 COMMAND_DECLARE_FN(To2DVector, 2);
 COMMAND_DECLARE_FN(To3DVector, 3);

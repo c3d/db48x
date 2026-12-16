@@ -481,6 +481,8 @@ NAMED(EGV,      "Eigenvectors")
 NAMED(EGVL,     "Eigenvalues")
 NAMED(SVD,      "SingularValueDecomposition")
 NAMED(SVL,      "SingularValues")
+NAMED(Schur,    "SchurDecomposition")
+NAMED(SRAD,     "SpectralRadius")              ALIAS(SRAD, "SpecRad")
 
 
 

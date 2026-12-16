@@ -148,7 +148,7 @@ TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
 TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
-TESTS(eigen,            "Eigenvalues, eigenvectors, SVD");
+TESTS(eigen,            "Eigenvalues, eigenvectors, SVD, Schur");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -9356,7 +9356,7 @@ void tests::matrix_factorizations()
 
 void tests::matrix_eigenvalues()
 // ----------------------------------------------------------------------------
-//   Eigenvalues, eigenvectors and singular value decomposition
+//   Eigenvalues, eigenvectors, singular values and Schur decomposition
 // ----------------------------------------------------------------------------
 {
     BEGIN(eigen);
@@ -9397,9 +9397,6 @@ void tests::matrix_eigenvalues()
               "[[1/2 0.25][1/4 0.5]] EGVL [ 0.75 0.25 ] - NORM 1E-18 <",
               ENTER)
         .expect("True");
-    step("Eigenvalues of non-symmetric matrices are not implemented yet")
-        .test(CLEAR, "[[1 2][3 4]] EGV", ENTER)
-        .error("Not yet implemented");
     step("Eigenvalues reject non-square, symbolic and vector input")
         .test(CLEAR, "[[1 2 3][4 5 6]] EGVL", ENTER)
         .error("Invalid dimension")
@@ -9468,6 +9465,93 @@ void tests::matrix_eigenvalues()
         .error("Bad argument type")
         .test(CLEAR, "[1 2 3] SVL", ENTER)
         .error("Bad argument type");
+
+    step("Eigenvalues of a non-symmetric matrix")
+        .test(CLEAR,
+              "[[1 2][3 4]] EGVL "
+              "[ 5.37228132327 -0.372281323269 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Eigenvectors of a non-symmetric matrix satisfy A·V = V·D")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] DUP EGV 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvectors of a 4x4 non-symmetric matrix")
+        .test(CLEAR,
+              "[[1 2 3 4][5 6 7 8][9 10 11 12][13 14 15 17]] DUP EGV 4 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Complex eigenvalues of a real matrix")
+        .test(CLEAR, "[[0 1][-1 0]] EGVL", ENTER)
+        .want("[ 1.ⅈ -1.ⅈ ]", 1000);
+    step("Complex eigenvectors of a real matrix")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] DUP EGV 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Real eigenvalue stays real with complex eigenvalues around")
+        .test(CLEAR, "[[0 1 0][0 0 1][1 0 0]] EGVL 1 GET", ENTER)
+        .expect("1.");
+    step("Eigenvectors of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP EGV 2 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvalues of a triangular matrix with repeated values")
+        .test(CLEAR, "[[1 1][0 1]] EGVL", ENTER)
+        .want("[ 1. 1. ]", 1000);
+
+    step("Schur decomposition A = Q·T·Qᴴ")
+        .test(CLEAR,
+              "[[1 2][3 4]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition gives upper triangular T")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] SchurDecomposition NIP "
+              "→ T « T { 2 1 } GET T { 3 1 } GET T { 3 2 } GET 3 →List »",
+              ENTER)
+        .want("{ 0 0 0 }", 1000);
+    step("Schur decomposition gives unitary Q")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] Schur DROP "
+              "DUP TRN * 3 IDN - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition with complex eigenvalues")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a diagonal matrix")
+        .test(CLEAR, "[[2 0][0 3]] Schur", ENTER)
+        .want("[[ 2. 0. ] [ 0 3. ]]", 1000);
+
+    step("Spectral radius of a symmetric matrix")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] SRAD 6.66907908828 - ABS 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Spectral radius with complex eigenvalues")
+        .test(CLEAR, "[[0 1][-1 0]] SpecRad", ENTER)
+        .expect("1.");
+    step("Spectral radius with negative dominant eigenvalue")
+        .test(CLEAR, "[[-3 0][0 2]] SpectralRadius", ENTER)
+        .expect("3.");
+
+    step("Schur and spectral radius reject invalid input")
+        .test(CLEAR, "[[1 2 3][4 5 6]] Schur", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[[a 2][3 4]] Schur", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] SRAD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2 3][4 5 6]] SRAD", ENTER)
+        .error("Invalid dimension");
 }
 
 

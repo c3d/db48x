@@ -719,6 +719,7 @@ spellings.
 * `ScaleH` (`PlotScaleX`, `ScaleX`, `XScale`)
 * `ScaleW` (`PlotScaleY`, `ScaleY`, `YScale`)
 * `Scatter` (`ScatterPlot`)
+* `Schur` (`SchurDecomposition`)
 * `Sci` (`ScientificDisplay`)
 * `ScreenCapture`
 * `SDev` (`StandardDeviation`)
@@ -786,6 +787,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR` (`ShiftRight`)
+* `SRAD` (`SpecRad`, `SpectralRadius`)
 * `SRB` (`ShiftRightByte`)
 * `SRC` (`ShiftRightCount`)
 * `sst` (`SingleStep`)
@@ -1752,6 +1754,7 @@ spellings.
 * `ScaleH`
 * `ScaleW`
 * `Scatter`
+* `Schur`
 * `Sci`
 * `ScreenCapture`
 * `SDev`
@@ -1819,6 +1822,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR`
+* `SRAD`
 * `SRB`
 * `SRC`
 * `sst`
@@ -2785,6 +2789,7 @@ spellings.
 * `ScaleH`
 * `ScaleW`
 * `Scatter`
+* `Schur`
 * `Sci`
 * `ScreenCapture`
 * `SDev`
@@ -2852,6 +2857,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR`
+* `SRAD`
 * `SRB`
 * `SRC`
 * `sst`
@@ -3342,7 +3348,6 @@ implemented by the time the project reaches version 1.0.
 * `RSD`
 * `RULES`
 * `SCATRPLOT`
-* `SCHUR`
 * `SCLΣ`
 * `SCONJ`
 * `SCROLL`
@@ -3364,7 +3369,6 @@ implemented by the time the project reaches version 1.0.
 * `SOLVER`
 * `SOLVEVX`
 * `SPHERE`
-* `SRAD`
 * `SREPL`
 * `STOALARM`
 * `STURM`
