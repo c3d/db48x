@@ -622,8 +622,8 @@ MENU(MatrixMenu,
 
      "SVD",     ID_Unimplemented,
      "SVL",     ID_Unimplemented,
-     "Diag→",   ID_Unimplemented,
-     "→Diag",   ID_Unimplemented,
+     "Diag→",   ID_FromDiagonal,
+     "→Diag",   ID_ToDiagonal,
      "SpecRad", ID_Unimplemented,
 
      "Row+",    ID_AddRow,

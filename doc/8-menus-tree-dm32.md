@@ -475,7 +475,7 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| _SVD_ | _SVL_ | _Diag→_ | _→Diag_ | _SpecRad_ |   |
+| _SVD_ | _SVL_ | [Diag→](#fromdiagonal) | [→Diag](#todiagonal) | _SpecRad_ |   |
 | [LU](#lu) | [LQ](#lq) | [QR](#qrfactorization) | _Schur_ | [Cholesky](#cholesky) | ◀ |
 | [Col+](#col) | [Col-](#col-) | →Col | Col→ | ColSwp | ▶ |
 

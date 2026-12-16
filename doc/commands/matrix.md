@@ -482,6 +482,38 @@ Compute the determinant of a matrix
 Internal product (dot product) of vectors
 
 
+## ToDiagonal
+
+Extract the main diagonal of a matrix as a vector. The matrix does not need to
+be square.
+
+`M` → `V`
+
+```rpl
+[[1 2 3][4 5 6][7 8 9]] →Diag
+@ Expecting [ 1 5 9 ]
+```
+
+See also: `FromDiagonal`, `Idn`.
+
+
+## FromDiagonal
+
+Build a matrix with the elements of a vector on its main diagonal, and zeroes
+elsewhere. The dimensions are given either as a single number for a square
+matrix, or as a list containing the number of rows and columns. Extra
+elements in the vector are ignored, and missing elements are set to zero.
+
+`V` `Dims` → `M`
+
+```rpl
+[1 2] { 2 3 } Diag→
+@ Expecting [[ 1 0 0 ] [ 0 2 0 ]]
+```
+
+See also: `ToDiagonal`, `Idn`, `Con`.
+
+
 ## EGV
 
 

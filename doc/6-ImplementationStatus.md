@@ -212,6 +212,7 @@ spellings.
 * `DetailedTypes`
 * `DFC` (`ContinuedFraction`)
 * `DFC2F` (`ContinuedFractionToFraction`)
+* `Diag→` (`FromDiagonal`)
 * `DifferentialSolverMenu`
 * `Disp` (`DrawText`)
 * `DisplayDigits`
@@ -1006,6 +1007,7 @@ spellings.
 * `→Cartesian` (`ToRectangular`, `→Rectangular`)
 * `→Col` (`MatrixToColumns`, `→Columns`)
 * `→Deg` (`ToDegrees`, `→Degrees`)
+* `→Diag` (`ToDiagonal`)
 * `→Num` (`ToDecimal`, `→Decimal`, `→Number`)
 * `→Poly` (`ToPolynomial`, `→Polynomial`)
 * `→Prg` (`ToProgram`, `→Program`)
@@ -1239,6 +1241,7 @@ spellings.
 * `DetailedTypes`
 * `DFC`
 * `DFC2F`
+* `Diag→`
 * `DifferentialSolverMenu`
 * `Disp`
 * `DisplayDigits`
@@ -2033,6 +2036,7 @@ spellings.
 * `→Cartesian`
 * `→Col`
 * `→Deg`
+* `→Diag`
 * `→Num`
 * `→Poly`
 * `→Prg`
@@ -2266,6 +2270,7 @@ spellings.
 * `DetailedTypes`
 * `DFC`
 * `DFC2F`
+* `Diag→`
 * `DifferentialSolverMenu`
 * `Disp`
 * `DisplayDigits`
@@ -3060,6 +3065,7 @@ spellings.
 * `→Cartesian`
 * `→Col`
 * `→Deg`
+* `→Diag`
 * `→Num`
 * `→Poly`
 * `→Prg`
@@ -3148,8 +3154,6 @@ implemented by the time the project reaches version 1.0.
 * `DERIV`
 * `DERVX`
 * `DESOLVE`
-* `DIAG→`
-* `→DIAG`
 * `DIAGMAP`
 * `DIFF`
 * `DIFFEQ`

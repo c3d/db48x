@@ -475,6 +475,8 @@ CMD(QRFactorization)                            ALIAS(QRFactorization, "QRDecomp
 NAMED(LQ,       "LQFactorization")              ALIAS(LQ, "LQDecomposition")
 NAMED(Cholesky, "CholeskyFactorization")        ALIAS(Cholesky, "CholeskyDecomposition")
 NAMED(COND,     "ConditionNumber")              ALIAS(COND, "CondNum")
+NAMED(FromDiagonal, "Diag→")
+NAMED(ToDiagonal,   "→Diag")
 
 
 

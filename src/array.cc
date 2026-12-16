@@ -2054,6 +2054,128 @@ COMMAND_BODY(COND)
 }
 
 
+// ============================================================================
+//
+//   Diagonal of a matrix
+//
+// ============================================================================
+
+struct diagonal_context
+// ----------------------------------------------------------------------------
+//   Context for building a matrix from its diagonal, or the reverse
+// ----------------------------------------------------------------------------
+{
+    stack_matrix source;
+    size_t       count;
+};
+
+
+static object_p diagonal_matrix_item(size_t, size_t,
+                                     size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of a diagonal matrix built from a vector on the stack
+// ----------------------------------------------------------------------------
+{
+    diagonal_context *ctx = (diagonal_context *) data;
+    if (r != c || r >= ctx->count)
+        return +integer::make(0);
+    return ctx->source.get(0, r);
+}
+
+
+static object_p diagonal_vector_item(size_t, size_t,
+                                     size_t r, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item on the diagonal of a matrix on the stack
+// ----------------------------------------------------------------------------
+{
+    diagonal_context *ctx = (diagonal_context *) data;
+    return ctx->source.get(r, r);
+}
+
+
+COMMAND_BODY(ToDiagonal)
+// ----------------------------------------------------------------------------
+//   Extract the main diagonal of a matrix as a vector (HP50G: →DIAG)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            size_t  rows = 0, cols = 0;
+            size_t  depth = rt.depth();
+            array_g result;
+            if (m->is_matrix(&rows, &cols, true))
+            {
+                size_t           count = rows < cols ? rows : cols;
+                diagonal_context ctx   = { { rows, cols, rows * cols }, count };
+                result = array::build(count, 0, diagonal_vector_item, &ctx);
+            }
+            else
+            {
+                rt.type_error();
+            }
+            rt.drop(rt.depth() - depth);
+            if (result && rt.top(+result))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+COMMAND_BODY(FromDiagonal)
+// ----------------------------------------------------------------------------
+//   Build a matrix with the given vector on its diagonal (HP50G: DIAG→)
+// ----------------------------------------------------------------------------
+//   The dimensions are given either as a single number for a square matrix,
+//   or as a list containing the number of rows and columns.
+//   Extra elements in the vector are ignored, missing ones are set to zero.
+{
+    object_g dims = rt.stack(0);
+    object_g obj  = rt.stack(1);
+    if (!dims || !obj)
+        return ERROR;
+    array_g vec = obj->as<array>();
+    if (!vec)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t rows = 0, cols = 0;
+    if (!array::size_from_object(&rows, &cols, dims))
+        return ERROR;
+    if (!cols)
+        cols = rows;
+    if (!rows)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    size_t  count = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+    if (vec->is_vector(&count, true))
+    {
+        diagonal_context ctx = { { 1, count, count }, count };
+        result = array::build(rows, cols, diagonal_matrix_item, &ctx);
+    }
+    else
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix

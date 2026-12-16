@@ -147,7 +147,7 @@ TESTS(vectors,          "Vectors");
 TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
-TESTS(factor,           "Cholesky, QR, LQ, condition number");
+TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -9170,7 +9170,7 @@ void tests::lu_decomposition()
 
 void tests::matrix_factorizations()
 // ----------------------------------------------------------------------------
-//   Cholesky, QR and LQ factorizations, condition number
+//   Cholesky, QR and LQ factorizations, condition number, diagonals
 // ----------------------------------------------------------------------------
 {
     BEGIN(factor);
@@ -9311,6 +9311,43 @@ void tests::matrix_factorizations()
         .error("Divide by zero");
     step("Condition number rejects non-square matrix")
         .test(CLEAR, "[[1 2 3][4 5 6]] COND", ENTER)
+        .error("Invalid dimension");
+
+    step("→Diag extracts the diagonal of a square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] →Diag", ENTER)
+        .want("[ 1 5 9 ]", 1000);
+    step("→Diag on wide and tall matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6]] ToDiagonal", ENTER)
+        .want("[ 1 5 ]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] ToDiagonal", ENTER)
+        .want("[ 1 4 ]", 1000);
+    step("→Diag on symbolic matrix")
+        .test(CLEAR, "[[a b][c d]] →Diag", ENTER)
+        .want("[ a d ]", 1000);
+    step("→Diag rejects vectors")
+        .test(CLEAR, "[1 2 3] →Diag", ENTER)
+        .error("Bad argument type");
+    step("Diag→ with a single dimension")
+        .test(CLEAR, "[1 2 3] 3 Diag→", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ] [ 0 0 3 ]]", 1000);
+    step("Diag→ with rows and columns")
+        .test(CLEAR, "[1 2] { 2 3 } FromDiagonal", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ]]", 1000);
+    step("Diag→ ignores extra elements")
+        .test(CLEAR, "[1 2 3] 2 Diag→", ENTER)
+        .want("[[ 1 0 ] [ 0 2 ]]", 1000);
+    step("Diag→ fills missing elements with zeroes")
+        .test(CLEAR, "[1 2] { 3 3 } Diag→", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ] [ 0 0 0 ]]", 1000);
+    step("Diag→ and →Diag are inverse of one another")
+        .test(CLEAR, "[a b c] 3 Diag→ →Diag", ENTER)
+        .want("[ a b c ]", 1000);
+    step("Diag→ rejects matrices and bad dimensions")
+        .test(CLEAR, "[[1 2][3 4]] 2 Diag→", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2] 0 Diag→", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2] { 1 2 3 } Diag→", ENTER)
         .error("Invalid dimension");
 }
 
