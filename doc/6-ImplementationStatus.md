@@ -611,6 +611,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax` (`PlotMax`)
 * `PMin` (`PlotMin`)
+* `PMINI` (`MinimalPolynomial`)
 * `Polar` (`PolarPlot`)
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -1663,6 +1664,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax`
 * `PMin`
+* `PMINI`
 * `Polar`
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -2715,6 +2717,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax`
 * `PMin`
+* `PMINI`
 * `Polar`
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -3348,7 +3351,6 @@ implemented by the time the project reaches version 1.0.
 * `PICTURE`
 * `PLOT`
 * `PLOTADD`
-* `PMINI`
 * `POLYNOMIAL`
 * `POP`
 * `POS`

@@ -10592,6 +10592,60 @@ void tests::matrix_operations()
         .error("Bad argument type")
         .test(CLEAR, "3 { [1 2] } IBASIS", ENTER)
         .error("Bad argument type");
+
+    step("PMINI with distinct eigenvalues is the characteristic polynomial")
+        .test(CLEAR, "[[1 2][3 4]] PMINI", ENTER)
+        .expect("'x↑2-5·x-2'")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] DUP PMINI SWAP MAD "
+              "4 ROLLD 3 DROPN SAME", ENTER)
+        .expect("True");
+    step("PMINI with repeated eigenvalues has a lower degree")
+        .test(CLEAR, "[[2 0 0][0 2 0][0 0 3]] PMINI", ENTER)
+        .expect("'x↑2-5·x+6'")
+        .test(CLEAR, "[[2 0][0 2]] MinimalPolynomial", ENTER)
+        .expect("'x-2'")
+        .test(CLEAR, "3 IDN PMINI", ENTER)
+        .expect("'x-1'")
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 -1]] PMINI", ENTER)
+        .expect("'x↑2-1'");
+    step("PMINI with Jordan blocks")
+        .test(CLEAR, "[[1 1 0][0 1 0][0 0 2]] PMINI", ENTER)
+        .expect("'x↑3-4·x↑2+5·x-2'")
+        .test(CLEAR, "[[1 1 0][0 1 0][0 0 1]] PMINI", ENTER)
+        .expect("'x↑2-2·x+1'")
+        .test(CLEAR, "[[0 1][0 0]] PMINI", ENTER)
+        .expect("'x↑2'");
+    step("PMINI of null and 1x1 matrices")
+        .test(CLEAR, "[[0 0][0 0]] PMINI", ENTER)
+        .expect("x")
+        .test(CLEAR, "[[5]] PMINI", ENTER)
+        .expect("'x-5'");
+    step("PMINI evaluated on the matrix is null")
+        .test(CLEAR,
+              "[[4 1 0 0][0 4 0 0][0 0 4 0][0 0 0 7]] DUP PMINI", ENTER)
+        .expect("'x↑3-15·x↑2+72·x-112'")
+        .test(BSP, "DUP DUP DUP * * SWAP DUP DUP * 15 * SWAP 72 * "
+              "ROT ROT - + 4 IDN 112 * - NORM", ENTER)
+        .expect("0.");
+    step("PMINI with fractions, decimal and complex values")
+        .test(CLEAR, "[[1/2 0][0 1/3]] PMINI 'x↑2-5/6·x+1/6' SAME", ENTER)
+        .expect("True")
+        .test(CLEAR, "[[1. 2.][3. 4.]] PMINI", ENTER)
+        .expect("'x↑2-5.·x-2.'")
+        .test(CLEAR, "[[ⅈ 0][0 ⅈ]] PMINI", ENTER)
+        .expect("'x+(-ⅈ)'");
+    step("PMINI uses the current algebra variable")
+        .test(CLEAR, "'t' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
+        .expect("'t-2'")
+        .test(CLEAR, "'x' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
+        .expect("'x-2'");
+    step("PMINI errors")
+        .test(CLEAR, "[[1 2 3][4 5 6]] PMINI", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] PMINI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 PMINI", ENTER)
+        .error("Bad argument type");
 }
 
 

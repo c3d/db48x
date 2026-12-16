@@ -4182,6 +4182,31 @@ static algebraic_p monomial(algebraic_r x, size_t exponent)
 }
 
 
+static void add_term(algebraic_g &poly,
+                     algebraic_r c, algebraic_r x, size_t exponent)
+// ----------------------------------------------------------------------------
+//   Add c·xⁿ to a polynomial expression, subtracting for negative values
+// ----------------------------------------------------------------------------
+{
+    if (c && !c->is_zero(false))
+    {
+        bool        neg  = c->is_real() && c->is_negative(false);
+        algebraic_g term = neg ? -c : c;
+        if (exponent)
+        {
+            if (term->is_one(false))
+                term = monomial(x, exponent);
+            else
+                term = term * monomial(x, exponent);
+        }
+        if (poly)
+            poly = neg ? poly - term : poly + term;
+        else
+            poly = neg ? -term : term;
+    }
+}
+
+
 COMMAND_BODY(MAD)
 // ----------------------------------------------------------------------------
 //   Determinant, inverse, adjoint coefficients and characteristic polynomial
@@ -4230,15 +4255,7 @@ COMMAND_BODY(MAD)
         if (!c)
             return ERROR;
 
-        // Add c·xⁿ⁻ᵏ to the polynomial, as a subtraction for negative values
-        if (!c->is_zero(false))
-        {
-            bool        neg  = c->is_real() && c->is_negative(false);
-            algebraic_g term = neg ? -c : c;
-            if (k < n)
-                term = term * monomial(x, n - k);
-            poly = neg ? poly - term : poly + term;
-        }
+        add_term(poly, c, x, n - k);
 
         if (k < n)
         {
@@ -4437,16 +4454,6 @@ COMMAND_BODY(BASIS)
 }
 
 
-static object_p truncated_item(size_t, size_t, size_t r, size_t c, void *data)
-// ----------------------------------------------------------------------------
-//   Return an item from a wider matrix on the stack
-// ----------------------------------------------------------------------------
-{
-    stack_matrix *w = (stack_matrix *) data;
-    return w->get(r, c);
-}
-
-
 COMMAND_BODY(IBASIS)
 // ----------------------------------------------------------------------------
 //   Basis of the intersection of two spaces given by lists of vectors
@@ -4489,7 +4496,7 @@ COMMAND_BODY(IBASIS)
     if (coeffs && kernel->items() && coeffs->is_matrix(&kr, &kc, true))
     {
         stack_matrix w = { kr, kc, kr * kc };
-        coeffs = array::build(kr, ar, truncated_item, &w);
+        coeffs = array::build(kr, ar, stack_matrix_item, &w);
         rt.drop(rt.depth() - depth);
         if (!coeffs)
             return ERROR;
@@ -4503,6 +4510,74 @@ COMMAND_BODY(IBASIS)
     }
     rt.drop(rt.depth() - depth);
     if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(PMINI)
+// ----------------------------------------------------------------------------
+//   Minimal polynomial of a square matrix
+// ----------------------------------------------------------------------------
+//   The minimal polynomial is the polynomial P of lowest degree such that
+//   P(A)=0. We write the successive powers of A as the columns of a matrix
+//   with n² rows. The first column that is a linear combination of the
+//   previous ones gives the polynomial, and that combination is the first
+//   vector in the kernel of that matrix.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t n = 0, cols = 0;
+    if (!a->is_matrix(&n, &cols, false))
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (n != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    // Push the coefficients of all the powers of the matrix on the stack
+    size_t      depth = rt.depth();
+    algebraic_g A     = +a;
+    algebraic_g P     = +array::identity(n);
+    algebraic_g poly;
+    size_t      size  = n * n;
+    bool        ok    = true;
+    for (size_t k = 0; ok && k <= n; k++)
+    {
+        array_g p = P ? P->as<array>() : nullptr;
+        ok = p && p->is_matrix(nullptr, nullptr, true);
+        if (ok && k < n)
+            P = P * A;
+        ok = ok && !program::interrupted();
+    }
+
+    if (ok)
+    {
+        stack_matrix w      = { n + 1, size, (n + 1) * size };
+        array_g      powers = array::build(size, n + 1, transposed_item, &w);
+        rt.drop(rt.depth() - depth);
+        list_g       kernel = powers ? subspace(powers, true) : nullptr;
+        array_g      first  = kernel ? kernel->at(0)->as<array>() : nullptr;
+        size_t       count  = 0;
+        if (first && first->is_vector(&count, true))
+        {
+            algebraic_g  x = +polynomial::main_variable();
+            stack_matrix v = { 1, count, count };
+            for (size_t i = count; i --> 0; )
+            {
+                algebraic_g c = v.get(0, i);
+                c = -c;
+                add_term(poly, c, x, i);
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (poly && rt.top(+poly))
         return OK;
     return ERROR;
 }

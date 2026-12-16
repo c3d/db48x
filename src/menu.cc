@@ -651,7 +651,8 @@ MENU(MatrixMenu,
      "Image",   ID_IMAGE,
 
      "Basis",   ID_BASIS,
-     "IBasis",  ID_IBASIS);
+     "IBasis",  ID_IBASIS,
+     "PMini",   ID_PMINI);
 
 
 MENU(PolynomialsMenu,

@@ -846,7 +846,26 @@ See also: `DET`, `INV`, `TRACE`, `EGVL`, `Schur`.
 
 
 ## PMINI
-Minimal polynomial of a matrix
+
+Minimal polynomial of a square matrix.
+
+The minimal polynomial of a matrix `A` is the polynomial `P` of lowest degree,
+with a leading coefficient equal to 1, such that `P(A)` is the null matrix. It
+divides the characteristic polynomial returned by `MAD`, and has the same
+roots, which are the eigenvalues of `A`. The two polynomials are identical
+when all the eigenvalues are distinct.
+
+The result is an expression of the current algebra variable, which is `x` by
+default. With integer, fraction or symbolic values, the result is exact.
+
+`A` → `P`
+
+```rpl
+[[2 0 0][0 2 0][0 0 3]] PMINI
+@ Expecting 'x↑2-5·x+6'
+```
+
+See also: `MAD`, `EGVL`, `KER`.
 
 
 ## QRFactorization

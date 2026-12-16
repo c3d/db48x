@@ -500,6 +500,7 @@ NAMED(KER,      "MatrixKernel")
 NAMED(IMAGE,    "MatrixImage")
 NAMED(BASIS,    "VectorSpaceBasis")
 NAMED(IBASIS,   "VectorSpaceIntersection")
+NAMED(PMINI,    "MinimalPolynomial")
 
 
 
