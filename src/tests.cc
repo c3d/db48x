@@ -10046,11 +10046,16 @@ void tests::matrix_coverage()
               "[2 100000000000000000000000000000]] Cholesky", ENTER)
         .error("Argument outside domain")
         .test(CLEAR,
-              "[[4 100000000000000000000000000001/3]"
-              "[100000000000000000000000000002/3 "
-              "1000000000000000000000000000000000000000000000000000000000000]]"
-              " Cholesky", ENTER)
+              "4 100000000000000000000000000001 3 / "
+              "100000000000000000000000000002 3 / "
+              "1000000000000000000000000000000000000000000000000000000000000 "
+              "{ 2 2 } →Array Cholesky", ENTER)
         .error("Argument outside domain")
+        .test(CLEAR,
+              "4 100000000000000000000000000001 3 / DUP "
+              "1000000000000000000000000000000000000000000000000000000000000 "
+              "{ 2 2 } →Array Cholesky TYPENAME", ENTER)
+        .expect("\"array\"")
         .test(CLEAR, "[[4 1/3][2/6 3]] Cholesky TYPENAME", ENTER)
         .expect("\"array\"");
     step("Cholesky accepts integers matching decimal values")
