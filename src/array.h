@@ -80,6 +80,27 @@ struct lu_result
 };
 
 
+struct eigen_result
+// ----------------------------------------------------------------------------
+//   Eigenvectors (as columns of a matrix) and eigenvalues (as a vector)
+// ----------------------------------------------------------------------------
+{
+    array_g vectors;
+    array_g values;
+};
+
+
+struct svd_result
+// ----------------------------------------------------------------------------
+//   Singular value decomposition, A = U·diag(S)·V
+// ----------------------------------------------------------------------------
+{
+    array_g U;
+    array_g V;
+    array_g S;
+};
+
+
 struct qr_result
 // ----------------------------------------------------------------------------
 //   QR and LQ decompositions give three matrices as results
@@ -177,6 +198,8 @@ struct array : list
     static object::result echelon_command(echelon_mode mode);
     static lu_result      lu_factorization(array_r m);
     static qr_result      qr_factorization(array_r m, bool lq);
+    static eigen_result   eigen(array_r m, bool vectors);
+    static svd_result     svd(array_r m, bool vectors);
     array_p               cholesky() const;
 
 public:
@@ -228,6 +251,10 @@ COMMAND_DECLARE(Cholesky, 1);
 COMMAND_DECLARE(COND, 1);
 COMMAND_DECLARE(FromDiagonal, 2);
 COMMAND_DECLARE(ToDiagonal, 1);
+COMMAND_DECLARE(EGV, 1);
+COMMAND_DECLARE(EGVL, 1);
+COMMAND_DECLARE(SVD, 1);
+COMMAND_DECLARE(SVL, 1);
 
 COMMAND_DECLARE_FN(To2DVector, 2);
 COMMAND_DECLARE_FN(To3DVector, 3);

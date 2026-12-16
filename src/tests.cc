@@ -148,6 +148,7 @@ TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
 TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
+TESTS(eigen,            "Eigenvalues, eigenvectors, SVD");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -281,6 +282,7 @@ int tests::run(uint onlyCurrent)
         row_echelon();
         lu_decomposition();
         matrix_factorizations();
+        matrix_eigenvalues();
         solver_testing();
         constants_parsing();
         eqnlib_parsing();
@@ -9349,6 +9351,123 @@ void tests::matrix_factorizations()
         .error("Invalid dimension")
         .test(CLEAR, "[1 2] { 1 2 3 } Diag→", ENTER)
         .error("Invalid dimension");
+}
+
+
+void tests::matrix_eigenvalues()
+// ----------------------------------------------------------------------------
+//   Eigenvalues, eigenvectors and singular value decomposition
+// ----------------------------------------------------------------------------
+{
+    BEGIN(eigen);
+
+    step("Eigenvalues of a symmetric 2x2 matrix")
+        .test(CLEAR, "[[2 1][1 2]] EGVL", ENTER)
+        .want("[ 3. 1. ]", 1000);
+    step("Eigenvalues with a negative value")
+        .test(CLEAR, "[[0 1][1 0]] Eigenvalues", ENTER)
+        .want("[ 1. -1. ]", 1000);
+    step("Eigenvalues of a diagonal matrix are sorted")
+        .test(CLEAR, "[[1 0 0][0 3 0][0 0 2]] EGVL", ENTER)
+        .want("[ 3. 2. 1. ]", 1000);
+    step("Eigenvalues of a rank-deficient matrix")
+        .test(CLEAR, "[[1 1 1][1 1 1][1 1 1]] EGVL", ENTER)
+        .want("[ 3. 0. 0. ]", 1000);
+    step("Eigenvalues of a symmetric 3x3 matrix")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] EGVL "
+              "[ 6.66907908828 3.47602360292 1.85489730880 ] - NORM 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvectors returns eigenvalues on level 1")
+        .test(CLEAR, "[[2 1][1 2]] EGV", ENTER)
+        .want("[ 3. 1. ]", 1000);
+    step("Eigenvectors satisfy A·V = V·D")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] DUP Eigenvectors 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvectors are orthonormal")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] EGV DROP "
+              "DUP TRN * 3 IDN - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvalues with fractions and decimals")
+        .test(CLEAR,
+              "[[1/2 0.25][1/4 0.5]] EGVL [ 0.75 0.25 ] - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvalues of non-symmetric matrices are not implemented yet")
+        .test(CLEAR, "[[1 2][3 4]] EGV", ENTER)
+        .error("Not yet implemented");
+    step("Eigenvalues reject non-square, symbolic and vector input")
+        .test(CLEAR, "[[1 2 3][4 5 6]] EGVL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[[a 1][1 2]] EGVL", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] EGV", ENTER)
+        .error("Bad argument type");
+
+    step("Singular values of a tall matrix")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] SVL "
+              "[ 9.52551809157 0.514300580659 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Singular values of a wide matrix")
+        .test(CLEAR,
+              "[[1 3 5][2 4 6]] SingularValues "
+              "[ 9.52551809157 0.514300580659 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Singular values of a rank-deficient matrix")
+        .test(CLEAR, "[[1 2][2 4]] SVD", ENTER)
+        .want("[ 5. 0. ]", 1000);
+    step("SVD of a row matrix")
+        .test(CLEAR, "[[3 4]] SVD", ENTER)
+        .want("[ 5. ]", 1000)
+        .test(BSP)
+        .want("[[ 0.6 0.8 ] [ -0.8 0.6 ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 ]]", 1000);
+    step("SVD square matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2][3 4]] DUP SVD 2 Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD tall matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP SingularValueDecomposition "
+              "{ 3 2 } Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD wide matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP SVD "
+              "{ 2 3 } Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD tall matrix has orthogonal square U and V")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] SVD DROP "
+              "DUP TRN * 2 IDN - NORM SWAP "
+              "DUP TRN * 3 IDN - NORM + 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD rank-deficient tall matrix")
+        .test(CLEAR,
+              "[[1 2][2 4][3 6]] DUP SVD → A U V S "
+              "« U DUP TRN * 3 IDN - NORM "
+              "A U S { 3 2 } Diag→ * V * - NORM + » 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD rank-deficient 4x3 matrix")
+        .test(CLEAR,
+              "[[1 2 3][2 4 6][1 0 1][3 6 9]] DUP SVD → A U V S "
+              "« U DUP TRN * 4 IDN - NORM "
+              "A U S { 4 3 } Diag→ * V * - NORM + » 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD of zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] SVL", ENTER)
+        .want("[ 0. 0. ]", 1000);
+    step("SVD rejects symbolic and vector input")
+        .test(CLEAR, "[[a 1][1 2]] SVD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] SVL", ENTER)
+        .error("Bad argument type");
 }
 
 

@@ -265,6 +265,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV` (`Eigenvectors`)
+* `EGVL` (`Eigenvalues`)
 * `Ellipse` (`DrawEllipse`)
 * `EndSub`
 * `Eng` (`EngineeringDisplay`)
@@ -823,6 +825,8 @@ spellings.
 * `stws` (`WordSize`)
 * `Sub` (`Extract`)
 * `Subst` (`Substitute`)
+* `SVD` (`SingularValueDecomposition`)
+* `SVL` (`SingularValues`)
 * `Swap`
 * `SymbolicConstants`
 * `SymbolicIntegration`
@@ -1294,6 +1298,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV`
+* `EGVL`
 * `Ellipse`
 * `EndSub`
 * `Eng`
@@ -1852,6 +1858,8 @@ spellings.
 * `stws`
 * `Sub`
 * `Subst`
+* `SVD`
+* `SVL`
 * `Swap`
 * `SymbolicConstants`
 * `SymbolicIntegration`
@@ -2323,6 +2331,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV`
+* `EGVL`
 * `Ellipse`
 * `EndSub`
 * `Eng`
@@ -2881,6 +2891,8 @@ spellings.
 * `stws`
 * `Sub`
 * `Subst`
+* `SVD`
+* `SVL`
 * `Swap`
 * `SymbolicConstants`
 * `SymbolicIntegration`
@@ -3169,8 +3181,6 @@ implemented by the time the project reaches version 1.0.
 * `DROITE`
 * `EDITB`
 * `EGCD`
-* `EGV`
-* `EGVL`
 * `EPSX0`
 * `EQW`
 * `EQ→`
@@ -3360,8 +3370,6 @@ implemented by the time the project reaches version 1.0.
 * `STURM`
 * `STURMAB`
 * `SUBTMOD`
-* `SVD`
-* `SVL`
 * `SYLVESTER`
 * `SYST2MAT`
 * `TABVAL`

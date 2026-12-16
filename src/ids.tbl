@@ -477,6 +477,10 @@ NAMED(Cholesky, "CholeskyFactorization")        ALIAS(Cholesky, "CholeskyDecompo
 NAMED(COND,     "ConditionNumber")              ALIAS(COND, "CondNum")
 NAMED(FromDiagonal, "Diag→")
 NAMED(ToDiagonal,   "→Diag")
+NAMED(EGV,      "Eigenvectors")
+NAMED(EGVL,     "Eigenvalues")
+NAMED(SVD,      "SingularValueDecomposition")
+NAMED(SVL,      "SingularValues")
 
 
 

@@ -516,9 +516,40 @@ See also: `ToDiagonal`, `Idn`, `Con`.
 
 ## EGV
 
+Compute the eigenvectors and eigenvalues of a square matrix `A`.
+
+Returns a matrix `V` with the eigenvectors as columns, and a vector `D` with
+the corresponding eigenvalues, such that `A·V = V·diag(D)`. The eigenvalues
+are sorted in decreasing order, and the eigenvectors are normalized.
+
+At the moment, this is only implemented for real symmetric matrices, using
+the cyclic Jacobi method. In that case, `V` is an orthogonal matrix.
+
+`A` → `V` `D`
+
+```rpl
+[[2 1][1 2]] EGV
+@ Expecting [ 3. 1. ]
+```
+
+See also: `EGVL`, `SVD`, `FromDiagonal`.
+
 
 ## EGVL
-Compute the eigenvalues of a matrix
+
+Compute the eigenvalues of a square matrix `A`.
+
+Returns a vector with the eigenvalues sorted in decreasing order. At the
+moment, this is only implemented for real symmetric matrices.
+
+`A` → `D`
+
+```rpl
+[[1 0 0][0 3 0][0 0 2]] EGVL
+@ Expecting [ 3. 2. 1. ]
+```
+
+See also: `EGV`, `SVL`.
 
 
 ## GRAMSCHMIDT
@@ -789,8 +820,40 @@ lists.
 
 ## SVD
 
+Singular value decomposition of an `m×n` real matrix `A`.
+
+Returns `U`, `V` and `S` such that `A = U·diag(S)·V`. `U` is an `m×m`
+orthogonal matrix, `V` is an `n×n` orthogonal matrix, and `S` is a vector
+containing the singular values in decreasing order. Like on the HP50G, `V`
+is the matrix that is often written `Vᵀ` in textbooks. To rebuild `A`, the
+vector `S` must be turned into an `m×n` matrix using `FromDiagonal`.
+
+The implementation uses the one-sided Jacobi method.
+
+`A` → `U` `V` `S`
+
+```rpl
+[[3 4]] SVD 3 →List
+@ Expecting { [[ 1 ]] [[ 0.6 0.8 ] [ -0.8 0.6 ]] [ 5. ] }
+```
+
+See also: `SVL`, `EGV`, `QRFactorization`, `FromDiagonal`.
+
 
 ## SVL
+
+Singular values of an `m×n` real matrix `A`.
+
+Returns a vector containing the singular values in decreasing order.
+
+`A` → `S`
+
+```rpl
+[[1 2][2 4]] SVL
+@ Expecting [ 5. 0. ]
+```
+
+See also: `SVD`, `EGVL`, `COND`.
 
 
 ## SYLVESTER
