@@ -1192,6 +1192,33 @@ See also: `SVD`, `EGVL`, `COND`.
 
 ## SYLVESTER
 
+Diagonalize the quadratic form associated with a symmetric matrix.
+
+For a symmetric matrix `A`, the command returns a vector `D` and a matrix `P`
+such that `A = Pᵀ·diag(D)·P`, where `diag(D)` is the diagonal matrix built from
+`D`. This is Sylvester's law of inertia: the number of positive, negative and
+null values in `D` does not depend on the choice of `P`. If all values in `D`
+are positive, the matrix is positive definite.
+
+With integer, fraction or symbolic values, the result is exact. For a complex
+hermitian matrix, the result is such that `A = Pᴴ·diag(D)·P`. If the matrix is
+not symmetric (or not hermitian when it is complex), the command reports an
+`Argument outside domain` error.
+
+`A` → `D` `P`
+
+```rpl
+[[1 2][2 3]] SYLVESTER
+@ Expecting [[ 1 2 ] [ 0 1 ]]
+```
+
+```rpl
+[[1 2][2 3]] SYLVESTER DROP
+@ Expecting [ 1 -1 ]
+```
+
+See also: `Cholesky`, `EGV`, `Diag→`, `LDUP`.
+
 
 ## TRACE
 
@@ -1235,8 +1262,47 @@ See also: `HILBERT`, `LSQ`.
 
 
 ## LDUP
-Decompose A into LDUP such that P*A=L*D<sup>-1</sup>*U
+
+Fraction-free LU factorization of a square matrix.
+
+The command returns four matrices `L`, `D`, `U` and `P` such that
+`P·A = L·D⁻¹·U`, where `L` is lower triangular, `D` is diagonal, `U` is upper
+triangular and `P` is a permutation matrix. Unlike `LU`, this factorization
+does not introduce fractions: if `A` only contains integers, then `L`, `D` and
+`U` only contain integers. It uses the Bareiss elimination algorithm. The last
+value on the diagonal of `U` is the determinant of `P·A`.
+
+If the matrix is singular, the command reports a `Divide by zero` error.
+
+`A` → `L` `D` `U` `P`
+
+```rpl
+[[2 1 1][4 3 3][8 7 9]] LDUP DROP
+@ Expecting [[ 2 1 1 ] [ 0 2 2 ] [ 0 0 4 ]]
+```
+
+```rpl
+[[2 1 1][4 3 3][8 7 9]] LDUP DROP2
+@ Expecting [[ 2 0 0 ] [ 0 4 0 ] [ 0 0 8 ]]
+```
+
+See also: `LU`, `QRFactorization`, `Cholesky`, `DET`.
 
 
 ## MMAP
-Apply expression or program to the elements of a matrix
+
+Apply a program to the elements of a matrix.
+
+This is the same command as `Map`, which applies to lists, vectors and
+matrices.
+
+`A` `F` → `F(A)`
+
+```rpl
+[[1 2][3 4]] « SQ » MMAP
+@ Expecting [[ 1 4 ] [ 9 16 ]]
+```
+
+See also: `Map`.
+
+

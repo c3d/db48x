@@ -4583,6 +4583,226 @@ COMMAND_BODY(PMINI)
 }
 
 
+COMMAND_BODY(SYLVESTER)
+// ----------------------------------------------------------------------------
+//   Diagonalize the quadratic form of a symmetric matrix, A = Pᵀ·D·P
+// ----------------------------------------------------------------------------
+//   This applies the same elimination on rows and columns, which keeps the
+//   matrix symmetric, while recording in P the inverse of the operations.
+//   When a diagonal value is zero, we first try to exchange it with a
+//   non-zero diagonal value below, or else to add a row and column having a
+//   non-zero value in that column.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n = 0, cols = 0;
+    array_g d, p;
+    if (!a->is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else if (push_integers(n * n, n + 1))
+    {
+        stack_matrix w  = { n, n, 2 * n * n };
+        stack_matrix pm = { n, n, n * n };
+        bool         ok = is_hermitian(w);
+        for (size_t k = 0; ok && k < n; k++)
+        {
+            algebraic_g wkk = w.get(k, k);
+            if (wkk && wkk->is_zero(false))
+            {
+                // Look for a non-zero diagonal value to exchange with
+                size_t j = k + 1;
+                while (j < n && w.get(j, j)->is_zero(false))
+                    j++;
+                if (j < n)
+                {
+                    ok = swap_columns(w, k, j) &&
+                         echelon_swap_rows(k, j, n, w.base) &&
+                         echelon_swap_rows(k, j, n, pm.base);
+                }
+                else
+                {
+                    // Look for a non-zero value in the column, add that row
+                    j = k + 1;
+                    while (j < n && w.get(j, k)->is_zero(false))
+                        j++;
+                    if (j >= n)
+                        continue;
+                    for (size_t i = 0; ok && i < n; i++)
+                    {
+                        algebraic_g x = w.get(k, i);
+                        algebraic_g y = w.get(j, i);
+                        ok = w.set(k, i, x + y);
+                    }
+                    for (size_t i = 0; ok && i < n; i++)
+                    {
+                        algebraic_g x = w.get(i, k);
+                        algebraic_g y = w.get(i, j);
+                        ok = w.set(i, k, x + y);
+                        x = pm.get(j, i);
+                        y = pm.get(k, i);
+                        ok = ok && pm.set(j, i, x - y);
+                    }
+                }
+                wkk = w.get(k, k);
+                if (ok && wkk && wkk->is_zero(false))
+                {
+                    rt.domain_error();
+                    ok = false;
+                }
+            }
+
+            for (size_t j = k + 1; ok && j < n; j++)
+            {
+                algebraic_g m = w.get(j, k);
+                if (!m || m->is_zero(false))
+                    continue;
+                m = m / wkk;
+                for (size_t i = k + 1; ok && i < n; i++)
+                {
+                    algebraic_g x = w.get(j, i);
+                    algebraic_g y = w.get(k, i);
+                    ok = w.set(j, i, x - m * y);
+                }
+                algebraic_g zero = integer::make(0);
+                algebraic_g mc   = conjugate(m);
+                ok = ok && w.set(j, k, zero);
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = pm.get(k, i);
+                    algebraic_g y = pm.get(j, i);
+                    ok = pm.set(k, i, x + mc * y);
+                }
+                ok = ok && !program::interrupted();
+            }
+        }
+        if (ok)
+        {
+            d = array::build(n, 0, diagonal_item, &w);
+            p = array::build(n, n, stack_matrix_item, &pm);
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (d && p && rt.top(+d) && rt.push(+p))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p ldup_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficients of the L and D matrices of the fraction-free factorization
+// ----------------------------------------------------------------------------
+//   The row operation data is used with source set to ~0 for L.
+//   The diagonal D contains p[1], p[1]·p[2], ..., p[n-1]·p[n], where the
+//   p[k] are the pivots on the diagonal of the reduced matrix.
+{
+    row_operation *op = (row_operation *) data;
+    if (~op->source ? r != c : c > r)
+        return integer::make(0);
+    algebraic_g x = op->a.get(r, c);
+    if (~op->source && r)
+    {
+        algebraic_g y = op->a.get(r - 1, r - 1);
+        x = x * y;
+    }
+    return x;
+}
+
+
+COMMAND_BODY(LDUP)
+// ----------------------------------------------------------------------------
+//   Fraction-free LU factorization, P·A = L·D⁻¹·U
+// ----------------------------------------------------------------------------
+//   This uses the Bareiss elimination, where the division by the previous
+//   pivot is always exact. For a matrix of integers, L, D and U only contain
+//   integers. The reduced matrix holds L in its lower triangle and U in its
+//   upper triangle, both including the diagonal.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n = 0, cols = 0;
+    array_g L, D, U, P;
+    if (!a->is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w = { n, n, n * n };
+        size_t       perm[n];
+        algebraic_g  prev = integer::make(1);
+        bool         ok   = true;
+        for (size_t k = 0; ok && k < n; k++)
+        {
+            // Find the first row with a non-zero pivot and exchange rows
+            size_t pivot = k;
+            while (pivot < n && w.get(pivot, k)->is_zero(false))
+                pivot++;
+            if (pivot >= n)
+            {
+                rt.zero_divide_error();
+                ok = false;
+                break;
+            }
+            perm[k] = pivot;
+            ok = echelon_swap_rows(k, pivot, n, w.base);
+
+            algebraic_g wkk = w.get(k, k);
+            for (size_t i = k + 1; ok && i < n; i++)
+            {
+                algebraic_g wik = w.get(i, k);
+                for (size_t j = k + 1; ok && j < n; j++)
+                {
+                    cleaner     purge;
+                    algebraic_g wij = w.get(i, j);
+                    algebraic_g wkj = w.get(k, j);
+                    wij = (wkk * wij - wik * wkj) / prev;
+                    wij = purge(wij);
+                    ok = w.set(i, j, wij);
+                }
+                ok = ok && !program::interrupted();
+            }
+            prev = wkk;
+        }
+        if (ok)
+        {
+            // Convert the successive row exchanges into a permutation
+            size_t rows[n];
+            for (size_t k = 0; k < n; k++)
+                rows[k] = k;
+            for (size_t k = 0; k < n; k++)
+                std::swap(rows[k], rows[perm[k]]);
+            permutation_context pctx = { rows, true };
+            row_operation       op   = { w, w, ~size_t(0), 0, nullptr };
+            L = array::build(n, n, ldup_item, &op);
+            op.source = 0;
+            D = array::build(n, n, ldup_item, &op);
+            U = array::build(n, n, upper_triangular_item, &w);
+            P = array::build(n, n, permutation_item, &pctx);
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (L && D && U && P &&
+        rt.top(+L) && rt.push(+D) && rt.push(+U) && rt.push(+P))
+        return OK;
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix

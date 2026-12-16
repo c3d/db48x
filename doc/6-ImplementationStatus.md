@@ -445,6 +445,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→` (`FromLCD`, `Screen→`)
 * `LCM` (`LeastCommonMultiple`)
+* `LDUP` (`FractionFreeLU`)
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -484,7 +485,7 @@ spellings.
 * `MainMenu`
 * `mant` (`Mantissa`)
 * `MantissaSpacing`
-* `Map`
+* `Map` (`MMAP`)
 * `MatchUp` (`↑Match`)
 * `MathMenu`
 * `MathModesMenu`
@@ -846,6 +847,7 @@ spellings.
 * `SVD` (`SingularValueDecomposition`)
 * `SVL` (`SingularValues`)
 * `Swap`
+* `SYLVESTER` (`SylvesterDiagonalization`)
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -1498,6 +1500,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→`
 * `LCM`
+* `LDUP`
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -1899,6 +1902,7 @@ spellings.
 * `SVD`
 * `SVL`
 * `Swap`
+* `SYLVESTER`
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -2551,6 +2555,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→`
 * `LCM`
+* `LDUP`
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -2952,6 +2957,7 @@ spellings.
 * `SVD`
 * `SVL`
 * `Swap`
+* `SYLVESTER`
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -3412,7 +3418,6 @@ implemented by the time the project reaches version 1.0.
 * `STURM`
 * `STURMAB`
 * `SUBTMOD`
-* `SYLVESTER`
 * `SYST2MAT`
 * `TABVAL`
 * `TABVAR`

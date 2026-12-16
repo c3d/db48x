@@ -652,7 +652,9 @@ MENU(MatrixMenu,
 
      "Basis",   ID_BASIS,
      "IBasis",  ID_IBASIS,
-     "PMini",   ID_PMINI);
+     "PMini",   ID_PMINI,
+     "Sylvest", ID_SYLVESTER,
+     "LDUP",    ID_LDUP);
 
 
 MENU(PolynomialsMenu,

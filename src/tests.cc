@@ -10646,6 +10646,153 @@ void tests::matrix_operations()
         .error("Bad argument type")
         .test(CLEAR, "5 PMINI", ENTER)
         .error("Bad argument type");
+
+    step("SYLVESTER on positive definite and indefinite matrices")
+        .test(CLEAR, "[[1 2][2 3]] SYLVESTER", ENTER)
+        .want("[[ 1 2 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 1 -1 ]", 1000)
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] SylvesterDiagonalization "
+              "[[1 1/2 0][0 1 2/5][0 0 1]] - NORM SWAP [2 5/2 18/5] - NORM +",
+              ENTER)
+        .expect("0.");
+    step("SYLVESTER on a singular matrix")
+        .test(CLEAR, "[[1 2][2 4]] SYLVESTER", ENTER)
+        .want("[[ 1 2 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 1 0 ]", 1000)
+        .test(CLEAR, "[[0 0][0 0]] SYLVESTER", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 0 0 ]", 1000);
+    step("Program checking the SYLVESTER result")
+        .test(CLEAR,
+              "« DUP SYLVESTER DUP TRN ROT DUP SIZE Diag→ * SWAP * - NORM » "
+              "'SYLCHK' STO", ENTER).noerror();
+    step("SYLVESTER result gives back the matrix")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[4 2 0 1][2 0 3 0][0 3 0 5][1 0 5 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1.5 2.5][2.5 -3.]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "5 HILBERT SYLCHK", ENTER)
+        .expect("0.");
+    step("SYLVESTER with zeroes on the diagonal")
+        .test(CLEAR, "[[0 1][1 0]] DUP SYLCHK SWAP SYLVESTER DROP", ENTER)
+        .want("[ 2 -¹/₂ ]", 1000)
+        .test(BSP)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 1][0 1 0][1 0 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 1 2][1 0 3][2 3 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 0][0 0 1][0 1 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 2 0][2 0 0][0 0 0]] SYLCHK", ENTER)
+        .expect("0.");
+    step("SYLVESTER gives the signature of a quadratic form")
+        .test(CLEAR,
+              "[[2 1 0][1 3 1][0 1 4]] SYLVESTER DROP « SIGN » MAP", ENTER)
+        .want("[ 1 1 1 ]", 1000)
+        .test(CLEAR,
+              "[[1 2 3][2 1 4][3 4 1]] SYLVESTER DROP « SIGN » MAP "
+              "[1 1 1] DOT", ENTER)
+        .expect("-1");
+    step("SYLVESTER on complex hermitian and symbolic matrices")
+        .test(CLEAR, "[[2 ⅈ][-ⅈ 2]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 1+ⅈ][1-ⅈ 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[a b][b d]] SYLVESTER", ENTER)
+        .want("[[ 1 'b÷a' ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ a 'd-b÷a·b' ]", 1000);
+    step("SYLVESTER errors")
+        .test(CLEAR, "[[1 2][3 4]] SYLVESTER", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 ⅈ][ⅈ 2]] SYLVESTER", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 2 3][4 5 6]] SYLVESTER", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] SYLVESTER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 SYLVESTER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "'SYLCHK' PURGE", ENTER).noerror();
+
+    step("LDUP returns integer factors for an integer matrix")
+        .test(CLEAR, "[[2 1 1][4 3 3][8 7 9]] LDUP", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 1 1 ] [ 0 2 2 ] [ 0 0 4 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 0 0 ] [ 0 4 0 ] [ 0 0 8 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 0 0 ] [ 4 2 0 ] [ 8 6 4 ]]", 1000);
+    step("LDUP on a 4x4 integer matrix")
+        .test(CLEAR, "[[3 1 4 1][5 9 2 6][5 3 5 8][9 7 9 3]] FractionFreeLU "
+              "DROP", ENTER)
+        .want("[[ 3 1 4 1 ] [ 0 22 -14 13 ] [ 0 0 -18 122 ] [ 0 0 0 98 ]]",
+              1000)
+        .test(BSP, "[[3 0 0 0][0 66 0 0][0 0 -396 0][0 0 0 -1764]] - NORM",
+              ENTER)
+        .expect("0.")
+        .test(BSP)
+        .want("[[ 3 0 0 0 ] [ 5 22 0 0 ] [ 5 4 -18 0 ] [ 9 12 -10 98 ]]",
+              1000);
+    step("LDUP exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 2][3 4]] LDUP", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 4 ] [ 0 6 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 0 ] [ 0 18 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 0 ] [ 0 6 ]]", 1000);
+    step("Program checking the LDUP result")
+        .test(CLEAR,
+              "« DUP LDUP 5 ROLL * 4 ROLLD SWAP INV SWAP * * - NORM » "
+              "'LDCHK' STO", ENTER).noerror();
+    step("LDUP result gives back the matrix")
+        .test(CLEAR, "[[1 2][3 4]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 3][0 2 1][5 1 1]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1/2 1][3 4.5]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1 ⅈ][2 3]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "4 HILBERT LDCHK", ENTER)
+        .expect("0.");
+    step("LDUP last pivot is the determinant")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " LDUP DROP { 5 5 } GET 11526 -", ENTER)
+        .expect("0");
+    step("LDUP on a 1x1 matrix")
+        .test(CLEAR, "[[5]] LDUP 4 →List", ENTER)
+        .want("{ [[ 5 ]] [[ 5 ]] [[ 5 ]] [[ 1 ]] }", 1000);
+    step("LDUP errors")
+        .test(CLEAR, "[[1 2][2 4]] LDUP", ENTER)
+        .error("Divide by zero")
+        .test(CLEAR, "[[1 2 3][4 5 6]] LDUP", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] LDUP", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 LDUP", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "'LDCHK' PURGE", ENTER).noerror();
+
+    step("MMAP applies a program to the elements of a matrix")
+        .test(CLEAR, "[[1 2][3 4]] « SQ » MMAP", ENTER)
+        .want("[[ 1 4 ] [ 9 16 ]]", 1000)
+        .test(CLEAR, "[1 2 3] « 2 * » MMAP", ENTER)
+        .want("[ 2 4 6 ]", 1000);
 }
 
 

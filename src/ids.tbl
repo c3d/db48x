@@ -501,6 +501,8 @@ NAMED(IMAGE,    "MatrixImage")
 NAMED(BASIS,    "VectorSpaceBasis")
 NAMED(IBASIS,   "VectorSpaceIntersection")
 NAMED(PMINI,    "MinimalPolynomial")
+NAMED(SYLVESTER, "SylvesterDiagonalization")
+NAMED(LDUP,     "FractionFreeLU")
 
 
 
@@ -807,7 +809,7 @@ CMD(Unique)
 CMD(QuickUnique)
 CMD(Head)
 CMD(Tail)
-CMD(Map)
+CMD(Map)                                ALIAS(Map, "MMAP")
 CMD(Reduce)                             ALIAS(Reduce, "Stream")
 CMD(Filter)
 CMD(DoList)
