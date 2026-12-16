@@ -4696,9 +4696,9 @@ COMMAND_BODY(SYLVESTER)
 // ----------------------------------------------------------------------------
 //   This applies the same elimination on rows and columns, which keeps the
 //   matrix symmetric, while recording in P the inverse of the operations.
-//   When a diagonal value is zero, we first try to exchange it with a
-//   non-zero diagonal value below, or else to combine it with a row and
-//   column having a non-zero value in that column.
+//   The variables are taken in the order of the non-zero diagonal values,
+//   and each one keeps its row in P. When the diagonal is null, two variables
+//   having a product are replaced with their sum and their difference.
 {
     array_g a = array_argument();
     if (!a)
@@ -4719,97 +4719,96 @@ COMMAND_BODY(SYLVESTER)
         stack_matrix w  = { n, n, 2 * n * n };
         stack_matrix pm = { n, n, n * n };
         bool         ok = is_hermitian(w);
-        for (size_t k = 0; ok && k < n; k++)
+        bool         done[n];
+        algebraic_g  zero = integer::make(0);
+        algebraic_g  one  = integer::make(1);
+        algebraic_g  two  = integer::make(2);
+        for (size_t k = 0; k < n; k++)
+            done[k] = false;
+        for (size_t left = n; ok && left > 0; left--)
         {
-            algebraic_g wkk = w.get(k, k);
-            if (wkk && wkk->is_zero(false))
+            // Like the HP50G, select the first variable that has a square
+            size_t p = 0;
+            while (p < n && (done[p] || w.get(p, p)->is_zero(false)))
+                p++;
+            if (p >= n)
             {
-                // Look for a non-zero diagonal value to exchange with
-                size_t j = k + 1;
-                while (j < n && w.get(j, j)->is_zero(false))
-                    j++;
-                if (j < n)
+                // No square left: look for a product x[i]·x[j], starting
+                // from the end, and replace x[i] with u-v and x[j] with u+v
+                size_t j = n;
+                for (p = n; j >= n && p-- > 0; )
+                    if (!done[p])
+                        for (j = p + 1; j < n; j++)
+                            if (!done[j] && !w.get(p, j)->is_zero(false))
+                                break;
+                if (j >= n)
+                    break;
+                for (size_t i = 0; ok && i < n; i++)
                 {
-                    ok = swap_columns(w, k, j) &&
-                         echelon_swap_rows(k, j, n, w.base) &&
-                         echelon_swap_rows(k, j, n, pm.base);
+                    algebraic_g x = w.get(p, i);
+                    algebraic_g y = w.get(j, i);
+                    ok = w.set(p, i, x + y) && w.set(j, i, y - x);
                 }
-                else
+                for (size_t i = 0; ok && i < n; i++)
                 {
-                    // Look for a non-zero value in the column, and like the
-                    // HP50G, replace x[k] with u-v and x[j] with u+v
-                    j = k + 1;
-                    while (j < n && w.get(j, k)->is_zero(false))
-                        j++;
-                    if (j >= n)
-                        continue;
-                    algebraic_g two = integer::make(2);
-                    for (size_t i = 0; ok && i < n; i++)
-                    {
-                        algebraic_g x = w.get(k, i);
-                        algebraic_g y = w.get(j, i);
-                        ok = w.set(k, i, x + y) && w.set(j, i, y - x);
-                    }
-                    for (size_t i = 0; ok && i < n; i++)
-                    {
-                        algebraic_g x = w.get(i, k);
-                        algebraic_g y = w.get(i, j);
-                        ok = w.set(i, k, x + y) && w.set(i, j, y - x);
-                        x = pm.get(k, i);
-                        y = pm.get(j, i);
-                        ok = ok && pm.set(k, i, (x + y) / two)
-                                && pm.set(j, i, (y - x) / two);
-                    }
+                    algebraic_g x = w.get(i, p);
+                    algebraic_g y = w.get(i, j);
+                    ok = w.set(i, p, x + y) && w.set(i, j, y - x);
+                    x = pm.get(p, i);
+                    y = pm.get(j, i);
+                    ok = ok && pm.set(p, i, (x + y) / two)
+                            && pm.set(j, i, (y - x) / two);
                 }
-                wkk = w.get(k, k);
-                if (ok && wkk && wkk->is_zero(false))
-                {
-                    rt.domain_error();
-                    ok = false;
-                }
+            }
+            algebraic_g wpp = w.get(p, p);
+            if (ok && (!wpp || wpp->is_zero(false)))
+            {
+                rt.domain_error();
+                ok = false;
             }
 
-            // Like on the HP50G, which completes the squares, all rows of P
-            // except the last one are scaled by the pivot, and D contains
-            // the inverse of the pivot
-            if (k + 1 == n || !ok)
+            // Complete the square: the row of P for this variable is scaled
+            // by the pivot, and D contains the inverse of the pivot, except
+            // for the last variable, which is already a square
+            done[p] = true;
+            if (left == 1 || !ok)
                 break;
-            if (!wkk->is_one(false))
+            if (!wpp->is_one(false))
             {
                 for (size_t i = 0; ok && i < n; i++)
                 {
-                    algebraic_g x = pm.get(k, i);
-                    ok = pm.set(k, i, x * wkk);
+                    algebraic_g x = pm.get(p, i);
+                    ok = pm.set(p, i, x * wpp);
                 }
             }
-            for (size_t j = k + 1; ok && j < n; j++)
+            for (size_t j = 0; ok && j < n; j++)
             {
-                algebraic_g wjk = w.get(j, k);
-                if (!wjk || wjk->is_zero(false))
+                if (done[j])
                     continue;
-                algebraic_g m = wjk / wkk;
-                for (size_t i = k + 1; ok && i < n; i++)
-                {
-                    algebraic_g x = w.get(j, i);
-                    algebraic_g y = w.get(k, i);
-                    ok = w.set(j, i, x - m * y);
-                }
-                algebraic_g zero = integer::make(0);
-                algebraic_g mc   = conjugate(wjk);
-                ok = ok && w.set(j, k, zero);
+                algebraic_g wjp = w.get(j, p);
+                if (!wjp || wjp->is_zero(false))
+                    continue;
+                algebraic_g m = wjp / wpp;
                 for (size_t i = 0; ok && i < n; i++)
                 {
-                    algebraic_g x = pm.get(k, i);
+                    if (done[i])
+                        continue;
+                    algebraic_g x = w.get(j, i);
+                    algebraic_g y = w.get(p, i);
+                    ok = w.set(j, i, x - m * y);
+                }
+                algebraic_g mc = conjugate(wjp);
+                ok = ok && w.set(j, p, zero);
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = pm.get(p, i);
                     algebraic_g y = pm.get(j, i);
-                    ok = pm.set(k, i, x + mc * y);
+                    ok = pm.set(p, i, x + mc * y);
                 }
                 ok = ok && !program::interrupted();
             }
-            if (ok && !wkk->is_one(false))
-            {
-                algebraic_g one = integer::make(1);
-                ok = w.set(k, k, one / wkk);
-            }
+            if (ok && !wpp->is_one(false))
+                ok = w.set(p, p, one / wpp);
         }
         if (ok)
         {
@@ -5087,7 +5086,15 @@ COMMAND_BODY(MKISOM)
     {
         axis = l->at(0);
         if (object_p aobj = l->at(1))
+        {
             angle = aobj->as_extended_algebraic();
+        }
+        else if (axis && axis->type() != ID_array)
+        {
+            // A list without an axis is what ISOM returns for the identity
+            axis = nullptr;
+            angle = zero;
+        }
     }
     else if (eobj->type() != ID_array)
     {
@@ -5263,8 +5270,10 @@ COMMAND_BODY(ISOM)
                     axis = +array::build(3, 0, stack_matrix_item, &u);
                 if (angle && axis)
                 {
+                    // Like on the HP50G, the identity has no axis
                     result = list::make(ID_list, nullptr, 0);
-                    result = list_p(+result)->append(+axis);
+                    if (!ker || ker->items() < 3)
+                        result = list_p(+result)->append(+axis);
                     if (result)
                         result = list_p(+result)->append(+angle);
                 }

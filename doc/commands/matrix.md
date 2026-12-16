@@ -622,7 +622,7 @@ for the inner product is 1.
 
 The results are numerical, where an HP50G in exact mode returns expressions
 such as `1/√2`. If the vectors are not independent, the command reports an
-`Argument outside domain` error. The example of the HP50G with polynomials,
+`Argument outside domain` error, where an HP50G returns a row of `?`. The example of the HP50G with polynomials,
 where the inner product is an integral, requires a symbolic integration that
 `Integrate` does not perform.
 
@@ -749,7 +749,8 @@ first one depends on the kind of isometry:
 
 * For a rotation of the plane, the angle of the rotation.
 * For a rotation of space, a list `{ Axis Angle }` containing a vector along
-  the axis of the rotation, and the angle around that vector.
+  the axis of the rotation, and the angle around that vector. For the identity
+  matrix, the list only contains a null angle.
 * For a reflection, a vector normal to the line or plane of the reflection.
 * For the other indirect isometries of space, a list `{ Axis Angle }` for a
   rotation followed by a reflection in the plane normal to its axis.
