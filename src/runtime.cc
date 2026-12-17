@@ -2400,6 +2400,11 @@ object_p cleaner::adjust(object_p temp)
                temp - temporaries, sz, temp, temporaries,
                rt.Temporaries, temporaries + sz);
         rt.GCCleared += temp - temporaries;
+
+        // Only drop the stack rendering cache entries that point into the
+        // area being reclaimed. Other entries remain valid.
+        rt.uncache(temporaries, rt.Temporaries - temporaries);
+
         memmove((void *) temporaries, temp, sz);
         if (size_t scsz = rt.Editing + rt.Scratch)
             rt.move(temporaries + sz, rt.Temporaries, scsz, 1, 1);
