@@ -1022,30 +1022,30 @@ static const cstring basic_constants[] =
 
     "Mass",     nullptr,
 
-    // *Mass unit (u) - Calculation from measurement [0]
-    "u",        "[ 'ROUND(CONVERT(Ⓒme/ⒸAre;1_kg);XPON(UVAL(Ⓡu*Ⓒme/ⒸAre))-XPON(UVAL(Ⓒme/ⒸAre))-2)' "
+    // *Mass unit (u) - Calculation from measurements of α, R∞ and Are [0]
+    "u",        "[ 'ROUND(CONVERT(2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre);1_kg);XPON(UVAL(Ⓡu*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-XPON(UVAL(2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-2)' "
                 "  'CONVERT(ROUND(UBASE(Ⓡu*Ⓒu);-2);1_kg)' "
-                "  3.1E-10 "
+                "  'ROUND(√(UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²+UBASE(ⓈAre/ⒸAre)²);-2)' "
                 "  1.661E-27_kg ]",
-    // *Energy equivalent of atomic mass unit - Exact calculation [0]
-    "uc²",      "[ 'CONVERT(Ⓒu*Ⓒc²;1_J)' "
-                "  0_J "
-                "  0 "
+    // *Energy equivalent of atomic mass unit - Calculation from measurements [0]
+    "uc²",      "[ 'ROUND(CONVERT(2*Ⓒh*Ⓒc*ⒸR∞/((Ⓒα²)*ⒸAre);1_J);XPON(UVAL(Ⓡu*2*Ⓒh*Ⓒc*ⒸR∞/((Ⓒα²)*ⒸAre)))-XPON(UVAL(2*Ⓒh*Ⓒc*ⒸR∞/((Ⓒα²)*ⒸAre)))-2)' "
+                "  'CONVERT(ROUND(UBASE(Ⓡu*2*Ⓒh*Ⓒc*ⒸR∞/((Ⓒα²)*ⒸAre));-2);1_J)' "
+                "  'Ⓡu' "
                 "  1.492E-10_J ]",
     // *Electron mass - Calculation from measurement [0]
     "me",       "[ 'ROUND(CONVERT(2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc);1_kg);XPON(UVAL(Ⓡme*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc)))-XPON(UVAL(2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc)))-2)' "
                 "  'CONVERT(ROUND(UBASE(Ⓡme*Ⓒme);-2);1_kg)' "
-                "  'Ⓡu' "
+                "  'ROUND(√(UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²);-2)' "
                 "  9.109E-31_kg ]",
-    // *Neutron mass - Measurement [0]
-    "mn",       "[ 1.67492750056E-27_kg "
-                "  0.00000000085E-27_kg "
-                "  'ROUND(UBASE(Ⓢmn/Ⓒmn);-2)' "
+    // *Neutron mass - Calculation from measurement of Arn [0]
+    "mn",       "[ 'ROUND(CONVERT(ⒸArn*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre);1_kg);XPON(UVAL(Ⓡmn*ⒸArn*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-XPON(UVAL(ⒸArn*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-2)' "
+                "  'CONVERT(ROUND(UBASE(Ⓡmn*Ⓒmn);-2);1_kg)' "
+                "  'ROUND(√(UBASE(ⓈArn/ⒸArn)²+UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²+UBASE(ⓈAre/ⒸAre)²);-2)' "
                 "  1.675E-27_kg ]",
-    // *Proton mass - Measurement [0]
-    "mp",       "[ 1.67262192595E-27_kg "
-                "  0.00000000052E-27_kg "
-                "  'ROUND(UBASE(Ⓢmp/Ⓒmp);-2)' "
+    // *Proton mass - Calculation from measurement of Arp [0]
+    "mp",       "[ 'ROUND(CONVERT(ⒸArp*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre);1_kg);XPON(UVAL(Ⓡmp*ⒸArp*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-XPON(UVAL(ⒸArp*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-2)' "
+                "  'CONVERT(ROUND(UBASE(Ⓡmp*Ⓒmp);-2);1_kg)' "
+                "  'ROUND(√(UBASE(ⓈArp/ⒸArp)²+UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²+UBASE(ⓈAre/ⒸAre)²);-2)' "
                 "  1.673E-27_kg ]",
     // *Hydrogen mass - Measurement [0]
     "mH",       "[ 1.00782503223_u "
@@ -1069,16 +1069,16 @@ static const cstring basic_constants[] =
                 "  0.00000000006_u "
                 "  'ROUND(UBASE(ⓈmHe/ⒸmHe);-2)' "
                 "  4.003_u ]",
-    // *Muon mass - Measurement [0]
-    "mμ",       "[ 0.1134289257_u "
-                "  0.0000000025_u "
-                "  'ROUND(UBASE(Ⓢmμ/Ⓒmμ);-2)' "
-                "  0.1134_u ]",
-    // *Tau mass - Measurement [0]
-    "mτ",       "[ 1.90754_u "
-                "  0.00013_u "
-                "  'ROUND(UBASE(Ⓢmτ/Ⓒmτ);-2)' "
-                "  1.908_u ]",
+    // *Muon mass - Calculation from measurement of Arμ [0]
+    "mμ",       "[ 'ROUND(CONVERT(ⒸArμ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre);1_kg);XPON(UVAL(Ⓡmμ*ⒸArμ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-XPON(UVAL(ⒸArμ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-2)' "
+                "  'CONVERT(ROUND(UBASE(Ⓡmμ*Ⓒmμ);-2);1_kg)' "
+                "  'ROUND(√(UBASE(ⓈArμ/ⒸArμ)²+UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²+UBASE(ⓈAre/ⒸAre)²);-2)' "
+                "  1.884E-28_kg ]",
+    // *Tau mass - Calculation from measurement of Arτ [0]
+    "mτ",       "[ 'ROUND(CONVERT(ⒸArτ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre);1_kg);XPON(UVAL(Ⓡmτ*ⒸArτ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-XPON(UVAL(ⒸArτ*2*Ⓒh*ⒸR∞/((Ⓒα²)*Ⓒc*ⒸAre)))-2)' "
+                "  'CONVERT(ROUND(UBASE(Ⓡmτ*Ⓒmτ);-2);1_kg)' "
+                "  'ROUND(√(UBASE(ⓈArτ/ⒸArτ)²+UBASE(2*Ⓢα/Ⓒα)²+UBASE(ⓈR∞/ⒸR∞)²+UBASE(ⓈAre/ⒸAre)²);-2)' "
+                "  3.168E-27_kg ]",
 
     // ------------------------------------------------------------------------
     // *mpme ratio - Measurement [0]
@@ -1086,16 +1086,36 @@ static const cstring basic_constants[] =
                 "  0.000000032 "
                 "  'ROUND(UBASE(Ⓢmpme/Ⓒmpme);-2)' "
                 "  1836. ]",
-    // *mnmp ratio - Neutron/proton mass ratio - Measurement [0]
-    "mnmp",     "[ 1.00137841946 "
-                "  0.00000000040 "
-                "  'ROUND(Ⓢmnmp/Ⓒmnmp;-2)' "
+    // *mnmp ratio - Neutron/proton mass ratio - Calculation from Arn and Arp [0]
+    "mnmp",     "[ 'ROUND(ⒸArn/ⒸArp;XPON(Ⓡmnmp*ⒸArn/ⒸArp)-XPON(ⒸArn/ⒸArp)-2)' "
+                "  'ROUND(Ⓡmnmp*Ⓒmnmp;-2)' "
+                "  'ROUND(√((ⓈArn/ⒸArn)²+(ⓈArp/ⒸArp)²);-2)' "
                 "  1.001 ]",
     // *Electron relative atomic mass - Measurement [0]
     "Are",       "[ 5.485799090441E-4 "
                 "  0.000000000097E-4 "
                 "  'ROUND(ⓈAre/ⒸAre;-2)' "
                 "  5.486E-4 ]",
+    // *Neutron relative atomic mass - Measurement [0]
+    "Arn",      "[ 1.00866491606 "
+                "  0.00000000040 "
+                "  'ROUND(ⓈArn/ⒸArn;-2)' "
+                "  1.009 ]",
+    // *Proton relative atomic mass - Measurement [0]
+    "Arp",      "[ 1.0072764665789 "
+                "  0.0000000000083 "
+                "  'ROUND(ⓈArp/ⒸArp;-2)' "
+                "  1.007 ]",
+    // *Muon relative atomic mass - Measurement [0]
+    "Arμ",      "[ 0.1134289257 "
+                "  0.0000000025 "
+                "  'ROUND(ⓈArμ/ⒸArμ;-2)' "
+                "  0.1134 ]",
+    // *Tau relative atomic mass - Measurement [0]
+    "Arτ",      "[ 1.90754 "
+                "  0.00013 "
+                "  'ROUND(ⓈArτ/ⒸArτ;-2)' "
+                "  1.908 ]",
     // *Top quark mass - Measurement [2]
     "mQtop",       "[ 172.52_GeV "
                 "  0.33_GeV "
