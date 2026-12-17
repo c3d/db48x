@@ -160,6 +160,8 @@ user_interface::user_interface()
       skipTopicSync(0),
       helpUpTarget(0),
       helpUpOffset(0),
+      helpTop(0),
+      helpEnd(0),
       force(false),
       dirtyMenu(false),
       dirtyStack(false),
@@ -4105,6 +4107,199 @@ static void help_log_link_at(file &hf, uint pos, cstring label)
 }
 
 
+static uint help_line_start(file &hf, uint pos)
+// ----------------------------------------------------------------------------
+//   Position of the start of the line that holds the given position
+// ----------------------------------------------------------------------------
+{
+    if (!pos)
+        return 0;
+    hf.seek(pos);
+    uint off = hf.rfind('\n');
+    return off ? hf.position() : 0;
+}
+
+
+static bool help_line_is(file &hf, uint start, cstring text)
+// ----------------------------------------------------------------------------
+//   Check if the line at the given position starts with the given text
+// ----------------------------------------------------------------------------
+{
+    hf.seek(start);
+    for (; *text; text++)
+    {
+        unicode c = hf.get();
+        if (c == '\r')
+            c = hf.get();
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
+        if (c != unicode(byte(*text)))
+            return false;
+    }
+    return true;
+}
+
+
+static uint help_line_link(file &hf, uint start, uint from, uint to, bool first)
+// ----------------------------------------------------------------------------
+//   Find the first or last link of a line, strictly between two positions
+// ----------------------------------------------------------------------------
+//   Like for `topic`, the position of a link is right after its `[`.
+//   The file is left at the start of the next line if there is no link.
+{
+    uint    found = 0;
+    uint    open  = 0;
+    bool    code  = false;
+    unicode last  = '\n';
+    hf.seek(start);
+    for (unicode c = hf.get(); c && c != '\n'; c = hf.get())
+    {
+        uint pos = hf.position();
+        if (c == '`')
+            code = !code;
+        else if (c == '[' && !code && last != '!' && last != '\\')
+            open = pos;
+        else if (c == ']' && open)
+        {
+            if (hf.peek() == '(' && open > from && open < to)
+            {
+                found = open;
+                if (first)
+                    break;
+            }
+            open = 0;
+        }
+        last = c;
+    }
+    return found;
+}
+
+
+static uint help_block_start(file &hf, uint pos, bool example)
+// ----------------------------------------------------------------------------
+//   Start of the paragraph or list item to show for a link or an example
+// ----------------------------------------------------------------------------
+{
+    uint start = help_line_start(hf, pos);
+    if (example)
+    {
+        // Show the text that introduces the example, if there is one
+        uint text = start;
+        while (text && (text == start || help_line_is(hf, text, "\n")))
+            text = help_line_start(hf, text - 1);
+        if (help_line_is(hf, text, "```"))
+            return start;
+        start = text;
+    }
+    while (start                                &&
+           !help_line_is(hf, start, "* ")       &&
+           !help_line_is(hf, start, "- ")       &&
+           !help_line_is(hf, start, "#"))
+    {
+        uint before = help_line_start(hf, start - 1);
+        if (help_line_is(hf, before, "\n") || help_line_is(hf, before, "```"))
+            break;
+        start = before;
+    }
+    return start;
+}
+
+
+static bool help_example_pending(file &hf, uint pos, uint end)
+// ----------------------------------------------------------------------------
+//   Check if an example below the screen has its introduction on the screen
+// ----------------------------------------------------------------------------
+{
+    uint fence = pos ? help_line_start(hf, pos - 1) : 0;
+    return fence && help_line_start(hf, pos) == pos &&
+           help_line_is(hf, fence, "```rpl") &&
+           help_block_start(hf, fence, true) < end;
+}
+
+
+bool user_interface::help_link(bool forward)
+// ----------------------------------------------------------------------------
+//   Select the next or previous link or example, scroll to it if necessary
+// ----------------------------------------------------------------------------
+//   An example is selected by the position of its first line, and is always
+//   brought to the top of the screen, with the text that introduces it.
+{
+    // Start from the selection, or from what is shown if it scrolled away
+    uint from = topic;
+    if (from < helpTop)
+        from = helpTop;
+
+    uint found   = 0;
+    bool example = false;
+    uint start   = help_line_start(helpfile, from);
+    bool atcode  = from && start == from &&
+                   help_line_is(helpfile, help_line_start(helpfile, from - 1),
+                                "```rpl");
+
+    if (forward)
+    {
+        bool code = atcode;
+        while (!found)
+        {
+            if (help_line_is(helpfile, start, "```"))
+            {
+                bool rpl = help_line_is(helpfile, start, "```rpl");
+                code     = !code && !help_line_is(helpfile, start, "```\n");
+                example  = code && rpl;
+            }
+            uint to    = code ? 0 : ~0U;
+            uint link  = help_line_link(helpfile, start, from, to, true);
+            uint after = helpfile.position();
+            if (example && after > from)
+                found = after;
+            else
+                found = link;
+            example = example && found;
+            if (after <= start || !helpfile.peek())
+                break;
+            start = after;
+        }
+    }
+    else
+    {
+        bool code = false;
+        if (atcode)
+            start = help_line_start(helpfile, from - 1);
+        else
+            found = help_line_link(helpfile, start, 0, from, false);
+        while (!found && start)
+        {
+            uint before = help_line_start(helpfile, start - 1);
+            if (help_line_is(helpfile, before, "```"))
+            {
+                example = help_line_is(helpfile, before, "```rpl");
+                code    = !code && !example;
+                if (example)
+                    found = start;
+            }
+            else if (!code)
+            {
+                found = help_line_link(helpfile, before, 0, from, false);
+            }
+            start = before;
+        }
+    }
+    if (!found)
+        return false;
+
+    topic = found;
+    if (example || topic < helpTop || topic >= helpEnd)
+    {
+        uint pos = example ? help_line_start(helpfile, topic - 1) : topic;
+        help = help_block_start(helpfile, pos, example);
+        line = 0;
+    }
+    record(help, "Link %+s: topic=%u example=%u help=%u",
+           forward ? "down" : "up", topic, example, help);
+    return true;
+}
+
+
 bool user_interface::draw_help()
 // ----------------------------------------------------------------------------
 //    Draw the help content
@@ -4622,7 +4817,8 @@ restart:
                                     buffer[3] == '\n');
                         widx = 0;
 
-                        if (rpl)
+                        // The last example shown, unless one was selected
+                        if (rpl && (!codeStart || codeStart != topic))
                             codeStart = helpfile.position();
                     }
                 }
@@ -5040,8 +5236,18 @@ restart:
         style = restyle;
     }
 
-    if (!skipDraws && helpfile.position() < highlight)
+    helpTop = shown;
+    helpEnd = helpfile.position();
+    if (helpEnd <= highlight && help_example_pending(helpfile, highlight, helpEnd))
+    {
+        // The text of the selected example fills the screen: keep it selected
+        if (!codeStart)
+            codeStart = highlight;
+    }
+    else if (!skipDraws && helpEnd < highlight)
+    {
         highlight = lastTopic;
+    }
 
     if (skipDraws)
         highlight = topic;
@@ -5328,33 +5534,15 @@ bool user_interface::handle_help(int &key)
     case KEY_F4:
     case KEY_9:
     case KEY_DIV:
-        ++count;
-        record(help, "F4: before topic=%u help=%u line=%u count=%u",
-               topic, help, line, count);
-        help_log_raw(HELPFILE_NAME, topic, 4, 24, "F4: before");
-        while(count--)
-        {
-            helpfile.seek(topic);
-            uint before = topic;
-            topic = helpfile.rfind('[', '`');
-            record(help, "F4: rfind off=%u pos=%u (from %u)",
-                   topic, helpfile.position(), before);
-        }
-        topic  = helpfile.position();
-        skipTopicSync = 2;
-        help_log_link_at(helpfile, topic, "F4: after");
-        record(help, "F4: after help=%u line=%u topic=%u",
-               help, line, topic);
-        repeat = true;
-        dirtyHelp = true;
-        break;
     case KEY_F5:
     case KEY_3:
     case KEY_MUL:
-        helpfile.seek(topic);
-        while (count--)
-            helpfile.find('[', '`');
-        topic  = helpfile.position();
+        {
+            bool forward = key == KEY_F5 || key == KEY_3 || key == KEY_MUL;
+            while (count-- && help_link(forward))
+                /* Next link or example */;
+        }
+        helpUpTarget = 0;
         skipTopicSync = 2;
         repeat = true;
         dirtyHelp = true;
