@@ -88,8 +88,21 @@ struct menu : command
         return items(mi, cstring(label), action);
     }
 
+    // The menu of a section of the function library, which is found by its
+    // name when the menu is built, e.g. library_section("Uncertainty/TypeB")
+    struct library_section
+    {
+        explicit library_section(cstring path) : path(path) {}
+        cstring path;
+    };
+    static void items(info &mi, cstring label, library_section section);
+
     template <typename... Args>
     static void items(info &mi, cstring label, id action, Args... args);
+
+    template <typename... Args>
+    static void items(info &mi, cstring label, library_section section,
+                      Args... args);
 
     template <typename... Args>
     static void items(info &mi, id action, Args... args);
@@ -105,6 +118,13 @@ struct menu : command
     }
     template <typename... Args>
     static uint count(cstring UNUSED label, id UNUSED action, Args... args)
+    {
+        return 1 + count(args...);
+    }
+
+    template <typename... Args>
+    static uint count(cstring UNUSED label, library_section UNUSED section,
+                      Args... args)
     {
         return 1 + count(args...);
     }
@@ -126,6 +146,18 @@ public:
     EVAL_DECL(menu);
     MARKER_DECL(menu);
 };
+
+
+template <typename... Args>
+void menu::items(info &mi, cstring label, library_section section,
+                 Args... args)
+// ----------------------------------------------------------------------------
+//   Update menu items with the menu of a section of the function library
+// ----------------------------------------------------------------------------
+{
+    items(mi, label, section);
+    items(mi, args...);
+}
 
 
 template <typename... Args>

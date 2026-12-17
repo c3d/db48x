@@ -1398,6 +1398,236 @@ static const cstring basic_equations[] =
     "}",
 
 
+    // ------------------------------------------------------------------------
+    "Chemistry", nullptr,
+    // ------------------------------------------------------------------------
+    // Solutions and colligative properties, acids and bases and titrations,
+    // spectrophotometry. Concentrations are in
+    // mol/l, since DB48x has no unit M; molalities in mol/kg. A pH or a pK is
+    // the logarithm of a number: concentrations are divided by 1 mol/l, and
+    // Ka and Kb are numbers. Water: ⒸpKwH2O, 13.994 at 25 °C, not 14.
+    "Chemistry/Solutions", nullptr,
+    "Molar Concentration",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(Csl_(mol/l))=(nsl_mol)/(Vsn_l)' "
+    "}",
+    "Mass Percent",  "{ "
+    "  '(msn_g)=(ρsn_(g/ml))·(Vsn_ml)' "
+    "  'wsl=(msl_g)/(msn_g)' "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(Csl_(mol/l))=(nsl_mol)/(Vsn_l)' "
+    "}",
+    "Dilution",  "{ "
+    "  '(Csk_(mol/l))·(Vsk_l)=(Cdl_(mol/l))·(Vdl_l)' "
+    "}",
+    "Mixing",  "{ "
+    "  '(Cmix_(mol/l))·((Vm1_l)+(Vm2_l))=(Cm1_(mol/l))·(Vm1_l)+(Cm2_(mol/l))·(Vm2_l)' "
+    "  '(Vmix_l)=(Vm1_l)+(Vm2_l)' "
+    "}",
+    "Molality & Mole Fraction",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(nsv_mol)=(msv_g)/(MMsv_(g/mol))' "
+    "  '(bm_(mol/kg))=(nsl_mol)/(msv_kg)' "
+    "  'xsl=(nsl_mol)/((nsl_mol)+(nsv_mol))' "
+    "}",
+    "Chemistry/Colligative Properties", nullptr,
+    "Raoult’s Law",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(nsv_mol)=(msv_g)/(MMsv_(g/mol))' "
+    "  'xsv=(nsv_mol)/((nsl_mol)+(nsv_mol))' "
+    "  '(Psn_atm)=xsv·(Psv0_atm)' "
+    "  '(ΔPv_atm)=(Psv0_atm)-(Psn_atm)' "
+    "}",
+    "Boiling Point Elevation",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(bm_(mol/kg))=(nsl_mol)/(msv_kg)' "
+    "  '(ΔTb_K)=ivh·(Keb_(K*kg/mol))·(bm_(mol/kg))' "
+    "  '(Tbs_K)=(Tb0_K)+(ΔTb_K)' "
+    "}",
+    "Freezing Point Depression",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(bm_(mol/kg))=(nsl_mol)/(msv_kg)' "
+    "  '(ΔTf_K)=ivh·(Kcr_(K*kg/mol))·(bm_(mol/kg))' "
+    "  '(Tfs_K)=(Tf0_K)-(ΔTf_K)' "
+    "}",
+    "Osmotic Pressure",  "{ "
+    "  '(nsl_mol)=(msl_g)/(MMsl_(g/mol))' "
+    "  '(Csl_(mol/l))=(nsl_mol)/(Vsn_l)' "
+    "  '(Posm_atm)=ivh·(Csl_(mol/l))·ⒸR·(Tos_K)' "
+    "}",
+    "Chemistry/Equilibria", nullptr,
+    "Reaction Quotient",  "{ "
+    "  'Qc=((cP1_(mol/l))/(1_(mol/l)))^νP1·((cP2_(mol/l))/(1_(mol/l)))^νP2/(((cR1_(mol/l))/(1_(mol/l)))^νR1·((cR2_(mol/l))/(1_(mol/l)))^νR2)' "
+    "  'lQK=LOG(Qc/Kcq)' "
+    "}",
+    "Kp & Kc",  "{ "
+    "  'Kp=Kcq·((ⒸR·(Teq_K))/(1_(atm*l/mol)))^Δng' "
+    "}",
+    "Free Energy & K",  "{ "
+    "  'Keq=EXP(-(ΔG0_(J/mol))/(ⒸR·(Teq_K)))' "
+    "  '(ΔGr_(J/mol))=(ΔG0_(J/mol))+ⒸR·(Teq_K)·LN(Qr)' "
+    "}",
+    "Van ’t Hoff",  "{ "
+    "  'Keq2=Keq1·EXP((ΔHr_(J/mol))/(ⒸR·(Teq1_K))-(ΔHr_(J/mol))/(ⒸR·(Teq2_K)))' "
+    "}",
+    "Chemistry/Kinetics", nullptr,
+    "First Order Reaction",  "{ "
+    "  '(cAt_(mol/l))=(cA0_(mol/l))·EXP(-(kr1_(s^-1))·(trx_s))' "
+    "  '(thalf_s)=LN(2)/(kr1_(s^-1))' "
+    "}",
+    "Second Order Reaction",  "{ "
+    "  '(cA0_(mol/l))=(cAt_(mol/l))·(1+(kr2_(l/(mol*s)))·(cA0_(mol/l))·(trx_s))' "
+    "  '(thalf_s)=1/((kr2_(l/(mol*s)))·(cA0_(mol/l)))' "
+    "}",
+    "Zero Order Reaction",  "{ "
+    "  '(cAt_(mol/l))=(cA0_(mol/l))-(kr0_(mol/(l*s)))·(trx_s)' "
+    "  '(thalf_s)=(cA0_(mol/l))/(2·(kr0_(mol/(l*s))))' "
+    "}",
+    "Arrhenius",  "{ "
+    "  'kT2=kT1·EXP((Eact_(J/mol))/(ⒸR·(Teq1_K))-(Eact_(J/mol))/(ⒸR·(Teq2_K)))' "
+    "  'kT1=Afr·EXP(-(Eact_(J/mol))/(ⒸR·(Teq1_K)))' "
+    "}",
+    "Eyring",  "{ "
+    "  '(kEy_(s^-1))=Ⓒk·(Teq_K)/Ⓒh·EXP(-(ΔGa_(J/mol))/(ⒸR·(Teq_K)))' "
+    "}",
+    "Michaelis Menten",  "{ "
+    "  '(v0_(mol/(l*s)))=(Vmax_(mol/(l*s)))·(cS_(mol/l))/((KMm_(mol/l))+(cS_(mol/l)))' "
+    "}",
+    "Chemistry/Thermochemistry", nullptr,
+    "Hess’s Law",  "{ "
+    "  '(ΔHr_(J/mol))=nh1·(ΔH1_(J/mol))+nh2·(ΔH2_(J/mol))+nh3·(ΔH3_(J/mol))' "
+    "}",
+    "Formation Enthalpies",  "{ "
+    "  '(ΔHr_(J/mol))=νP1·(HfP1_(J/mol))+νP2·(HfP2_(J/mol))-νR1·(HfR1_(J/mol))-νR2·(HfR2_(J/mol))' "
+    "}",
+    "Kirchhoff’s Law",  "{ "
+    "  '(ΔHk2_(J/mol))=(ΔHk1_(J/mol))+(ΔCpr_(J/(mol*K)))·(Teq2_K)-(ΔCpr_(J/(mol*K)))·(Teq1_K)' "
+    "}",
+    "Gibbs Energy",  "{ "
+    "  '(ΔGr_(J/mol))=(ΔHr_(J/mol))-(ΔSr_(J/(mol*K)))·(Teq_K)' "
+    "  '(ΔHr_(J/mol))=(ΔSr_(J/(mol*K)))·(Tsp_K)' "
+    "}",
+    "Chemistry/Acids & Bases", nullptr,
+    "pH & pOH",  "{ "
+    "  '(cH3O_(mol/l))=(1_(mol/l))·10^(-pH)' "
+    "  '(cOH_(mol/l))=(1_(mol/l))·10^(-pOH)' "
+    "  'pH+pOH=ⒸpKwH2O' "
+    "}",
+    // Ka·(Ca-h)=h², the quadratic form; the water is neglected
+    "Weak Acid",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  'Ka·(1_(mol/l))·((Ca_(mol/l))-(cH3O_(mol/l)))=(cH3O_(mol/l))²' "
+    "  '(cH3O_(mol/l))=(1_(mol/l))·10^(-pH)' "
+    "}",
+    "Weak Base",  "{ "
+    "  'Kb=10^(-pKb)' "
+    "  'Kb·(1_(mol/l))·((Cb_(mol/l))-(cOH_(mol/l)))=(cOH_(mol/l))²' "
+    "  '(cOH_(mol/l))=(1_(mol/l))·10^(-pOH)' "
+    "  'pH=ⒸpKwH2O-pOH' "
+    "}",
+    "Percent Ionization",  "{ "
+    "  '(cH3O_(mol/l))=(1_(mol/l))·10^(-pH)' "
+    "  'PIon=100·(cH3O_(mol/l))/(Ca_(mol/l))' "
+    "}",
+    "Conjugate Pair",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  'Kb=10^(-pKb)' "
+    "  'pKa+pKb=ⒸpKwH2O' "
+    "}",
+    "Buffer",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  '(Cacid_(mol/l))=(nacid_mol)/(Vsn_l)' "
+    "  '(Cbase_(mol/l))=(nbase_mol)/(Vsn_l)' "
+    "  '(Cbase_(mol/l))=(Cacid_(mol/l))·10^(pH-pKa)' "
+    "}",
+    "Buffer Capacity",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  '(βbuf_(mol/l))=LN(10)·((1_(mol/l))·10^(pH-ⒸpKwH2O)+(1_(mol/l))·10^(-pH)+(Cbuf_(mol/l))·Ka·10^(-pH)/(Ka+10^(-pH))^2)' "
+    "}",
+    "Chemistry/Polyprotic Acids", nullptr,
+    "Diprotic Acid",  "{ "
+    "  'Ka1=10^(-pKa1)' "
+    "  'Ka2=10^(-pKa2)' "
+    "  '(1_(mol/l))·10^(-pH)=(Cpa_(mol/l))·(Ka1·10^(-pH)+2·Ka1·Ka2)/(10^(-2·pH)+Ka1·10^(-pH)+Ka1·Ka2)+(1_(mol/l))·10^(pH-ⒸpKwH2O)' "
+    "  'fp0=10^(-2·pH)/(10^(-2·pH)+Ka1·10^(-pH)+Ka1·Ka2)' "
+    "  'fp1=Ka1·10^(-pH)/(10^(-2·pH)+Ka1·10^(-pH)+Ka1·Ka2)' "
+    "  'fp2=Ka1·Ka2/(10^(-2·pH)+Ka1·10^(-pH)+Ka1·Ka2)' "
+    "}",
+    "Triprotic Acid",  "{ "
+    "  'Ka1=10^(-pKa1)' "
+    "  'Ka2=10^(-pKa2)' "
+    "  'Ka3=10^(-pKa3)' "
+    "  '(1_(mol/l))·10^(-pH)=(Cpa_(mol/l))·(Ka1·10^(-2·pH)+2·Ka1·Ka2·10^(-pH)+3·Ka1·Ka2·Ka3)/(10^(-3·pH)+Ka1·10^(-2·pH)+Ka1·Ka2·10^(-pH)+Ka1·Ka2·Ka3)+(1_(mol/l))·10^(pH-ⒸpKwH2O)' "
+    "  'fp0=10^(-3·pH)/(10^(-3·pH)+Ka1·10^(-2·pH)+Ka1·Ka2·10^(-pH)+Ka1·Ka2·Ka3)' "
+    "  'fp1=Ka1·10^(-2·pH)/(10^(-3·pH)+Ka1·10^(-2·pH)+Ka1·Ka2·10^(-pH)+Ka1·Ka2·Ka3)' "
+    "  'fp2=Ka1·Ka2·10^(-pH)/(10^(-3·pH)+Ka1·10^(-2·pH)+Ka1·Ka2·10^(-pH)+Ka1·Ka2·Ka3)' "
+    "  'fp3=Ka1·Ka2·Ka3/(10^(-3·pH)+Ka1·10^(-2·pH)+Ka1·Ka2·10^(-pH)+Ka1·Ka2·Ka3)' "
+    "}",
+    "Chemistry/Titrations", nullptr,
+    // Balance of the charges, with the ions of the water: one equation
+    // from the start of the titration to beyond the equivalence point
+    "Strong Acid Titration",  "{ "
+    "  '(Veq_ml)=(Cta_(mol/l))·(Vta_ml)/(Ctb_(mol/l))' "
+    "  '(1_(mol/l))·10^(-pH)+(Ctb_(mol/l))·(Vtb_ml)/((Vta_ml)+(Vtb_ml))=(Cta_(mol/l))·(Vta_ml)/((Vta_ml)+(Vtb_ml))+(1_(mol/l))·10^(pH-ⒸpKwH2O)' "
+    "}",
+    "Weak Acid Titration",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  '(Veq_ml)=(Cta_(mol/l))·(Vta_ml)/(Ctb_(mol/l))' "
+    "  '(1_(mol/l))·10^(-pH)+(Ctb_(mol/l))·(Vtb_ml)/((Vta_ml)+(Vtb_ml))=(Cta_(mol/l))·(Vta_ml)/((Vta_ml)+(Vtb_ml))·Ka/(Ka+10^(-pH))+(1_(mol/l))·10^(pH-ⒸpKwH2O)' "
+    "}",
+    "Chemistry/Solubility", nullptr,
+    "Molar Solubility",  "{ "
+    "  'Ksp=(νM·(ssol_(mol/l))/(1_(mol/l)))^νM·(νX·(ssol_(mol/l))/(1_(mol/l)))^νX' "
+    "  '(Sg_(g/l))=(ssol_(mol/l))·(MMsl_(g/mol))' "
+    "}",
+    "Common Ion Effect",  "{ "
+    "  'Ksp=((νM·(ssol_(mol/l))+(cM0_(mol/l)))/(1_(mol/l)))^νM·((νX·(ssol_(mol/l))+(cX0_(mol/l)))/(1_(mol/l)))^νX' "
+    "}",
+    "Precipitation",  "{ "
+    "  '(cMi_(mol/l))=(cMs_(mol/l))·(VMs_ml)/((VMs_ml)+(VXs_ml))' "
+    "  '(cXi_(mol/l))=(cXs_(mol/l))·(VXs_ml)/((VMs_ml)+(VXs_ml))' "
+    "  'Qsp=((cMi_(mol/l))/(1_(mol/l)))^νM·((cXi_(mol/l))/(1_(mol/l)))^νX' "
+    "  'SIp=LOG(Qsp/Ksp)' "
+    "}",
+    "Chemistry/Electrochemistry", nullptr,
+    "Cell Potential",  "{ "
+    "  '(Ecl0_V)=(Ecat0_V)-(Eano0_V)' "
+    "  '(ΔG0_(J/mol))=-nel·ⒸF·(Ecl0_V)' "
+    "  'Keq=EXP(nel·ⒸF·(Ecl0_V)/(ⒸR·(Teq_K)))' "
+    "}",
+    "Nernst Equation",  "{ "
+    "  'Qr=EXP(nel·ⒸF·((Ecl0_V)-(Ecl_V))/(ⒸR·(Teq_K)))' "
+    "}",
+    "Electrolysis",  "{ "
+    "  '(Qel_C)=(Iel_A)·(tel_s)' "
+    "  '(nelm_mol)=(Qel_C)/ⒸF' "
+    "  '(mdep_g)=(nelm_mol)/zel·(MMsl_(g/mol))' "
+    "}",
+    "Molar Conductivity",  "{ "
+    "  '(Λmc_(S*cm^2/mol))=(κel_(S/cm))/(Csl_(mol/l))' "
+    "  '(Λmc_(S*cm^2/mol))=(Λm0_(S*cm^2/mol))-(Kkr_(S*cm^2/mol))·√((Csl_(mol/l))/(1_(mol/l)))' "
+    "}",
+    "Chemistry/Gas Mixtures", nullptr,
+    "Dalton’s Law",  "{ "
+    "  '(ngt_mol)=(ng1_mol)+(ng2_mol)+(ng3_mol)' "
+    "  '(Ptot_kPa)·(Vg_l)=(ngt_mol)·ⒸR·(Tg_K)' "
+    "  'xg1=(ng1_mol)/(ngt_mol)' "
+    "  'xg2=(ng2_mol)/(ngt_mol)' "
+    "  '(Pg1_kPa)=xg1·(Ptot_kPa)' "
+    "  '(Pg2_kPa)=xg2·(Ptot_kPa)' "
+    "}",
+    "Graham’s Law",  "{ "
+    "  'rg1·√((MMg1_(g/mol))/(MMg2_(g/mol)))=rg2' "
+    "}",
+    "Henry’s Law",  "{ "
+    "  '(Cg_(mol/l))=(kHen_(mol/(l*kPa)))·(Pg_kPa)' "
+    "}",
+    "Chemistry/Spectrophotometry", nullptr,
+    "Beer Lambert Law",  "{ "
+    "  'Absb=(εm_(l/(mol*cm)))·(lp_cm)·(Csl_(mol/l))' "
+    "  'Tsm=10^(-Absb)' "
+    "}",
+
     "Finance", nullptr,
     "TVMBeg", "'(1+I%Yr/(100*PYr))*(100*PYr)/I%Yr*Pmt*(1-(1+I%Yr/(100*PYr))^(-n))+FV*(1+I%Yr/(100*PYr))^(-n)+PV'",
     "TVMEnd", "'(100*PYr)/I%Yr*Pmt*(1-(1+I%Yr/(100*PYr))^(-n))+FV*(1+I%Yr/(100*PYr))^(-n)+PV'",
@@ -1696,7 +1926,7 @@ static const cstring basic_equations[] =
     "}",
     //7.
     "Earth’s Sphere Of Influence",  "{ "
-    "  'Rsoi=(Ⓒa♁)·(ⒸGM♁/ⒸGM☉)↑(2/5)' "
+    "  'Rsoi=(Ⓒa♁)·(ⒸGMs♁/ⒸGM☉)↑(2/5)' "
     "}",
 
     //8.
@@ -1917,14 +2147,14 @@ static const cstring basic_equations[] =
     "}",
     //34.
     "Collinear Lagrange Points",  "{ "
-    "  'rapp=(Ⓒa♁)·(ⒸGM♁/(3·ⒸGM☉))↑(1/3)' "
-    "  'rL2=SQRT(ⒸGM♁/(((Ⓒa♁)·ⒸGM☉/(ⒸGM☉+ⒸGM♁)+(rL2_km))·(ⒸGM☉+ⒸGM♁)/(Ⓒa♁)↑3-ⒸGM☉/((Ⓒa♁)+(rL2_km))↑2))' "
-    "  'rL1=SQRT(ⒸGM♁/(ⒸGM☉/((Ⓒa♁)-(rL1_km))↑2-((Ⓒa♁)·ⒸGM☉/(ⒸGM☉+ⒸGM♁)-(rL1_km))·(ⒸGM☉+ⒸGM♁)/(Ⓒa♁)↑3))' "
+    "  'rapp=(Ⓒa♁)·(ⒸGMs♁/(3·ⒸGM☉))↑(1/3)' "
+    "  'rL2=SQRT(ⒸGMs♁/(((Ⓒa♁)·ⒸGM☉/(ⒸGM☉+ⒸGMs♁)+(rL2_km))·(ⒸGM☉+ⒸGMs♁)/(Ⓒa♁)↑3-ⒸGM☉/((Ⓒa♁)+(rL2_km))↑2))' "
+    "  'rL1=SQRT(ⒸGMs♁/(ⒸGM☉/((Ⓒa♁)-(rL1_km))↑2-((Ⓒa♁)·ⒸGM☉/(ⒸGM☉+ⒸGMs♁)-(rL1_km))·(ⒸGM☉+ⒸGMs♁)/(Ⓒa♁)↑3))' "
     "}",
     //35.
     "JWST at Sun Earth L2",  "{ "
     "  'dSunL2=(Ⓒa♁)+(rL2_km)' "
-    "  'PL2=2·Ⓒπ·SQRT((Ⓒa♁)↑3/(ⒸGM☉+ⒸGM♁))' "
+    "  'PL2=2·Ⓒπ·SQRT((Ⓒa♁)↑3/(ⒸGM☉+ⒸGMs♁))' "
     "  'VL2=2·Ⓒπ·(dSunL2_km)/(PL2_s)' "
     "}",
 
@@ -2125,7 +2355,7 @@ static const cstring basic_equations[] =
     //49.
     "Comet Interceptor",  "{ "
     "  'dSunL2=(Ⓒa♁)+(rL2_km)' "
-    "  'PL2=2·Ⓒπ·SQRT((Ⓒa♁)↑3/(ⒸGM☉+ⒸGM♁))' "
+    "  'PL2=2·Ⓒπ·SQRT((Ⓒa♁)↑3/(ⒸGM☉+ⒸGMs♁))' "
     "  'VL2=2·Ⓒπ·(dSunL2_km)/(PL2_s)' "
     "  'vobj=SQRT(ⒸGM☉·(2/(rX_au)-1/(aobj_au)))' "
     "  'vt=SQRT(ⒸGM☉·(aobj_au)·(1-eobj↑2))/(rX_au)' "
@@ -2202,6 +2432,33 @@ static const cstring basic_equations[] =
     "  '(V_knot)=√((aN_knot)²+(aE_knot)²)' "
     "  '(TH_°)=180_°+(-(aE_knot)/(V_knot))∠(-(aN_knot)/(V_knot))' "
     "  '(WCA_°)=(SIN((TH_°)-(TC_°)))∠(COS((TH_°)-(TC_°)))' "
+    "}",
+
+    // ------------------------------------------------------------------------
+    "Celestial Navigation", nullptr,
+    // ------------------------------------------------------------------------
+    // Position from the altitudes of celestial bodies. Longitudes positive East,
+    // azimuths from true North. 180°+(-y)∠(-x) is atan2(y,x) in [0°;360°).
+    "Sight Reduction",  "{ "
+    "  '(LHA_°)=(GHA_°)+(λA_°)' "
+    "  '(Hc_°)=ASIN(SIN(φA_°)·SIN(δb_°)+COS(φA_°)·COS(δb_°)·COS(LHA_°))' "
+    "  'xZ=SIN(δb_°)·COS(φA_°)-COS(δb_°)·SIN(φA_°)·COS(LHA_°)' "
+    "  '(Zn_°)=180_°+(COS(δb_°)·SIN(LHA_°))∠(-xZ)' "
+    "  '(aHo_nmi)=(1_nmi)·((Ho_°)-(Hc_°))/(1_arcmin)' "
+    "}",
+    "Altitude Corrections",  "{ "
+    "  '(Dip_arcmin)=(1.76_arcmin)·√((HE_m)/(1_m))' "
+    "  '(Ha_°)=(Hs_°)+(IC_arcmin)-(Dip_arcmin)' "
+    "  '(Rfr_arcmin)=(1_arcmin)/TAN((Ha_°)+(7.31_°)/((Ha_°)/(1_°)+4.4))' "
+    "  '(PA_arcmin)=(HP_arcmin)·COS(Ha_°)' "
+    "  '(Ho_°)=(Ha_°)-(Rfr_arcmin)+(SD_arcmin)+(PA_arcmin)' "
+    "}",
+    "Meridian Altitude",  "{ "
+    "  '(ZD_°)=90_°-(Ho_°)' "
+    "  '(φM_°)=(δb_°)+Sdir·(ZD_°)' "
+    "}",
+    "Amplitude",  "{ "
+    "  '(Amp_°)=ASIN(SIN(δb_°)/COS(φA_°))' "
     "}",
 
     // ------------------------------------------------------------------------
@@ -2459,6 +2716,411 @@ static const cstring basic_equations[] =
     "  '(sCor_ft)=(s0_ft)·fW·fV' "
     "}",
 
+    "Aeronautics/Design", nullptr,
+    // ------------------------------------------------------------------------
+    // The aircraft as it is designed: wing geometry and aerodynamics.
+    // Lift slopes are per radian (2π in theory): an angle in degrees is
+    // divided by (1_r). DB48x does not tell CL from Cl, nor CLα from Clα
+    // (a to z are compared in capitals): the airfoil slope is Clαs.
+    "Aeronautics/Design/Wing Geometry", nullptr,
+    "Trapezoidal Wing",  "{ "
+    "  'λt=(Ctip_ft)/(Croot_ft)' "
+    "  '(Sw_ft²)=((Croot_ft)+(Ctip_ft))·(bw_ft)/2' "
+    "  'AR=(bw_ft)²/(Sw_ft²)' "
+    // The same aspect ratio without the area: lets the solver find bw from AR
+    "  'AR=2·(bw_ft)/((Croot_ft)+(Ctip_ft))' "
+    "  '(cgeo_ft)=(Sw_ft²)/(bw_ft)' "
+    "  '(MAC_ft)=2/3·((Croot_ft)²+(Croot_ft)·(Ctip_ft)+(Ctip_ft)²)/((Croot_ft)+(Ctip_ft))' "
+    "  '(yMAC_ft)=(bw_ft)/6·((Croot_ft)+2·(Ctip_ft))/((Croot_ft)+(Ctip_ft))' "
+    "  '(xMAC_ft)=(yMAC_ft)·TAN(ΛLE_°)' "
+    "}",
+    "Elliptical Wing",  "{ "
+    "  '(Sw_ft²)=Ⓒπ·(Croot_ft)·(bw_ft)/4' "
+    "  'AR=(bw_ft)²/(Sw_ft²)' "
+    "  '(MAC_ft)=8·(Croot_ft)/(3·Ⓒπ)' "
+    "  '(yMAC_ft)=2·(bw_ft)/(3·Ⓒπ)' "
+    "}",
+    // Straight chord lines of a trapezoidal wing; x are fractions of the chord
+    "Sweep Conversion & Normal Mach",  "{ "
+    "  'TAN(Λn_°)=TAN(Λm_°)-4/AR·(xcn-xcm)·(1-λt)/(1+λt)' "
+    "  'Mnrm=Mach·COS(Λm_°)' "
+    "}",
+    "Aeronautics/Design/Airfoil & Wing", nullptr,
+    // Cls and xcps, not Cl and xcp, which DB48x would take for CL and XCP
+    "Thin Airfoil",  "{ "
+    "  'Cls=Clαs·((αw_°)-(α0_°))/(1_r)' "
+    "  'Cm4=CmLE+Cls/4' "
+    "  'xcps=1/4-Cm4/Cls' "
+    "}",
+    // xfl, not xf, which DB48x would take for XF
+    "Plain Flap",  "{ "
+    "  'COS(θf_°)=1-2·xfl' "
+    "  'ΔCl·(1_r)²=2·(ηf_°)·(Ⓒπ·(1_r)-(θf_°)+SIN(θf_°)·(1_r))' "
+    "  'ΔCm4·(1_r)=(ηf_°)/4·(SIN(2·(θf_°))-2·SIN(θf_°))' "
+    "  'τf·Ⓒπ·(1_r)=Ⓒπ·(1_r)-(θf_°)+SIN(θf_°)·(1_r)' "
+    "}",
+    "Prandtl Glauert Correction",  "{ "
+    "  'ClαM=Clα0/√(1-(Mach)²)' "
+    "  'CpM=Cp0/√(1-(Mach)²)' "
+    "}",
+    // Lifting line theory; δsp is 0 for the elliptic lift distribution
+    "Finite Wing Lift Slope",  "{ "
+    "  'CLα=Clαs/(1+(1+δsp)·Clαs/(Ⓒπ·AR))' "
+    "  'CL=CLα·((αw_°)-(α0_°))/(1_r)' "
+    "  '(αi_°)=(1_r)·CL/(Ⓒπ·AR)' "
+    "}",
+    // Helmbold and Polhamus (NACA TN 1862), with the Prandtl-Glauert transformation
+    "Swept Wing Lift Slope",  "{ "
+    "  'βpg=√(1-(Mach)²)' "
+    "  'CLα=Clαs·AR/(√((AR)²·((βpg)²+(TAN(Λm_°))²)+4·(βpg)²/((βpg)²+(TAN(Λm_°))²))+Clαs/Ⓒπ)' "
+    "}",
+    "Induced Drag & Span Efficiency",  "{ "
+    "  'CDi=(1+δsp)·(CL)²/(Ⓒπ·AR)' "
+    "  'Kind=1/(Ⓒπ·AR·eO)' "
+    "  'eO=1/(Ⓒπ·AR·Dk2+1+δsp)' "
+    "}",
+    "Winglets",  "{ "
+    "  'ηwl=(hwl_ft)/((bw_ft)/2)' "
+    "  'ARef=AR·(1+2·ηwl·SIN(φwl_°)+(ηwl)²)/(1+ηwl·SIN(φwl_°))' "
+    "  'ARlin=AR·(1+Kwl·ηwl)' "
+    "}",
+    "Aeronautics/Design/Stability", nullptr,
+    // Static longitudinal stability of the wing and the horizontal tail.
+    // Positions are fractions of the MAC from its leading edge; PMAC is the
+    // CG in % MAC of Flight Management. SHT, SVT and SMarg, not SH, SV and
+    // SM, which DB48x would take for sh (Weibull) and sm (Waves).
+    "Tail Volume Coefficients",  "{ "
+    "  'VHT=(SHT_ft²)·(lH_ft)/((Sw_ft²)·(MAC_ft))' "
+    "  'VVT=(SVT_ft²)·(lV_ft)/((Sw_ft²)·(bw_ft))' "
+    "}",
+    "Neutral Point & Static Margin",  "{ "
+    "  'KT=(1-dεdα)·CLαt/CLαw·(SHT_ft²)/(Sw_ft²)' "
+    "  'xnp=xacw+KT/(1+KT)·(lH_ft)/(MAC_ft)' "
+    "  'xcg=PMAC/100' "
+    "  'SMarg=xnp-xcg' "
+    "}",
+    // Cmα and CLαw per radian; αtr from the zero lift attitude
+    "Pitch Stiffness & Trim",  "{ "
+    "  'Cmα=-CLαw·(1+KT)·SMarg' "
+    "  '(αtr_°)=-(1_r)·Cm0/Cmα' "
+    "  'Cmac+CLw·(xcg-xacw)=ηt·VHT·CLt' "
+    "}",
+    // Lanchester's approximation
+    "Phugoid",  "{ "
+    "  '(ωph_(r/s))=√2·Ⓒg/(TAS_knot)·(1_r)' "
+    "  '(Tphg_s)·(ωph_(r/s))=2·Ⓒπ·(1_r)' "
+    "  'ζph=1/(√2·LD)' "
+    "}",
+    "Aeronautics/Design/Propeller", nullptr,
+    // The rotation nrot is in rpm, a unit of angle per time: the coefficients
+    // want revolutions per second without an angle, hence (nrot_rpm)/(1_turn).
+    "Propeller Coefficients",  "{ "
+    "  'Jadv·(nrot_rpm)/(1_turn)·(Dprop_ft)=(TAS_knot)' "
+    "  '(Thr_lbf)=CTp·(ρa_(kg/m^3))·((nrot_rpm)/(1_turn))²·(Dprop_ft)^4' "
+    "  '(Psh_hp)=CPp·(ρa_(kg/m^3))·((nrot_rpm)/(1_turn))³·(Dprop_ft)^5' "
+    "  'CPp=2·Ⓒπ·CQp' "
+    "  '(Qsh_(lbf*ft))=CQp·(ρa_(kg/m^3))·((nrot_rpm)/(1_turn))²·(Dprop_ft)^5' "
+    "  'ηp=Jadv·CTp/CPp' "
+    "  'CSp=Jadv/CPp^0.2' "
+    "}",
+    "Helical Tip Mach",  "{ "
+    "  '(Vtip_(ft/s))=Ⓒπ·(nrot_rpm)/(1_turn)·(Dprop_ft)' "
+    "  '(Vhel_(ft/s))=√((Vtip_(ft/s))²+(TAS_knot)²)' "
+    "  'Mhel·(asnd_(ft/s))=(Vhel_(ft/s))' "
+    "}",
+    // Momentum theory: the speed through the disk is TAS+vind, in the wake
+    // TAS+2·vind; ηi is the upper limit of the propeller efficiency
+    "Actuator Disk",  "{ "
+    "  '(Adisk_ft²)=Ⓒπ·(Dprop_ft)²/4' "
+    "  '(Thr_lbf)=2·(ρa_(kg/m^3))·(Adisk_ft²)·((TAS_knot)+(vind_(ft/s)))·(vind_(ft/s))' "
+    "  'ηi·((TAS_knot)+(vind_(ft/s)))=(TAS_knot)' "
+    "  '(Vwake_(ft/s))=(TAS_knot)+2·(vind_(ft/s))' "
+    "}",
+    "Aeronautics/Design/Sizing", nullptr,
+    // Each constraint on the wing loading WoS is its own entry: the solver
+    // takes the first eligible equation, and would use a value left by another
+    "Wing Loading",  "'(WoS_(lbf/ft^2))·(Sw_ft²)=(Wt_lb)·Ⓒg'",
+    "Stall Constraint",  "'(WoS_(lbf/ft^2))=(ρa_(kg/m^3))·(Vst_knot)²·CLmax/2'",
+    "Thrust & Power Loading",  "{ "
+    "  '(qd_Pa)=(ρa_(kg/m^3))·(TAS_knot)²/2' "
+    "  'TWr·(WoS_Pa)=(qd_Pa)·CD0+Kind·(nLF)²·(WoS_Pa)²/(qd_Pa)+(WoS_Pa)·(VS_ft/min)/(TAS_knot)+(WoS_Pa)·(dVdt_ft/s²)/Ⓒg' "
+    "  '(PWr_hp/lb)·ηp=TWr·Ⓒg·(TAS_knot)' "
+    "  'TWsl·βT=βW·TWr' "
+    "}",
+    // Inverses of Takeoff Ground Roll and Landing Ground Roll; RavW is Rav/W
+    "Takeoff Constraint",  "'(TWr-RavW)·(ρa_(kg/m^3))·Ⓒg·CLmax·(sLO_ft)=(fLO)²·(WoS_Pa)'",
+    "Landing Constraint",  "'(WoS_Pa)·(fTD)²=(sLD_ft)·(ρa_(kg/m^3))·Ⓒg·CLmax·RavW'",
+    // 14 CFR 23.333 to 23.341, before amendment 23-64 (2017)
+    "Maneuver Envelope",  "{ "
+    "  '(WoS_(lbf/ft^2))·(Sw_ft²)=(Wt_lb)·Ⓒg' "
+    "  'nneg=-kneg·nlim' "
+    "  '(VCmin_knot)=kVC·√((WoS_(lbf/ft^2))/(1_(lbf/ft^2)))·(1_knot)' "
+    "  '(VDmin_knot)=kVD·(VCmin_knot)' "
+    "  '(Vsn_knot)=√(2·(Wt_lb)·Ⓒg·nneg/((ρa_(kg/m^3))·(Sw_ft²)·CLmxn))' "
+    "}",
+    "Gust Load Factor",  "{ "
+    "  'μgst·(ρa_(kg/m^3))·(cgeo_ft)·CLα·Ⓒg=2·(WoS_Pa)' "
+    "  'Kgust=0.88·μgst/(5.3+μgst)' "
+    "  '(ngst-1)·2·(WoS_Pa)=Kgust·(1.225_(kg/m^3))·(Ude_(ft/s))·(EAS_knot)·CLα' "
+    "}",
+
+    // ------------------------------------------------------------------------
+    "Meteorology", nullptr,
+    // ------------------------------------------------------------------------
+    // Humidity, comfort indices, pressure and stability, wind, sun and rain.
+    // Pressures are in hPa. The empirical formulas take temperatures in °C as
+    // plain numbers: one step converts each of them, as in Aeronautics. The
+    // relative humidity RH is a fraction. Saturation vapor pressure: Magnus
+    // forms of Alduchov and Eskridge, over water (-40 to 50 °C) and over ice.
+    // Dry air: 28.9644 g/mol, as in the U.S. Standard Atmosphere 1976.
+    "Meteorology/Humidity", nullptr,
+    "Saturation Vapor Pressure",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(esi_hPa)=(6.1121_hPa)·EXP(22.587·Tc/(Tc+273.86))' "
+    "}",
+    "Dew Point",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "  '(ev_hPa)=(6.1094_hPa)·EXP(17.625·Tdc/(Tdc+243.04))' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "}",
+    "Mixing Ratio",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "  '(wmix_(g/kg))=(621.97_(g/kg))·(ev_hPa)/((Pair_hPa)-(ev_hPa))' "
+    "  '(qsp_(g/kg))=(621.97_(g/kg))·(ev_hPa)/((Pair_hPa)-0.37803·(ev_hPa))' "
+    "  '(ρvap_(g/m^3))=(ev_Pa)·(18.01528_(g/mol))/(ⒸR·(Tair_K))' "
+    "}",
+    "Virtual Temperature",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(Tv_K)=(1_K)·(Tc+273.15)/(1-0.37803·(ev_hPa)/(Pair_hPa))' "
+    "  '(ρma_(kg/m^3))=(Pair_Pa)·(28.9644_(g/mol))/(ⒸR·(Tv_K))' "
+    "}",
+    // One equation holds the saturation pressure at the wet bulb, so that
+    // the solver finds the wet-bulb temperature from the vapor pressure
+    "Psychrometer",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Twc=(Twb_K)/(1_K)-273.15' "
+    "  '(ev_hPa)=(6.1094_hPa)·EXP(17.625·Twc/(Twc+243.04))-0.00066·(1+0.00115·Twc)·(Pair_hPa)·(Tc-Twc)' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  '(ev_hPa)=RH·(es_hPa)' "
+    "}",
+    "Meteorology/Comfort Indices", nullptr,
+    // Index of 2001, in its Canadian form: °C and km/h at 10 m
+    "Wind Chill",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Vkh=(WS_(km/h))/(1_(km/h))' "
+    "  '(Twch_°C)=(1_°C)·(13.12+0.6215·Tc-11.37·Vkh^0.16+0.3965·Tc·Vkh^0.16)' "
+    "}",
+    "Humidex",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "  '(Hmdx_°C)=(1_°C)·(Tc+0.5555·(6.11·EXP(5417.7530·(1/273.16-1/(Tdc+273.15)))-10))' "
+    "}",
+    "Meteorology/Pressure & Stability", nullptr,
+    "Hypsometric Equation",  "{ "
+    "  '(Hsc_m)=ⒸR·(Tvl_K)/((28.9644_(g/mol))·Ⓒg)' "
+    "  '(Δz_m)=(Hsc_m)·LN((Plo_hPa)/(Pup_hPa))' "
+    "}",
+    // 34.1632 K/km = g0·M0/R* of the U.S. Standard Atmosphere 1976
+    "Barometric Formula",  "{ "
+    "  'kb=34.1632/((Γenv_(K/km))/(1_(K/km)))' "
+    "  '(Pz_hPa)=(P0_hPa)·(1-(Γenv_(K/km))·(zh_km)/(T0_K))^kb' "
+    "}",
+    "Sea Level Pressure",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(Tmn_K)=(1_K)·(Tc+273.15)+(3.25_(K/km))·(Hstn_km)' "
+    "  '(Hsc_m)=ⒸR·(Tmn_K)/((28.9644_(g/mol))·Ⓒg)' "
+    "  '(Psl_hPa)=(Pair_hPa)·EXP((Hstn_m)/(Hsc_m))' "
+    "}",
+    "Altimeter Setting",  "{ "
+    "  '(Pair_hPa)=(QNH_hPa)·((288-0.0065·(Hstn_m)/(1_m))/288)^5.2561' "
+    "}",
+    "Potential Temperature",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  '(θpt_K)=(1_K)·(Tc+273.15)·((1000_hPa)/(Pair_hPa))^0.286' "
+    "}",
+    // Plain numbers: g = 9.8067 m/s², Hv = 2501000 J/kg, cpd = 1003.5,
+    // Rsd = 287 and Rsw = 461.5 J/(kg·K); 9806.7 is g in m/s² per km
+    "Lapse Rates",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'TK=Tc+273.15' "
+    "  '(es_hPa)=(6.1094_hPa)·EXP(17.625·Tc/(Tc+243.04))' "
+    "  'rsat=0.622·(es_hPa)/((Pair_hPa)-(es_hPa))' "
+    "  '(Γdry_(K/km))=(9806.7_(K/km))/1003.5' "
+    "  '(Γsat_(K/km))=(9806.7_(K/km))·(1+2501000·rsat/(287·TK))/(1003.5+2501000^2·rsat/(461.5·(TK)^2))' "
+    "}",
+    // Rule of Espy, in meters; Cloud Base of Aeronautics is the same in feet
+    "Cloud Base Height",  "{ "
+    "  'Tc=(Tair_K)/(1_K)-273.15' "
+    "  'Tdc=(Tdp_K)/(1_K)-273.15' "
+    "  '(Hcb_m)=(125_m)·(Tc-Tdc)' "
+    "}",
+    "Meteorology/Wind", nullptr,
+    "Geostrophic Wind",  "{ "
+    "  '(fcor_(1/s))=2·(7.2921E-5_(1/s))·SIN(lat_°)' "
+    "  '(Vgeo_(m/s))=(ΔP_Pa)/((fcor_(1/s))·(ρa_(kg/m^3))·(Δn_m))' "
+    "}",
+    "Rossby Number",  "{ "
+    "  '(fcor_(1/s))=2·(7.2921E-5_(1/s))·SIN(lat_°)' "
+    "  'Ro·(Lcar_m)·(fcor_(1/s))=(Ucar_(m/s))' "
+    "}",
+    "Log Wind Profile",  "{ "
+    "  '(WS2_(m/s))·LN(((z1_m)-(dzp_m))/(z0_m))=(WS1_(m/s))·LN(((z2_m)-(dzp_m))/(z0_m))' "
+    "  '(ufr_(m/s))·LN(((z1_m)-(dzp_m))/(z0_m))=0.41·(WS1_(m/s))' "
+    "}",
+    "Wind Power Law",  "{ "
+    "  '(WS2_(m/s))=(WS1_(m/s))·((z2_m)/(z1_m))^αw' "
+    "}",
+    "Wind Power",  "{ "
+    "  '(Arot_m^2)=Ⓒπ·(Drot_m)^2/4' "
+    "  '(Pwd_kW)=0.5·(ρa_(kg/m^3))·(Arot_m^2)·(WS_(m/s))^3' "
+    "  '(Pbetz_kW)=(16/27)·(Pwd_kW)' "
+    "  '(Ptb_kW)=Cpw·(Pwd_kW)' "
+    "}",
+    "Beaufort Scale",  "{ "
+    "  '(WS_(m/s))=(0.836_(m/s))·Bft^1.5' "
+    "}",
+    "Meteorology/Sun & Rain", nullptr,
+    "Solar Declination",  "{ "
+    "  '(δsun_°)=-ASIN(0.39779·COS((0.98565_°)·(Nday+10)+(1.914_°)·SIN((0.98565_°)·(Nday-2))))' "
+    "}",
+    "Sun Elevation",  "{ "
+    "  '(hnoon_°)=90_°-(lat_°)+(δsun_°)' "
+    "  '(hsun_°)=ASIN(SIN(lat_°)·SIN(δsun_°)+COS(lat_°)·COS(δsun_°)·COS(Hang_°))' "
+    "}",
+    // Explicit forms with ACOS: one root only, between 0° and 180°
+    "Day Length",  "{ "
+    "  '(H0_°)=ACOS(-TAN(lat_°)·TAN(δsun_°))' "
+    "  '(Dlen_h)=2·(H0_°)/(15_°/h)' "
+    "  '(H0r_°)=ACOS((SIN(-0.833_°)-SIN(lat_°)·SIN(δsun_°))/(COS(lat_°)·COS(δsun_°)))' "
+    "  '(Dlenr_h)=2·(H0r_°)/(15_°/h)' "
+    "}",
+    "Insolation",  "{ "
+    "  '(H0_°)=ACOS(-TAN(lat_°)·TAN(δsun_°))' "
+    "  '(Qday_(W/m^2))=(S0_(W/m^2))/Ⓒπ·dr2·((H0_r)/(1_r)·SIN(lat_°)·SIN(δsun_°)+COS(lat_°)·COS(δsun_°)·SIN(H0_°))' "
+    "}",
+    "Radar Rain Rate",  "{ "
+    "  'Rmm=(Rain_(mm/h))/(1_(mm/h))' "
+    "  'Zrad=200·Rmm^1.6' "
+    "  'Zrad=10^(dBZ/10)' "
+    "}",
+    "Raindrop Sizes",  "{ "
+    "  'Rmm=(Rain_(mm/h))/(1_(mm/h))' "
+    "  '(Λmp_(1/mm))=(4.1_(1/mm))·Rmm^-0.21' "
+    "  '(Ndr_(1/(m^3*mm)))=(8000_(1/(m^3*mm)))·EXP(-(Λmp_(1/mm))·(Ddr_mm))' "
+    "}",
+
+    // ------------------------------------------------------------------------
+    "Climatology", nullptr,
+    // ------------------------------------------------------------------------
+    // Radiative balance, forcing and sensitivity, carbon and methane budgets,
+    // emission metrics, Kaya identity and sea level. Absolute temperatures
+    // and warmings are in K. The abundances of the gases are plain numbers,
+    // in ppm for CO2 and in ppb for CH4 and N2O, since ppm and ppb are not
+    // units.
+    "Climatology/Radiative Balance", nullptr,
+    "Equilibrium Temperature",  "{ "
+    "  '(Fabs_(W/m^2))=(S0_(W/m^2))·(1-Abond)/4' "
+    "  '(Fabs_(W/m^2))=Ⓒσ·(Te_K)^4' "
+    "}",
+    "Greenhouse Layer",  "{ "
+    "  '(Ts_K)=(Te_K)·(2/(2-εatm))^0.25' "
+    "  '(Tatm_K)=(Ts_K)/2^0.25' "
+    "}",
+    "Greenhouse Layers",  "{ "
+    "  '(Ts_K)=(Te_K)·(Nlay+1)^0.25' "
+    "}",
+    "Climatology/Forcing & Sensitivity", nullptr,
+    "CO2 Forcing",  "{ "
+    "  '(ΔFc_(W/m^2))=(5.35_(W/m^2))·LN(Cco2/Cref)' "
+    "}",
+    // Expressions of IPCC AR6 (Meinshausen et al. 2020), as published by NOAA
+    // for its Annual Greenhouse Gas Index: abundances of 1750 are 278.3 ppm,
+    // 729.2 ppb and 270.1 ppb; 1.05, 0.86 and 1.07 make the forcings effective
+    "CO2 Effective Forcing",  "{ "
+    "  'αc=5.2488-2.48E-7·(Cco2-278.3)^2+7.59E-4·(Cco2-278.3)-2.15E-3·Nn2o^0.5' "
+    "  '(ΔFc_(W/m^2))=(1.05_(W/m^2))·αc·LN(Cco2/278.3)' "
+    "}",
+    "Methane Forcing",  "{ "
+    "  '(ΔFm_(W/m^2))=(0.86_(W/m^2))·(0.045194-8.96E-5·Mch4^0.5-1.25E-4·Nn2o^0.5)·(Mch4^0.5-729.2^0.5)' "
+    "}",
+    "Nitrous Oxide Forcing",  "{ "
+    "  '(ΔFn_(W/m^2))=(1.07_(W/m^2))·(0.12173-3.42E-4·Cco2^0.5+2.546E-4·Nn2o^0.5-2.44E-4·Mch4^0.5)·(Nn2o^0.5-270.1^0.5)' "
+    "}",
+    "Climate Sensitivity",  "{ "
+    "  '(λcs_(K*m^2/W))=(ECS_K)/(F2x_(W/m^2))' "
+    "  '(ΔTeq_K)=(λcs_(K*m^2/W))·(ΔF_(W/m^2))' "
+    "}",
+    // IPCC AR6 WGI, Box 7.1 (equation 7.1) and section 7.5.2.1
+    "Energy Budget",  "{ "
+    "  '(ΔN_(W/m^2))=(ΔF_(W/m^2))+(αfb_(W/(m^2*K)))·(ΔT_K)' "
+    "  '(ECS_K)=-(F2x_(W/m^2))/(αfb_(W/(m^2*K)))' "
+    "  '(TCR_K)=(F2x_(W/m^2))·(ΔT_K)/(ΔF_(W/m^2))' "
+    "}",
+    // One-box model: 4.184E6 J/(m^3.K) is the heat capacity of water
+    "Warming Response",  "{ "
+    "  '(λcs_(K*m^2/W))=(ECS_K)/(F2x_(W/m^2))' "
+    "  '(Chc_(J/(m^2*K)))=(4.184E6_(J/(m^3*K)))·(hmix_m)' "
+    "  '(τcl_yr)=(Chc_(J/(m^2*K)))·(λcs_(K*m^2/W))' "
+    "  '(ΔTs_K)=(λcs_(K*m^2/W))·(ΔF_(W/m^2))·(1-EXP(-(tyr_yr)/(τcl_yr)))' "
+    "}",
+    "Climatology/Carbon & Methane", nullptr,
+    // Global Carbon Budget: 1 ppm = 2.124 GtC, 1 GtC = 3.664 GtCO2
+    "Carbon Units",  "{ "
+    "  '(mC_Gt)=(2.124_Gt)·ΔCppm' "
+    "  '(mCO2_Gt)=3.664·(mC_Gt)' "
+    "}",
+    "Carbon Budget",  "{ "
+    "  '(Efos_(Gt/yr))+(Eluc_(Gt/yr))=(Gatm_(Gt/yr))+(Soc_(Gt/yr))+(Sld_(Gt/yr))+(Bim_(Gt/yr))' "
+    "  'AF·((Efos_(Gt/yr))+(Eluc_(Gt/yr)))=(Gatm_(Gt/yr))' "
+    "}",
+    "Remaining Carbon Budget",  "{ "
+    "  '(tleft_yr)=(Brem_Gt)/(Eann_(Gt/yr))' "
+    "}",
+    // TCRE of IPCC AR6 WGI (SPM D.1.1): 0.45 K per 1000 GtCO2 is 0.45_mK/Gt
+    "Cumulative Emissions",  "{ "
+    "  '(ΔTce_K)=(TCRE_(mK/Gt))·(Ecum_Gt)' "
+    "}",
+    "Methane Budget",  "{ "
+    "  '(dBch4_(Tg/yr))=(Ech4_(Tg/yr))-(Lch4_(Tg/yr))' "
+    "  '(Bch4_Tg)=(kch4_Tg)·Mch4' "
+    "  '(τch4_yr)=(Bch4_Tg)/(Lch4_(Tg/yr))' "
+    "  '(dBch4_(Tg/yr))=(kch4_Tg)·(Mgro_(1/yr))' "
+    "}",
+    "Methane Decay",  "{ "
+    "  'Mex=Mex0·EXP(-(tyr_yr)/(τpert_yr))' "
+    "}",
+    "Climatology/Emission Metrics", nullptr,
+    "CO2 Equivalent",  "{ "
+    "  '(mCO2e_Gt)=GWP·(mgas_Tg)' "
+    "}",
+    // GWP* as in IPCC AR6 WGI, section 7.6.1.4, footnote 2 (Smith et al. 2021)
+    "Warming Equivalent",  "{ "
+    "  '(Ewe_(Gt/yr))=GWP·(0.28·(Eslg_(Tg/yr))+4.24·((Eslg_(Tg/yr))-(Eold_(Tg/yr))))' "
+    "}",
+    "Climatology/Kaya", nullptr,
+    // Plain numbers: persons, $/person/yr, MJ/$, kg/MJ; 1E-12 turns kg into Gt
+    "Kaya Identity",  "{ "
+    "  '(Fco2_(Gt/yr))=(1E-12_(Gt/yr))·Pop·gpc·eint·cint' "
+    "}",
+    "Kaya Growth",  "{ "
+    "  'gFco2=gPop+ggpc+geint+gcint' "
+    "  'Xend=Xini·(1+gX/100)^nyr' "
+    "}",
+    "Climatology/Sea Level", nullptr,
+    "Ocean Thermal Expansion",  "{ "
+    "  '(Δhsl_mm)=(αsw_(1/K))·(ΔTw_K)·(hw_m)' "
+    "}",
+    "Ice Melt",  "{ "
+    "  '(Aoc_km^2)=4·Ⓒπ·foc·(Rpl_km)^2' "
+    "  '(mice_Gt)=(1000_kg/m^3)·(Aoc_km^2)·(Δsl_mm)' "
+    "  '(mice_Gt)=(ρice_(kg/m^3))·(Vice_km^3)' "
+    "}",
+
     // As of 24-11-12: Total 695 vars, 614 eqns, 163 sims in 18 sections (eqns: 614/315=1.95; vars: 693/397=1.75 )
     // As of 24-12-11: Total 724 vars, 644 eqns, 182 sims in 158 subsections, 18 sections (644/315=2.04; 724/397=1.82)
     // As of 24-12-18: Total 725 vars, 669 eqns, 188 sims in 158 subsections, 18 sections (669/315=2.12; 725/397=1.83)
@@ -2644,8 +3306,9 @@ static const cstring basic_equations[] =
     "}",
 
     "GEV",  "{ "
-    "  'CDF=EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))' "
-    "  'PDF=(IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))^(xi+1))*EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))/sc' "
+    // Beyond the bound x0-sc/xi, the density is 0 and CDF is 0 or 1
+    "  'CDF=IFTE(xi*(X-x0)/sc≤-1;IFTE(xi>0;0;1);EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))))' "
+    "  'PDF=IFTE(xi*(X-x0)/sc≤-1;0;(IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi))^(xi+1))*EXP(-IFTE(ABS(xi)<0.000000001;EXP(-(X-x0)/sc);(1+xi*(X-x0)/sc)^(-1/xi)))/sc)' "
     "  'CDFc=1-CDF' "
     "  'x0=x0' "
     "  'sc=sc' "
@@ -2825,37 +3488,92 @@ const equation::config equation::equations =
 
 
 // ==========================================================================
-//   Equation Library - grand total of variables
+//   Equation Library - census
+//   As of 2026-12-07, with all the pull requests open on that day merged, up
+//   to the Meteorology (#1933) and Climatology (#1936) sections. The HP 50g
+//   has 315 equations and 397 variables.
+// --------------------------------------------------------------------------
+//     Sections                             28
+//     Subsections                         509
+//     Equations                          1798   (5.71 x HP 50g)
+//     Variables                          1821   (4.59 x HP 50g)
+//     Simulations (ROOT examples)         628
+//     Figures of the help                 177
+// --------------------------------------------------------------------------
+//   Variables by section
 //   (from doc/calc-help/equations.md; each name is counted once per section
 //   that uses it - the same name recurring in another section is expected and
 //   counted again, since every section carries its own variable list.)
 // --------------------------------------------------------------------------
-//     Columns and Beams                    21
+//     Columns and Beams                    20
 //     Electricity                          78
 //     Fluids                               30
-//     Forces and Energy                    37
+//     Force and Energy                     37
 //     Gases                                38
-//     Heat transfer                        31
+//     Heat Transfer                        31
 //     Magnetism                            28
 //     Motion                               38
 //     Optics                               40
 //     Oscillations                         25
-//     Plane Geometry                       21
-//     Solid geometry                       12
-//     Solid State Devices                  54
-//     Stress Analysis                      28
+//     Plane Geometry                       21
+//     Solid Geometry                       12
+//     Solid State Devices                  54
+//     Stress Analysis                      28
 //     Waves                                40
 //     Relativity                          109
-//     Modern Physics                       43
-//     Nuclear Physics                      52
+//     Modern Physics                       42
+//     Nuclear Physics                      52
+//     Chemistry                           178
 //     Finance                               6
-//     Rocketry                             110
+//     Rocketry                            110
 //     Geocentric / Stationary              54
 //     Geocentric / Trajectory              80
 //     Heliocentric / Stationary            12
 //     Heliocentric / Trajectory           128
+//     Probability                          30
+//     Navigation                           41
+//     Celestial Navigation                 23
+//     Flight Management                    84
+//     Performance                          78
+//     Design                              103
+//     Meteorology                          84
+//     Climatology                          87
 // --------------------------------------------------------------------------
-//     GRAND TOTAL                        1115
+//     GRAND TOTAL                        1821
+// ==========================================================================
+//   Function Library - census
+//   As of 2026-12-07, on the same tree. A worked example is a block of code
+//   of the help that calls at least one entry of the library; it is counted
+//   in the section of the first entry it calls, and it is checked when the
+//   test suite compares its result with the expected one.
+// --------------------------------------------------------------------------
+//     Sections                             17
+//     Submenus                             70
+//     Entries                             507
+//     Worked examples of the help         657
+//       checked by the test suite         589
+// --------------------------------------------------------------------------
+//     Section                    Entries  Examples   Checked
+// --------------------------------------------------------------------------
+//     Secrets                          2         0         0
+//     Physics                          2         0         0
+//     Astronomy                       38        48        39
+//     Astronautics                    21        10        10
+//     Demo                            51        28         4
+//     Probability                    267       277       276
+//     StatTests                       17        17        17
+//     Uncertainty                     36       156       125
+//     Missions                         9         9         9
+//     Configs                          4         0         0
+//     Navigation                      25        40        40
+//     Celestial Navigation             6         9         9
+//     Aeronautics                     10        24        22
+//     Chemistry                        8        10         9
+//     Phyphox                          3        11        11
+//     Meteorology                      2         9         9
+//     Climatology                      6         9         9
+// --------------------------------------------------------------------------
+//     TOTAL                          507       657       589
 // ==========================================================================
 
 // ============================================================================

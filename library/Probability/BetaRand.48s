@@ -1,7 +1,11 @@
 «
   @ ------------------------------------------------------------
   @  BetaRand
-  @  Random draw by inversion: a uniform variate, then BetaQ.
+  @  Random draw by rejection: algorithm BA of R. C. H. Cheng,
+  @  "Generating beta variates with nonintegral shape parameters",
+  @  Communications of the ACM 21 (4), 1978. Two uniform variates for
+  @  each trial, and fewer than 1.5 trials for a draw on average when
+  @  a and b are above 1. No inversion of the distribution function.
   @  Stack: a, b
   @  Author & design           : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
@@ -9,5 +13,29 @@
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 2 == THEN Explode Drop ELSE IF DUP Size 3 == THEN Explode Drop Drop ELSE "BetaRand: needs 2 arguments" DoError END END END
-  → av bv « av bv rand ⓁBetaQ av bv 2 →List Drop »
+  → av bv «
+    av →Num bv →Num
+    → bfa bfb «
+      bfa bfb +
+      IF bfa bfb MIN 1 ≤
+      THEN bfa INV bfb INV MAX
+      ELSE bfa bfb + 2 - 2 bfa * bfb * bfa - bfb - / √
+      END
+      → bfal bfbe «
+        bfa bfbe INV + 4. LN 0 0 0
+        → bfga bfln bfu bfv bfw «
+          DO
+            rand 'bfu' STO
+            bfu 1 bfu - / LN bfbe * 'bfv' STO
+            bfv EXP bfa * 'bfw' STO
+          UNTIL
+            bfal bfb bfw + / LN bfal * bfga bfv * + bfln -
+            bfu SQ rand * LN ≥
+          END
+          bfw bfb bfw + /
+        »
+      »
+    »
+    av bv 2 →List Drop
+  »
 »

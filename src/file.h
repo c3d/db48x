@@ -80,6 +80,7 @@ struct file
 
     static bool    unlink(text_p path);
     static bool    unlink(cstring path);
+    static bool    rename(cstring from, cstring to);
     static cstring extension(cstring path);
     static cstring basename(cstring path);
 

@@ -2,11 +2,29 @@
   @ ------------------------------------------------------------
   @  HyperQ
   @  Discrete quantile. Stack: Np, Ks, nd, p.
+  @  The probabilities are summed from the first one, each term coming
+  @  from the one before by a ratio: no factorial, and no large number.
   @  Author & design          : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 4; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 4 ≠ THEN "HyperQ: needs 4 arguments" DoError END Explode Drop END
-  → Np Ks nd p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE 0 0 → k c « WHILE 'c<p AND k≤nd' EVAL REPEAT 'c+COMB(Ks;k)*COMB(Np-Ks;nd-k)/COMB(Np;nd)' EVAL 'c' STO 'k+1' EVAL 'k' STO END 'IFTE(k≤0;0;k-1)' EVAL R→I » END Np Ks nd p 4 →List Drop »
+  → Np Ks nd p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE
+    CASE
+      p 0 ≤ THEN 0 END
+      p 1 ≥ THEN 'MIN(nd;Ks)' EVAL R→I END
+      'MAX(0;nd-(Np-Ks))' EVAL
+      → hqk « 'COMB(Ks;hqk)*COMB(Np-Ks;nd-hqk)/COMB(Np;nd)' →Num DUP
+        → hqt hqc «
+          WHILE 'hqc<p AND hqk<nd' EVAL REPEAT
+            'hqt*(Ks-hqk)*(nd-hqk)/((hqk+1)*(Np-Ks-nd+hqk+1))' →Num 'hqt' STO
+            'hqk+1' EVAL 'hqk' STO
+            'hqc+hqt' EVAL 'hqc' STO
+          END
+          hqk R→I
+        »
+      »
+    END
+  END Np Ks nd p 4 →List Drop »
 »

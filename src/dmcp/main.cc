@@ -441,6 +441,12 @@ void power_check(bool running, bool showimage)
             uint tin = sys_current_ms();
             if (last_awake)
                 program::active_time += tin - last_awake;
+#if SIMULATOR
+            // Save the state if the user interface asked for it, e.g. when
+            // Android sends the application to the background. This waits
+            // until no program is running, so that the state is consistent.
+            save_system_state_on_request(!running && !program::running);
+#endif // SIMULATOR
             sys_sleep();
             uint tout = sys_current_ms();
             last_awake = tout;
@@ -686,9 +692,22 @@ extern "C" void program_main()
                 handle_key(key, repeating, transalpha);
                 record(main, "Did key %d last %d", key, last_key);
 
-                // Redraw the LCD unless there is some type-ahead
-                if (key_empty() && !ui.showing_graphics())
+                if (ui.showing_graphics())
+                {
+                    // What a program displayed stays until the next key,
+                    // but not if it ended with an error: the message
+                    // would stay hidden, as if the program still ran.
+                    // This does not wait for the keys to be all read: the
+                    // release of the key that interrupted the program is
+                    // still there, and it does not leave the display
+                    if (rt.error())
+                        redraw_lcd(true);
+                }
+                else if (key_empty())
+                {
+                    // Redraw the LCD unless there is some type-ahead
                     redraw_lcd(false);
+                }
             }
 
             // Record the last keystroke

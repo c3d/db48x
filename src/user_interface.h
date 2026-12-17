@@ -114,7 +114,8 @@ struct user_interface
     void        menu_auto_complete()    { autoComplete = true; }
     symbol_p    label(uint index);
     cstring     label_text(uint index);
-    utf8        label_for_function_key(int key, size_t *sz = nullptr);
+    utf8        label_for_function_key(int key, size_t *sz = nullptr,
+                                       uint plane = 0);
     utf8        label_for_function_key(size_t *sz = nullptr);
 
     bool        freeze(uint flags);
@@ -199,7 +200,7 @@ struct user_interface
                               bool midcursor = false);
     result      insert_softkey(int key,
                                cstring before, cstring after,
-                               bool midcursor);
+                               bool midcursor, uint plane = 0);
     size_t      remove(size_t offset, size_t len);
     size_t      replace(utf8 oldData, utf8 newData);
 

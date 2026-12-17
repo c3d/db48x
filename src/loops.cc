@@ -560,6 +560,7 @@ static object::result counted_loop(object::id type, object_p o)
 //   Place the correct loop on the run stack
 // ----------------------------------------------------------------------------
 {
+    object_g loop = o;
     byte    *p    = (byte *) object::payload(o);
 
     // Fetch loop initial and last steps
@@ -577,9 +578,10 @@ static object::result counted_loop(object::id type, object_p o)
             record(loop_error, "Evaluating for-next loop with %u locals", p[0]);
         p += 1;
         size_t namesz = leb128<size_t>(p);
+        size_t body_offset = p + namesz - (byte *) +loop;
         p += namesz;
 
-        // Get start value as local
+        // Get start value as local (push may trigger GC, invalidating p)
         if (!rt.push(first))
             return object::ERROR;
         rt.locals(1);
@@ -587,6 +589,9 @@ static object::result counted_loop(object::id type, object_p o)
         // Pop local after execution
         if (!rt.run_push_data(nullptr, object_p(1)))
             return object::ERROR;
+
+        // Recompute p from GC-safe pointer after potential GC
+        p = (byte *) +loop + body_offset;
     }
 
     object_g body = object_p(p);
@@ -603,6 +608,7 @@ static object::result list_loop(object::id type, object_p o)
 //   Place the correct loop on the run stack
 // ----------------------------------------------------------------------------
 {
+    object_g loop = o;
     byte    *p    = (byte *) object::payload(o);
 
     list_g range = list_p(rt.pop());
@@ -618,9 +624,10 @@ static object::result list_loop(object::id type, object_p o)
             record(loop_error, "Evaluating for-next loop with %u locals", p[0]);
         p += 1;
         size_t namesz = leb128<size_t>(p);
+        size_t body_offset = p + namesz - (byte *) +loop;
         p += namesz;
 
-        // Get list as local
+        // Get list as local (push may trigger GC, invalidating p)
         if (!rt.push(+range))
             return object::ERROR;
         rt.locals(1);
@@ -628,6 +635,9 @@ static object::result list_loop(object::id type, object_p o)
         // Pop local after execution
         if (!rt.run_push_data(nullptr, object_p(1)))
             return object::ERROR;
+
+        // Recompute p from GC-safe pointer after potential GC
+        p = (byte *) +loop + body_offset;
     }
 
     size_t size = 0;

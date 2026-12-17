@@ -1460,20 +1460,21 @@ utf8 user_interface::label_for_function_key(size_t *len)
 }
 
 
-utf8 user_interface::label_for_function_key(int key, size_t *len)
+utf8 user_interface::label_for_function_key(int key, size_t *len, uint plane)
 // ----------------------------------------------------------------------------
-//   Return label for given function key
+//   Return label for given function key in the given plane of the menu
 // ----------------------------------------------------------------------------
 {
-    if (key >= KEY_F1 && key <= KEY_F6)
+    if (key >= KEY_F1 && key <= KEY_F6 && plane < NUM_PLANES)
     {
+        uint     idx = key - KEY_F1 + plane * NUM_SOFTKEYS;
         utf8     txt = nullptr;
-        symbol_p sym = label(key - KEY_F1);
+        symbol_p sym = label(idx);
         if (sym)
         {
             txt = sym->value(len);
         }
-        else if (cstring label = label_text(key - KEY_F1))
+        else if (cstring label = label_text(idx))
         {
             txt = utf8(label);
             if (len)
@@ -2389,9 +2390,9 @@ rect user_interface::draw_busy_background()
     const font_p hdr_font = Settings.header_font();
     const size   h        = hdr_font->height() + 1;
     pattern      bg       = Settings.HeaderBackground();
-    rect         busy(busyLeft, 0, busyRight, h - 1);
-    Screen.fill(busy, bg);
-    return busy;
+    rect         busyRect(busyLeft, 0, busyRight, h - 1);
+    Screen.fill(busyRect, bg);
+    return busyRect;
 }
 
 
@@ -2412,20 +2413,20 @@ bool user_interface::draw_busy(unicode glyph, pattern color)
     if (freezeHeader || graphics)
         return false;
 
-    rect busy = draw_busy_background();
+    rect busyRect = draw_busy_background();
     if (glyph)
     {
         font_p hdr_font = Settings.header_font();
-        rect   clip        = Screen.clip();
-        Screen.clip(busy);
+        rect   clip     = Screen.clip();
+        Screen.clip(busyRect);
         time = program::read_time();
         size  w = hdr_font->width('M');
-        coord x = busy.x1 + time / 16 % (busy.width() - w);
-        coord y = busy.y1;
+        coord x = busyRect.x1 + time / 16 % (busyRect.width() - w);
+        coord y = busyRect.y1;
         Screen.glyph(x, y, glyph, hdr_font, color);
         Screen.clip(clip);
     }
-    draw_dirty(busy);
+    draw_dirty(busyRect);
     refresh_dirty();
     return true;
 }
@@ -6959,7 +6960,6 @@ bool user_interface::handle_functions(int key, object_p objp, bool user)
             if (ty != object::ID_SelfInsert)
             {
             direct:
-                draw_busy();
                 if (autoComplete)
                 {
                     if (obj->insert() != object::OK)
@@ -7831,17 +7831,19 @@ size_t user_interface::insert(size_t offset, unicode c)
 object::result user_interface::insert_softkey(int     key,
                                               cstring before,
                                               cstring after,
-                                              bool    midcursor)
+                                              bool    midcursor,
+                                              uint    plane)
 // ----------------------------------------------------------------------------
 //   Insert the name associated with the key if editing
 // ----------------------------------------------------------------------------
 {
-    if (cstring text = label_text(key - KEY_F1))
+    uint idx = key - KEY_F1 + plane * NUM_SOFTKEYS;
+    if (cstring text = label_text(idx))
     {
         if (*text)
         {
             size_t length = 0;
-            if (symbol_p name = label(key - KEY_F1))
+            if (symbol_p name = label(idx))
             {
                 text = (cstring) name->value(&length);
             }

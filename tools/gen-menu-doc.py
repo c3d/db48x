@@ -182,6 +182,10 @@ def parse_menu_items(body):
                 i  += 1
                 if nxt.startswith('ID_'):
                     items.append((label, nxt[3:]))
+                elif nxt.startswith('library_section'):
+                    # Menu of a section of the function library
+                    path = extract_c_string(nxt) or ''
+                    items.append((label, 'library_section:' + path))
             continue
 
         # ── bare ID_xxx → no explicit label ──
@@ -324,6 +328,13 @@ def resolve(label, id_name, name_map, doc_index, menu_names, conflicts=None):
     Return  (display_text, url_or_None, kind)
     kind ∈ {'menu', 'command', 'unimplemented', 'selfinsert', 'external'}
     """
+    # Menu of a section of the function library: link to its help topic,
+    # named after the last part of its path, e.g. "TypeBLibrary"
+    if id_name.startswith('library_section:'):
+        topic = id_name.split(':', 1)[1].split('/')[-1].lower() + 'library'
+        url = f'#{doc_index[topic][1]}' if topic in doc_index else None
+        return label, url, 'external'
+
     is_menu = (id_name in menu_names or
                id_name in EXTERNAL_MENUS or
                id_name.endswith('Menu'))

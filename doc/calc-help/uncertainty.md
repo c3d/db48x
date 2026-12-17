@@ -21,6 +21,75 @@ result for presentation.
 Tools for measured values and their uncertainties, whether written as bounds
 (`a…b`, `a±b`, `a±p%`) or as a standard deviation (`a±σb`).
 
+**Two kinds of values.** A value only known to lie between bounds is written
+`a…b`, `a±b` or `a±p%`: nothing is assumed about where it lies inside. A
+measured value with a standard uncertainty is written `a±σb`: `b` is a
+standard deviation, and the true value lies outside `±σ` about one time in
+three. DB48X keeps the two kinds apart, and its arithmetic does not mix them.
+
+**1)** **Bounds: interval arithmetic.** On the stack, an operation on bounds gives
+the bounds of the result:
+
+```rpl
+9…11 2…3 *
+@ Expecting 18…33
+```
+
+**2)** Each operand is taken as independent, even when it is the same value: `x−x`
+gives `−2…2` for `x` in `3…5`, not 0. For a function where a variable comes
+back more than once, ΔRf (one variable) and ΔRFxjxi
+(several) search the true lowest and highest values instead:
+
+```rpl
+'x-x' 3…5 ⓁΔRf
+@ Expecting 0…0
+```
+
+**3)** **Standard uncertainties: quadratic sum.** On the stack, an operation on
+`a±σb` values combines their standard uncertainties in quadrature, as the GUM
+does for independent inputs:
+
+```rpl
+10±σ1 12±σ1 +
+@ Expecting 22±σ1.41421 35623 7
+```
+
+**4)** A correlation between the two values is given by the variable `ρ`, from −1 to
+1. Purge it afterwards, or it weighs on every later calculation:
+
+```rpl
+1 'ρ' STO 10±σ1 12±σ1 + 'ρ' PURGE
+@ Expecting 22±σ2.
+```
+
+**5)** The same value used twice is still taken as two independent values: `x·x`
+gives `100±σ14.1` for `x = 10±σ1`, where the uncertainty is 20.
+σRf and σRFxjxi differentiate the function instead:
+
+```rpl
+'x*x' 10±σ1 ⓁσRf
+@ Expecting 100±σ20.
+```
+
+The quadratic sum is a first-order approximation: for a strongly non-linear
+model, or to get a coverage interval directly, use
+MCPropagate.
+
+**6)** **From one kind to the other.** A bound is not a standard deviation. To use a
+bound as a standard uncertainty, a law must be chosen: Bound→σ
+does it, here with the rectangular law, which divides the half-width by √3
+(GUM 4.3.7):
+
+```rpl
+10 1 1 { } ⓁBound→σ
+@ Expecting 10±σ0.57735 02691 9
+```
+
+[Cycling](#cycling) only changes how a value is written, and tags as
+non-equivalent the step that would turn one kind into the other.
+
+**The tools of the section:**
+
 * [Rounding](#roundinglibrary) — present a result with the digits its
   uncertainty justifies: [SciRngRnd](#scirngrnd), and as text
   [SciRngText](#scirngtext) (`12.35±0.10`) or
@@ -41,6 +110,9 @@ Tools for measured values and their uncertainties, whether written as bounds
 * [Monte Carlo](#monte-carlolibrary) — propagate uncertainties through any
   model by random draws, with any distribution for each input:
   [MCPropagate](#mcpropagate).
+* Demonstrations, in LIB → Demo → Uncertainty: [DemoΔConcord](#demoΔconcord),
+  [DemoσConcord](#demoσconcord), [DemoExmnF2D](#demoexmnf2d) and
+  [DemoPendulum](#demopendulum), a new case at each press.
 
 Correlations are given by two global variables. `ρij` holds one coefficient
 for all the pairs, or the full correlation matrix, for the functions of
@@ -416,7 +488,7 @@ The first interval lies inside the second: `X∩Y:5.3594…5.364 g`, `X%:100`,
 
 **3)** Random pairs make a good exercise. This draws two intervals between −100 and
 100 and compares them; run it several times, or press DemoΔConcord in
-Applications/Demos:
+LIB → Demo → Uncertainty:
 
 ```rpl
 -100 100 RANDOM -100 100 RANDOM DUP2 MIN UNROT MAX →Range
@@ -467,7 +539,7 @@ also weigh on the arithmetic of every uncertain value.
 
 **3)** Random measurements make a good exercise too. This draws two measurements of
 the same true value 10, with standard deviations between 0.5 and 2; run it
-several times, or press DemoσConcord in Applications/Demos. About one run in
+several times, or press DemoσConcord in LIB → Demo → Uncertainty. About one run in
 twenty gives p < 0.05, although both measure the same thing:
 
 ```rpl
@@ -587,9 +659,33 @@ stable to two significant digits of the uncertainty, after 20 000 draws, or
 after one minute, whichever comes first. A distribution with a long tail may
 never be stable: N then tells where it stopped.
 
+A long run can show its progress: store 1 in a global variable MCProgress.
+While it draws, MCPropagate then shows on the screen the number of draws done,
+out of the number asked for, and below it the mean with its standard deviation
+and the 95 % interval reached so far, both rounded to two digits of the
+standard deviation. The count moves every 500 draws with one instance, and the
+figures settle as it grows. What a program shows stays on the screen until the next key: press
+any key to see the three results on the stack, with all their digits. Purge
+MCProgress to compute without showing anything.
+
+The draws can be shared between several instances of the calculator: store in
+a global variable MCInstances an integer K from 2 to 256. The instances are run
+by ParallelEval. On a computer or a phone, they run at the same time, each on
+its own processor core: on a computer with enough cores, 8 instances make
+40 000 draws in 4 seconds instead of 34. On a calculator, they run one after
+the other and nothing is gained. Each instance makes the same number of draws,
+so that N is rounded up to a multiple of K; with M = 0, the result is checked
+every 500 draws per instance. From 1 000 draws, the instances are run for a
+tenth of the draws at a time, so that the count shown moves. For a given seed, the result depends on K, but
+is the same on all the machines. An input given by a program must then leave
+its draw on the stack without changing any variable. Purge MCInstances to
+return to a single instance.
+
 Each run gives a slightly different result, and this is how to judge its
 stability. The examples below first set the seed of the random generator, so
-that they always give the same result; leave that line out for real use.
+that they always give the same result; leave that line out for real use. The
+result shown under each example is the first level of the stack, the mean and
+its standard deviation; N and the 95 % interval are on the two levels above.
 
 **1)** One distribution alone: the model is the variable itself. A
 rectangular distribution between 9 and 11 has a mean of 10 and a standard
@@ -677,6 +773,26 @@ million draws, and 2 000 draws give it to a few per cent:
 12345 RDZ
 'a+b' { a b } { 10±σ1 20±σ2 } ⓁMCPropagate
 @ Expecting 30.12500 40006±σ2.24588 10666 3
+```
+
+**10)** Several instances: the same sum, with the draws shared between
+4 instances. The draws are not those of example 2, and the result differs
+from it by what two runs of 2 000 draws usually differ:
+
+```rpl
+4 'MCInstances' STO 12345 RDZ
+'a+b' { a b } { 10±σ1 20±σ2 } 2000 ⓁMCPropagate
+'MCInstances' PURGE
+@ Expecting 29.96479 48067±σ2.22057 29875 2
+```
+
+**11)** The same sum again, with its progress shown. The screen keeps the
+count, the mean and the interval until a key is pressed:
+
+```rpl
+1 'MCProgress' STO 12345 RDZ
+'a+b' { a b } { 10±σ1 20±σ2 } 2000 ⓁMCPropagate
+'MCProgress' PURGE
 ```
 
 A model given as a program takes its values from the stack, and the list of
@@ -1091,6 +1207,9 @@ true maximum, 4.56:
 Over a wide interval, examine the drawing as well as the numbers, and narrow
 the interval around anything they do not account for.
 
+See also: [Visuf](#visuf), to travel along the curve with a crosshair, a zoom,
+the slope, the roots and the extrema.
+
 
 ## ΔRFxjxi
 
@@ -1181,6 +1300,9 @@ maximum. The profile shows both, with their hollow marks, yet the search keeps t
 '(x1^2+x2^2)/10+0.4*exp(-((x1-1)^2+(x2-1)^2)/0.1)-0.4*exp(-((x1-2)^2+(x2-2)^2)/0.1)' 1.5±1.5 1.5±1.5 ⓁExmnFxjxi
 ```
 
+See also: [VisuFxjxi](#visufxjxi), to travel along one variable, the others
+being held, and [ExmnF2D](#exmnf2d).
+
 
 ## ExmnF2D
 
@@ -1266,6 +1388,10 @@ variable at a time; a summit narrow compared with the box, off the lines it
 follows, may escape it. When a hollow triangle appears away from the filled ones, or rings
 of contours that the numbers do not explain, examine a smaller box around it.
 
+See also: [VisuF2D](#visuf2d), to travel on a map of F over two variables,
+[VisuFxjxi](#visufxjxi), to travel along one variable, and
+[ExmnFxjxi](#exmnfxjxi).
+
 
 ## Cycling
 
@@ -1343,25 +1469,25 @@ Wilson's Proposition for interval implementation in the RPL environment
 
 * [GUMS1](#gums1library): the four examples of Supplement 1 to the GUM
   (JCGM 101:2008), by the propagation formula and by Monte Carlo.
-* [Demos](#demoslibrary): commands of the section run on random inputs, a new
-  case at each press.
 * [Projectile](#projectilelibrary): a projectile experiment, in eight steps, from the
   Type B evaluation of the measurements to the Monte Carlo method.
-* [EqDemos](#eqdemoslibrary): equations of the Equation Library with uncertain
-  inputs, by the Monte Carlo method and by the propagation formula.
 * [Labs](#labslibrary): laboratory exercises on equations of your own, added to
   the Equation Library through `config/equations.csv`.
+
+The demonstrations of the section, [Demos](#demoslibrary) and
+[EqDemos](#eqdemoslibrary), are in LIB → Demo → Uncertainty.
 
 
 ## DemosLibrary
 
-Demonstrations: each key runs a command of the section on inputs drawn at
-random, so that every press shows a new case. Seed the generator with RDZ to
+Demonstrations, in LIB → Demo → Uncertainty: each key runs a command of the
+section on inputs drawn at random, so that every press shows a new case. Seed the generator with RDZ to
 replay the same sequence.
 
-* DemoΔConcord: two bounded intervals, compared by ΔConcord;
-* DemoσConcord: two measurements of the same quantity, compared by σConcord.
-* DemoExmnF2D: a narrow peak at random, examined by ExmnF2D.
+* [DemoΔConcord](#demoΔconcord): two bounded intervals, compared by ΔConcord;
+* [DemoσConcord](#demoσconcord): two measurements of the same quantity,
+  compared by σConcord;
+* [DemoExmnF2D](#demoexmnf2d): a narrow peak at random, examined by ExmnF2D.
 
 
 ## DemoΔConcord
@@ -2222,7 +2348,8 @@ error Eₙ of ISO 13528 and the validation comparison of ASME V&V 20.
 
 ## EqDemosLibrary
 
-Equations of the Equation Library with uncertain inputs.
+Equations of the Equation Library with uncertain inputs, in LIB → Demo →
+Uncertainty.
 Each input is drawn from a law, a normal law for a measured value, a
 rectangular law for a quantity only known to lie within bounds, and the
 result is drawn many times: its histogram shows the law of the result, which
@@ -2230,8 +2357,8 @@ the propagation formula of σRFxjxi sums up in two numbers. An
 input given as a range, like an amplitude between 60° and 80°, becomes in this
 way an input of the equation.
 
-* DemoPendulum: the period of the simple pendulum, for small and for large
-  amplitudes.
+* [DemoPendulum](#demopendulum): the period of the simple pendulum, for
+  small and for large amplitudes.
 
 
 ## DemoPendulum
@@ -2358,7 +2485,7 @@ comparison, and the metals compatible at the 5 % level.
 ⒸcpH2O →Num Dup UVAL ⓈcpH2O →Num UVAL →σRange Swap →Unit 'cw' Sto
 50_J/K 10_J/K 1 { } ⓁBound→σ 'Ccal' Sto  293.15±σ0.1_K 'Tw' Sto  296.45±σ0.1_K 'Tf' Sto
 'ROOT(ⒺCalorimetry;[cs];[400_J/(kg*K)])' ⓁσROOT
-@ Expecting { cs:382.36862 7451±σ16.93050 00535 J/(kg·K) }
+@ Expecting { cs:382.36862 7451±σ16.93035 4181 J/(kg·K) }
 ```
 
 **3)** The same measurements as bounds, a±σb being taken as a±√3·b: ΔROOT gives
@@ -2370,7 +2497,7 @@ aluminium, 902 J/(kg·K), do not.
 ⒸcpH2O →Num Dup UVAL ⓈcpH2O →Num UVAL →σRange Swap →Unit 'cw' Sto
 50_J/K 10_J/K 1 { } ⓁBound→σ 'Ccal' Sto  293.15±σ0.1_K 'Tw' Sto  296.45±σ0.1_K 'Tf' Sto
 'ROOT(ⒺCalorimetry;[cs];[400_J/(kg*K)])' ⓁΔROOT
-@ Expecting { cs:336.94582 2619…429.07956 0365 J/(kg·K) }
+@ Expecting { cs:337.00178 1317…429.00994 4117 J/(kg·K) }
 ```
 
 **4)** The comparison with copper, by σConcord, which draws the law of the
@@ -2410,7 +2537,7 @@ See also: [σROOT](#σroot), [ΔROOT](#Δroot), [σConcord](#σconcord).
 
 ## WeakAcid
 
-The pH of a solution of acetic acid, a weak acid of pKa = 4.756 at 25 °C,
+The pH of a solution of acetic acid, a weak acid of pKa 4.756 at 25 °C,
 prepared by dilution: a volume V1 of a standard solution of concentration C0
 is taken with a pipette, and made up to V2 in a volumetric flask. Two
 equations, WeakAcid in the section Labs of `config/equations.csv`: the dilution
@@ -2421,7 +2548,10 @@ solved: ROOT does it. Concentrations are in mol/L, given as plain numbers.
 
 The measurements: C0 = 0.1000 mol/L, u = 0.0002; a pipette of class A,
 10 mL ± 0.02 mL, and a flask of class A, 100 mL ± 0.08 mL, two tolerances, that
-is bounds; pKa = 4.756, u = 0.010, and pKw = 14.00, u = 0.01, from tables.
+is bounds. The pKa and the pKw come from the constants library, at 25 °C:
+ⒸpKaAcetic, 4.756 with a standard uncertainty ⓈpKaAcetic of 0.002, and
+ⒸpKwH2O, 13.994 with 0.03. The examples turn each into a value with its
+standard uncertainty by →σRange.
 
 The key WeakAcid shows where the formula of the textbooks,
 pH ≈ ½(pKa − log C), holds: for C = 10⁻¹ … 10⁻⁸ mol/L it returns one line per
@@ -2432,7 +2562,7 @@ C=1E-8, is on the first level.
 
 ```rpl
 ⓁWeakAcid
-@ Expecting C=1E-8:{ 6.978 6.378 }
+@ Expecting C=1E-8:{ 6.976 6.378 }
 ```
 
 **2)** The dilution of the laboratory, 0.01 mol/L: the pH and its standard
@@ -2440,38 +2570,43 @@ uncertainty, by σROOT.
 
 ```rpl
 0.1000±σ0.0002 'C0' Sto  10±0.02_mL 'V1' Sto  100±0.08_mL 'V2' Sto
-4.756±σ0.010 'pKa' Sto  14±σ0.01 'pKw' Sto
+ⒸpKaAcetic →Num ⓈpKaAcetic →Num →σRange 'pKa' Sto
+ⒸpKwH2O →Num ⓈpKwH2O →Num →σRange 'pKw' Sto
 'ROOT(ⒺWeakAcid;[C;pH];[0.01;3])' ⓁσROOT
-@ Expecting { C:0.01±σ2.35513 62310 2⁳⁻⁵ pH:3.38709 33091±σ4.92308 91271 9⁳⁻³ }
+@ Expecting { C:0.01±σ2.35513 62310 2⁳⁻⁵ pH:3.38709 33089 1±σ1.10958 32198 4⁳⁻³ }
 ```
 
 **3)** The same as bounds, by ΔROOT:
 
 ```rpl
 0.1000±σ0.0002 'C0' Sto  10±0.02_mL 'V1' Sto  100±0.08_mL 'V2' Sto
-4.756±σ0.010 'pKa' Sto  14±σ0.01 'pKw' Sto
+ⒸpKaAcetic →Num ⓈpKaAcetic →Num →σRange 'pKa' Sto
+ⒸpKwH2O →Num ⓈpKwH2O →Num →σRange 'pKw' Sto
 'ROOT(ⒺWeakAcid;[C;pH];[0.01;3])' ⓁΔROOT
-@ Expecting { C:9.93747 82832 5⁳⁻³…0.01006 27605 07 pH:3.37722 86399 3…3.39696 39512 8 }
+@ Expecting { C:9.93747 82832 5⁳⁻³…0.01006 27605 07 pH:3.38401 05105 6…3.39017 9519 }
 ```
 
 **4)** A very dilute solution, 10⁻⁶ mol/L: the pH is 6.018, where the formula
-gives ½(4.756 + 6) = 5.378.
+gives ½(4.756 + 6) = 5.378. This assumes water free of carbon dioxide: in
+contact with the air, the dissolved CO₂ alone brings pure water near pH 5.6,
+and acidifies so dilute a solution more than its acid does.
 
 ```rpl
-0.0001 'C0' Sto  1_mL 'V1' Sto  100_mL 'V2' Sto  4.756 'pKa' Sto  14 'pKw' Sto
+0.0001 'C0' Sto  1_mL 'V1' Sto  100_mL 'V2' Sto
+ⒸpKaAcetic →Num 'pKa' Sto  ⒸpKwH2O →Num 'pKw' Sto
 'ROOT(ⒺWeakAcid;[C;pH];[0.000001;6])' Eval
-@ Expecting [ C=0.00000 1 pH=6.01835 89947 9 ]
+@ Expecting [ C=0.00000 1 pH=6.01829 71079 9 ]
 ```
 
 **5)** The calculation checked by a measurement: a pH meter reads 3.40, to
 ±0.02 according to its manual, a bound. ΔConcord compares this reading with the
-range of the pH found by ΔROOT, 3.377…3.397, and draws both: they overlap, and
-their intersection covers 86 % of the computed range. The measurement confirms
-the calculation.
+range of the pH found by ΔROOT, 3.384…3.390, and draws both: the computed range
+lies wholly inside the reading. The measurement confirms the calculation.
 
 ```rpl
 0.1000±σ0.0002 'C0' Sto  10±0.02_mL 'V1' Sto  100±0.08_mL 'V2' Sto
-4.756±σ0.010 'pKa' Sto  14±σ0.01 'pKw' Sto
+ⒸpKaAcetic →Num ⓈpKaAcetic →Num →σRange 'pKa' Sto
+ⒸpKwH2O →Num ⓈpKwH2O →Num →σRange 'pKw' Sto
 'ROOT(ⒺWeakAcid;[C;pH];[0.01;3])' ⓁΔROOT 2 Get DeleteTag
 3.40±0.02 ⓁΔConcord
 ```
@@ -2483,16 +2618,19 @@ which.
 
 ```rpl
 0.1000±σ0.0002 'C0' Sto  10±0.02_mL 'V1' Sto  100±0.08_mL 'V2' Sto
-4.756±σ0.010 'pKa' Sto  14±σ0.01 'pKw' Sto
+ⒸpKaAcetic →Num ⓈpKaAcetic →Num →σRange 'pKa' Sto
+ⒸpKwH2O →Num ⓈpKwH2O →Num →σRange 'pKw' Sto
 'ROOT(ⒺWeakAcid;[C;pH];[0.01;3])' ⓁΔROOT 2 Get DeleteTag
 3.45±0.02 ⓁΔConcord
 ```
 
-Three lessons. The budget is all in the pKa: it contributes 0.0049 of the
-0.0049 of the pH, the glassware 0.0005 together, since the logarithm flattens
-the relative errors of the volumes. To know the pH better, know the pKa
-better, at the temperature of the solution, rather than measure the volumes
-more finely. Then, the formula of the textbooks errs by less than 0.03 down
+Three lessons. The pKa still leads the budget: it contributes 0.0010 of the
+0.0011 of the pH, the glassware 0.0005 together, a fifth of the variance,
+since the logarithm flattens the relative errors of the volumes; the pKw does
+not count at this concentration. With the 0.010 of an ordinary table instead of
+the 0.002 of the constant, the pKa would make up almost all of 0.0049: to know
+the pH better, know the pKa better, at the temperature of the solution, before
+measuring the volumes more finely. Then, the formula of the textbooks errs by less than 0.03 down
 to 10⁻³ mol/L, but by 0.27 at 10⁻⁵ and 0.91 at 10⁻⁷: a dilute weak acid is
 almost wholly dissociated, and the water then gives as many ions as the acid.
 The exact pH never goes beyond 7, while the formula would. Last, an independent
