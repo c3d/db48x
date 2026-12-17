@@ -219,7 +219,9 @@ This is a DB48X extension, not present on HP calculators
 ## BestFit
 
 Select the best linear regression mode based on current data, i.e. the
-regression mode where the correlation value is the highest.
+regression mode where the absolute value of the correlation is the highest: the
+correlation is negative when the data decrease. The modes that would take the
+logarithm of negative or zero data are left out.
 
 ## LinearFit
 
