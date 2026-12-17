@@ -36,6 +36,12 @@ The constant value can be a single value, as above, or an array containing:
 * relative uncertainty;
 * optionally a label (defaults to the value).
 
+The standard uncertainty follows the GUM (JCGM 100:2008). Where the source gives
+a standard deviation or a standard error, it is used as given. Where it gives an
+accuracy as ± bounds, the bounds are taken as those of a rectangular
+distribution, whose standard uncertainty is the half-width divided by √3
+(GUM 4.3.7). The description of each constant says which applies.
+
 ```
 "Sample"
 
@@ -1038,7 +1044,9 @@ measured value of the Rydberg constant `R∞`. [CODATA](#codata)
 
 Mercury gravitational parameter
 
-It is measured by radio tracking of spacecraft (Mariner 10, MESSENGER). [Reference 4](#reference-4)
+It is measured by radio tracking of spacecraft (Mariner 10, MESSENGER). DE440 publishes no uncertainty: the standard uncertainty, 0.0012 km³/s², is the
+one of the MESS160A gravity field in the Planetary Data System.
+[Reference 4](#reference-4) [Reference 39](#reference-39)
 
 ### M☿ constant
 
@@ -1058,15 +1066,15 @@ It is measured by radar altimetry and spacecraft imaging. [Reference 22](#refere
 
 Mercury polar radius
 
-Mercury's polar radius is also measured, since Mercury being essentially
-spherical; equatorial and polar radii are equal within measurement precision. [Reference 22](#reference-22)
+Mercury's polar radius is measured by MESSENGER laser altimetry and radio occultations
+(best-fit ellipsoid of Perry et al. 2015). It is about 2.3 km smaller than the equatorial radius. [Reference 22](#reference-22)
 
 ### f☿ constant
 
 Mercury oblateness
 
 Mercury's oblateness is calculated from its equatorial and polar radii measurement.
-Due to Mercury's near-spherical shape, this value is effectively zero. [Reference 22](#reference-22)
+Mercury is nearly spherical: its oblateness is about 0.001. [Reference 22](#reference-22)
 
 ### ρv☿ constant
 
@@ -1119,7 +1127,11 @@ Mercury semi-major axis
 
 Mercury's orbital semi-major axis is a measured quantity. It is half the length
 of the longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e☿ constant
 
@@ -1127,14 +1139,22 @@ Mercury orbital eccentricity
 
 Mercury's orbital eccentricity is a measured quantity, it is the largest of
 all major planets. When different from 0, it is a measure of how much a
-planet's elliptical path deviates from a perfect circle. [Reference 23](#reference-23)
+planet's elliptical path deviates from a perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i☿ constant
 
 Mercury orbital inclination
 
 Mercury's orbital inclination with respect to the ecliptic plane is a measured
-angle. [Reference 23](#reference-23)
+angle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω☿ constant
 
@@ -1142,7 +1162,11 @@ Mercury longitude of ascending node
 
 Mercury's longitude of the ascending node is a measured angle quantifying the
 horizontal orientation of the orbit. It represents where Mercury crosses
-northward through Earth's orbital plane. [Reference 23](#reference-23)
+northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω☿ constant
 
@@ -1150,7 +1174,11 @@ Mercury argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit crosses
 the reference plane northward) and the perihelion (the closest point to the
-Sun), measured in the direction of motion. [Reference 23](#reference-23)
+Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb☿ constant
 
@@ -1182,7 +1210,9 @@ perihelion roughly four times per year. [Reference 27](#reference-27)
 Venus gravitational parameter
 
 Venus's gravitational parameter, measured by radio tracking of spacecraft
-(Magellan, Venus Express). [Reference 4](#reference-4)
+(Magellan, Venus Express). DE440 publishes no uncertainty: the standard uncertainty, 0.0064 km³/s², is the
+one of the MGN180U gravity field in the Planetary Data System.
+[Reference 4](#reference-4) [Reference 39](#reference-39)
 
 ### M♀ constant
 
@@ -1265,20 +1295,31 @@ Venus semi-major axis
 
 Measured. Venus's orbital semi-major axis is half the length of the longest
 diameter of the elliptical orbit, which is also the average distance from one
-of the radii to the orbit. [Reference 23](#reference-23)
+of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♀ constant
 
 Venus orbital eccentricity
 
-Measured. Venus's orbital eccentricity, nearly circular (therefore, near 0). [Reference 23](#reference-23)
+Measured. Venus's orbital eccentricity, nearly circular (therefore, near 0).
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♀ constant
 
 Venus orbital inclination
 
 Venus's orbital inclination with respect to the ecliptic plane is a measured angle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
 [Reference 23](#reference-23)
+
 
 ### Ω♀ constant
 
@@ -1286,7 +1327,11 @@ Venus longitude of ascending node
 
 Venus's longitude of the ascending node is a measured angle quantifying the
 horizontal orientation of the orbit. It represents where Venus crosses northward
-through Earth's orbital plane. [Reference 23](#reference-23)
+through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♀ constant
 
@@ -1294,7 +1339,11 @@ Venus argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit crosses
 the reference plane northward) and the perihelion (the closest point to the Sun),
-measured in the direction of motion. [Reference 23](#reference-23)
+measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♀ constant
 
@@ -1325,7 +1374,19 @@ computation is carried out in Julian Day Number and converted to a date with
 Earth gravitational parameter
 
 Exact nominal value (IAU 2015). Earth's gravitational parameter. An exact nominal
-value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
+
+### GMs♁ constant
+
+Earth-Moon system gravitational parameter
+
+Measured. Gravitational parameter of the Earth and the Moon together, the sum of
+the values of the JPL planetary ephemeris DE440 (398600.435507 and
+4902.800118 km³/s²). Use it far from the Earth, beyond the orbit of the Moon:
+sphere of influence, Lagrange points of the Sun-Earth system, heliocentric
+orbits. Near the Earth, use `GM♁`. The standard uncertainty is the one of the
+Earth's GM in the IERS Conventions, 0.0008 km³/s².
+[Reference 4](#reference-4) [Reference 44](#reference-44)
 
 ### M♁ constant
 
@@ -1333,21 +1394,21 @@ Earth mass
 
 Earth's mass, derived from the gravitational parameter `GM♁` and the measured
 gravitational constant `G` as `GM♁/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Particle Data Group 2023](#particle-data-group-2023) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [IAU 2015 Resolution B3](#iau-2015-resolution-b3) [Reference 5](#reference-5)
 
 ### Req♁ constant
 
 Earth equatorial radius
 
 Exact nominal value (IAU 2015). Earth's equatorial radius. An exact nominal value
-defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Rp♁ constant
 
 Earth polar radius
 
 Exact nominal value (IAU 2015). Earth's polar radius. An exact nominal value
-defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### f♁ constant
 
@@ -1356,50 +1417,54 @@ Earth oblateness
 Calculated from nominal value. Earth's oblateness, reflecting its equatorial
 bulge due to rotation. Calculated from `Req♁` and `Rp♁`. When greater than 0, it
 describes how much a celestial body deviates from a perfect sphere, forming an
-"oblate spheroid". [Particle Data Group 2023](#particle-data-group-2023)
+"oblate spheroid". [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### ρv♁ constant
 
 Earth mean density
 
 Calculated from nominal value. Earth's mean density, calculated from its gravitational
-parameter and volume. [Particle Data Group 2023](#particle-data-group-2023)
+parameter and volume. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### g♁ constant
 
 Earth surface gravity
 
 Calculated from nominal value. Earth's surface gravity at the equator, calculated
-from `GM♁` and `Req♁`. [Particle Data Group 2023](#particle-data-group-2023)
+from `GM♁` and `Req♁`. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Ve♁ constant
 
 Earth escape velocity
 
 Calculated from nominal value, it is valid at the equatorial surface. It is the
-minimum speed needed to break free from Earth's gravitational pull and never return. [Particle Data Group 2023](#particle-data-group-2023)
+minimum speed needed to break free from Earth's gravitational pull and never return. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Prot♁ constant
 
 Earth sidereal rotation period
 
-Measured. Earth's sidereal rotation period (one sidereal day), the time for one
-rotation relative to the fixed stars. [Reference 24](#reference-24)
+Earth's sidereal rotation period, the time for one rotation relative to the
+fixed stars (the stellar day). It is 86400 s divided by the rate of the Earth
+rotation angle, 1.00273781191135448 turns per UT1 day. The sidereal day of
+astronomers, 86164.0905 s, is measured from the equinox, which precesses: it is
+8.4 ms shorter. The uncertainty reflects the variations of the length of the
+day, of the order of a millisecond. [Reference 44](#reference-44)
 
 ### ωrot♁ constant
 
 Earth rotation angular velocity
 
 Earth's sidereal rotation angular velocity, computed as `2π/Prot♁` from the
-sidereal rotation period. The unit is radians per second (`r/s`). [Reference 24](#reference-24)
+sidereal rotation period. The unit is radians per second (`r/s`). [Reference 44](#reference-44)
 
 ### ϵ♁ constant
 
 Earth axial tilt
 
-Measured. Earth's axial tilt (obliquity of the ecliptic), the primary driver of the
-seasons. It is the angle of the planet's rotational axis relative to its orbital plane.
-[Reference 24](#reference-24)
+Earth's axial tilt (obliquity of the ecliptic at J2000, 84381.406″), the primary
+driver of the seasons. It is the angle of the planet's rotational axis relative
+to its orbital plane. [Reference 43](#reference-43)
 
 ### a♁ constant
 
@@ -1408,13 +1473,17 @@ Earth semi-major axis
 Exact nominal value (1 AU by definition). Earth's orbital semi-major axis, defined
 as exactly 1 astronomical unit (AU). It is half the length of the longest diameter
 of the elliptical orbit, which is also the average distance from one of the radii
-to the orbit. [Particle Data Group 2023](#particle-data-group-2023)
+to the orbit. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### e♁ constant
 
 Earth orbital eccentricity
 
-Measured. Earth's orbital eccentricity (low since the orbit is nearly circular) . [Reference 23](#reference-23)
+Measured. Earth's orbital eccentricity (low since the orbit is nearly circular) .
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♁ constant
 
@@ -1425,7 +1494,11 @@ Measured (reference plane constant
 near zero relative to the J2000.0 ecliptic plane).
 The Earth's orbital inclination is often defined by convention with respect to
 the reference plane (effectively zero) as being the ecliptic plane (in such case
-this angle is zero). [Reference 23](#reference-23)
+this angle is zero).
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♁ constant
 
@@ -1433,7 +1506,11 @@ Earth longitude of ascending node
 
 Earth’s longitude of the ascending node is a measured angle quantifying the
 horizontal orientation of the orbit. It represents where the Earth crosses
-northward through Earth's orbital plane. [Reference 23](#reference-23)
+northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♁ constant
 
@@ -1441,7 +1518,11 @@ Earth argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit crosses
 the reference plane northward) and the perihelion (the closest point to the
-Sun), measured in the direction of motion. [Reference 23](#reference-23)
+Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♁ constant
 
@@ -1553,13 +1634,16 @@ gravitational constant `G` as `GM☽/G`. The relative uncertainty is carried as
 
 Moon equatorial radius
 
-Measured. Moon's equatorial radius, measured by laser altimetry (LRO mission). [Reference 22](#reference-22)
+Measured. Moon's equatorial radius, measured by laser altimetry (LRO mission).
+The source gives no uncertainty: the one shown is one unit of the last digit.
+[Reference 28](#reference-28)
 
 ### Rp☽ constant
 
 Moon polar radius
 
-Measured. Moon's polar radius. [Reference 22](#reference-22)
+Measured. Moon's polar radius. The source gives no uncertainty: the one shown
+is one unit of the last digit. [Reference 28](#reference-28)
 
 ### f☽ constant
 
@@ -1568,7 +1652,7 @@ Moon oblateness
 Calculated from measurement. Moon's oblateness, reflecting its slight equatorial
 bulge. Calculated from `Req☽` and `Rp☽`. When greater than 0, it describes how
 much a celestial body deviates from a perfect sphere, forming an "oblate spheroid".
-[Reference 22](#reference-22)
+[Reference 28](#reference-28)
 
 ### ρv☽ constant
 
@@ -1612,8 +1696,10 @@ orbital mean motion. The unit is radians per second (`r/s`). [Reference 22](#ref
 
 Moon axial tilt
 
-Measured. Moon's axial tilt is the angle of the planet's rotational axis
-relative to its orbital plane. [Reference 22](#reference-22)
+Measured. Moon's axial tilt is the angle of its rotational axis relative to
+the ecliptic. By Cassini's laws, the axis, the normal to the orbit and the
+normal to the ecliptic stay in one plane: relative to its own orbit, the tilt
+is about 6.7°. [Reference 22](#reference-22)
 
 ### a☽ constant
 
@@ -1621,7 +1707,11 @@ Moon semi-major axis
 
 Measured. Moon's orbital semi-major axis (mean Earth-Moon distance). It is half
 the length of the longest diameter of the elliptical orbit, which is also the
-average distance from one of the radii to the orbit. [Reference 25](#reference-25)
+average distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 45](#reference-45)
+
 
 ### e☽ constant
 
@@ -1630,29 +1720,46 @@ Moon orbital eccentricity
 Measured. Moon's orbital eccentricity. The Moon's elliptical orbit causes
 noticeable variation in its apparent size (supermoon and micromoon effects).
 When different from 0, it is a measure of how much the moon's elliptical path
-deviates from a perfect circle. [Reference 25](#reference-25)
+deviates from a perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 45](#reference-45)
+
 
 ### i☽ constant
 
 Moon orbital inclination
 
 Moon's orbital inclination is a measured angle with respect to the ecliptic
-plane. [Reference 25](#reference-25)
+plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 28](#reference-28)
+
 
 ### Ω☽ constant
 
 Moon longitude of ascending node
 
-Moon's longitude of the ascending node is a measured angle quantifying the
-horizontal orientation of the orbit. It represents where the Moon crosses
-northward through Earth's orbital plane.. [Reference 25](#reference-25)
+Mean longitude of the ascending node of the lunar orbit at J2000,
+Ω = 125.0445479° − 1934.1362891°·T (T in Julian centuries from J2000). The
+node regresses by 19.34° per year, one turn in 18.61 years, so the value is
+only valid near J2000. The uncertainty is the rounding to the last digit, a
+bound of a uniform distribution divided by √3.
+[Reference 27](#reference-27)
+
 
 ### ω☽ constant
 
 Moon argument of perigee
 
-Measured. Moon's argument of perigee. It is the most recent point in its
-orbit when it was closest to the Earth. [Reference 25](#reference-25)
+Mean argument of perigee of the lunar orbit at J2000, the mean longitude of
+perigee ϖ = 83.3532465° + 4069.0137287°·T minus the longitude of the node Ω.
+The perigee advances by 40.69° per year, one turn in 8.85 years, so the value
+is only valid near J2000. The uncertainty is the rounding to the last digit, a
+bound of a uniform distribution divided by √3.
+[Reference 27](#reference-27)
+
 
 ### Porb☽ constant
 
@@ -1691,8 +1798,22 @@ perigee, and must not be used to check this value. [Reference 27](#reference-27)
 
 Mars gravitational parameter
 
-Measured. Mars system gravitational parameter, including the contribution of
-its moons Phobos and Deimos, measured by spacecraft radio tracking. [Reference 4](#reference-4)
+Measured. Gravitational parameter of Mars alone, without Phobos and Deimos, from
+the JPL MAR097 satellite ephemeris. It is the one to use near the planet
+(orbits, captures, flybys) and the one from which the mass, density, surface
+gravity and escape velocity are derived. For heliocentric trajectories, use the
+system value `GMs♂`. [Reference 37](#reference-37)
+
+### GMs♂ constant
+
+Mars system gravitational parameter
+
+Measured. Gravitational parameter of Mars together with Phobos and Deimos, as
+used by the JPL planetary ephemeris DE440 for the motion around the Sun. Use it
+far from the planet, for heliocentric trajectories; near the planet, use `GM♂`.
+DE440 publishes no uncertainty: the standard uncertainty is the one of the
+planet alone in the MAR097 satellite ephemeris. [Reference 4](#reference-4)
+[Reference 37](#reference-37)
 
 ### M♂ constant
 
@@ -1700,7 +1821,7 @@ Mars mass
 
 Mars's mass, derived from the gravitational parameter `GM♂` and the measured
 gravitational constant `G` as `GM♂/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 4](#reference-4) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 37](#reference-37) [Reference 5](#reference-5)
 
 ### Req♂ constant
 
@@ -1726,14 +1847,14 @@ celestial body deviates from a perfect sphere, forming an "oblate spheroid". [Re
 Mars mean density
 
 Calculated from measurement. Mars's mean density, intermediate between rocky
-and metallic compositions. [Reference 4](#reference-4) [Reference 22](#reference-22)
+and metallic compositions. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### g♂ constant
 
 Mars surface gravity
 
 Calculated from measurement. Mars's surface gravity, approximately 38% of
-Earth's. [Reference 4](#reference-4) [Reference 22](#reference-22)
+Earth's. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Ve♂ constant
 
@@ -1741,7 +1862,7 @@ Mars escape velocity
 
 Calculated from measurement, it is valid at the equatorial surface. It is the
 minimum speed needed to break free from Mars's gravitational pull and never
-return. [Reference 4](#reference-4) [Reference 22](#reference-22)
+return. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Prot♂ constant
 
@@ -1771,7 +1892,11 @@ Mars semi-major axis
 
 Measured. Mars's orbital semi-major axis is half the length of the longest
 diameter of the elliptical orbit, which is also the average distance from
-one of the radii to the orbit. [Reference 23](#reference-23)
+one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♂ constant
 
@@ -1779,21 +1904,33 @@ Mars orbital eccentricity
 
 Measured. Mars's orbital eccentricity, significantly larger than Earth's.
 When different from 0, it is a measure of how much a planet's elliptical
-path deviates from a perfect circle. [Reference 23](#reference-23)
+path deviates from a perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♂ constant
 
 Mars orbital inclination
 
 Mars's orbital inclination is a measured angle with respect to the ecliptic
-plane. [Reference 23](#reference-23)
+plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♂ constant
 
 Mars longitude of ascending node
 Mars's longitude of the ascending node is a measured angle quantifying the
 horizontal orientation of the orbit. It represents where Mars crosses
-northward through Earth's orbital plane. [Reference 23](#reference-23)
+northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♂ constant
 
@@ -1801,7 +1938,11 @@ Mars argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit crosses
 the reference plane northward) and the perihelion (the closest point to the
-Sun), measured in the direction of motion. [Reference 23](#reference-23)
+Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♂ constant
 
@@ -1832,7 +1973,18 @@ computation is carried out in Julian Day Number and converted to a date with
 Jupiter gravitational parameter
 
 Exact nominal value (IAU 2015). Jupiter system gravitational parameter.
-An exact nominal value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+An exact nominal value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
+
+### GMs♃ constant
+
+Jupiter system gravitational parameter
+
+Measured. Gravitational parameter of Jupiter together with the Galilean moons,
+as used by the JPL planetary ephemeris DE440 for the motion around the Sun. Use
+it far from the planet, for heliocentric trajectories; near the planet, use
+`GM♃`. DE440 publishes no uncertainty: the standard uncertainty is the one of
+the planet alone in the JUP365 satellite ephemeris. [Reference 4](#reference-4)
+[Reference 37](#reference-37)
 
 ### M♃ constant
 
@@ -1840,21 +1992,21 @@ Jupiter mass
 
 Jupiter's mass, derived from the gravitational parameter `GM♃` and the measured
 gravitational constant `G` as `GM♃/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Particle Data Group 2023](#particle-data-group-2023) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [IAU 2015 Resolution B3](#iau-2015-resolution-b3) [Reference 5](#reference-5)
 
 ### Req♃ constant
 
 Jupiter equatorial radius
 
 Exact nominal value (IAU 2015). Jupiter's equatorial radius. An exact
-nominal value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+nominal value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Rp♃ constant
 
 Jupiter polar radius
 
 Exact nominal value (IAU 2015). Jupiter's polar radius. An exact nominal
-value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### f♃ constant
 
@@ -1863,21 +2015,21 @@ Jupiter oblateness
 Calculated from nominal value. It is the largest of any planet due to its
 rapid rotation and gaseous composition. When greater than 0, it describes
 how much a celestial body deviates from a perfect sphere, forming an
-"oblate spheroid". [Particle Data Group 2023](#particle-data-group-2023)
+"oblate spheroid". [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### ρv♃ constant
 
 Jupiter mean density
 
 Calculated from nominal value. Jupiter's mean density, lower than water
-due to its gaseous composition. [Particle Data Group 2023](#particle-data-group-2023)
+due to its gaseous composition. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### g♃ constant
 
 Jupiter surface gravity
 
 Calculated from nominal value. Jupiter's surface gravity at the 1-bar
-pressure level. [Particle Data Group 2023](#particle-data-group-2023)
+pressure level. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Ve♃ constant
 
@@ -1885,7 +2037,7 @@ Jupiter escape velocity
 
 Calculated from nominal value, it is valid at the equatorial surface.
 It is the minimum speed needed to break free from Jupiter's gravitational
-pull and never return. [Particle Data Group 2023](#particle-data-group-2023)
+pull and never return. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Prot♃ constant
 
@@ -1916,7 +2068,11 @@ Jupiter semi-major axis
 
 Measured. Jupiter's orbital semi-major axis is half the length of the
 longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♃ constant
 
@@ -1924,14 +2080,22 @@ Jupiter orbital eccentricity
 
 Measured. Jupiter's orbital eccentricity. When different from 0, it
 is a measure of how much a planet's elliptical path deviates from a
-perfect circle. [Reference 23](#reference-23)
+perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♃ constant
 
 Jupiter orbital inclination
 
 Jupiter's orbital inclination is a measured angle with respect to the
-ecliptic plane. [Reference 23](#reference-23)
+ecliptic plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♃ constant
 
@@ -1939,7 +2103,11 @@ Jupiter longitude of ascending node
 
 Jupiter's longitude of the ascending node is a measured angle
 quantifying the horizontal orientation of the orbit. It represents
-where Jupiter crosses northward through Earth's orbital plane. [Reference 23](#reference-23)
+where Jupiter crosses northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♃ constant
 
@@ -1947,7 +2115,11 @@ Jupiter argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit
 crosses the reference plane northward) and the perihelion (the closest
-point to the Sun), measured in the direction of motion. [Reference 23](#reference-23)
+point to the Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♃ constant
 
@@ -1976,8 +2148,22 @@ computation is carried out in Julian Day Number and converted to a date with
 
 Saturn gravitational parameter
 
-Measured. Saturn system gravitational parameter, measured by radio
-tracking of the Cassini spacecraft. [Reference 4](#reference-4)
+Measured. Gravitational parameter of Saturn alone, without Titan and the other
+moons, from the JPL SAT441 satellite ephemeris. It is the one to use near the
+planet (orbits, captures, flybys) and the one from which the mass, density,
+surface gravity and escape velocity are derived. For heliocentric trajectories,
+use the system value `GMs♄`. [Reference 37](#reference-37)
+
+### GMs♄ constant
+
+Saturn system gravitational parameter
+
+Measured. Gravitational parameter of Saturn together with Titan and the other
+moons, as used by the JPL planetary ephemeris DE440 for the motion around the
+Sun. Use it far from the planet, for heliocentric trajectories; near the planet,
+use `GM♄`. DE440 publishes no uncertainty: the standard uncertainty is the one
+of the planet alone in the SAT441 satellite ephemeris. 
+[Reference 4](#reference-4) [Reference 37](#reference-37)
 
 ### M♄ constant
 
@@ -1985,7 +2171,7 @@ Saturn mass
 
 Saturn's mass, derived from the gravitational parameter `GM♄` and the measured
 gravitational constant `G` as `GM♄/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 4](#reference-4) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 37](#reference-37) [Reference 5](#reference-5)
 
 ### Req♄ constant
 
@@ -2014,14 +2200,14 @@ Saturn mean density
 Calculated from measurement. Saturn's mean density, the lowest of any
 planet constant
 
-less than that of water. [Reference 4](#reference-4) [Reference 22](#reference-22)
+less than that of water. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### g♄ constant
 
 Saturn surface gravity
 
 Calculated from measurement. Saturn's surface gravity at the 1-bar
-pressure level. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pressure level. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Ve♄ constant
 
@@ -2029,15 +2215,19 @@ Saturn escape velocity
 
 Calculated from measurement, it is valid at the equatorial surface.
 It is the minimum speed needed to break free from Saturn's gravitational
-pull and never return. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pull and never return. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Prot♄ constant
 
 Saturn sidereal rotation period
 
 Measured. Saturn's sidereal rotation period is the true time it takes
-to spin 360° on its axis (System III, based on Cassini radio
-measurements). [Reference 22](#reference-22)
+to spin 360° on its axis. The period of Saturn's radio emissions changed by
+several minutes between Voyager and Cassini and does not follow the interior.
+This value, 10 h 33 min 38 s, comes from the waves that Saturn's interior
+excites in the C ring. The source gives +1 min 52 s / −1 min 19 s as a 90 %
+interval; the standard uncertainty is its mean half-width divided by 1.645.
+[Reference 40](#reference-40)
 
 ### ωrot♄ constant
 
@@ -2060,7 +2250,11 @@ Saturn semi-major axis
 
 Measured. Saturn's orbital semi-major axis is half the length of the
 longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♄ constant
 
@@ -2068,14 +2262,22 @@ Saturn orbital eccentricity
 
 Measured. Saturn's orbital eccentricity. When different from 0, it is
 a measure of how much a planet's elliptical path deviates from a perfect
-circle. [Reference 23](#reference-23)
+circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♄ constant
 
 Saturn orbital inclination
 
 Saturn's orbital inclination is a measured angle with respect to the
-ecliptic plane. [Reference 23](#reference-23)
+ecliptic plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♄ constant
 
@@ -2083,7 +2285,11 @@ Saturn longitude of ascending node
 
 Saturn's longitude of the ascending node is a measured angle quantifying
 the horizontal orientation of the orbit. It represents where Saturn
-crosses northward through Earth's orbital plane. [Reference 23](#reference-23)
+crosses northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♄ constant
 
@@ -2091,7 +2297,11 @@ Saturn argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit
 crosses the reference plane northward) and the perihelion (the closest
-point to the Sun), measured in the direction of motion. [Reference 23](#reference-23)
+point to the Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♄ constant
 
@@ -2120,8 +2330,22 @@ computation is carried out in Julian Day Number and converted to a date with
 
 Uranus gravitational parameter
 
-Measured. Uranus system gravitational parameter, measured by Voyager
-2 radio tracking. [Reference 4](#reference-4)
+Measured. Gravitational parameter of Uranus alone, without its moons, from the
+JPL URA111 satellite ephemeris. It is the one to use near the planet (orbits,
+captures, flybys) and the one from which the mass, density, surface gravity and
+escape velocity are derived. For heliocentric trajectories, use the system value
+`GMs⛢`. [Reference 37](#reference-37)
+
+### GMs⛢ constant
+
+Uranus system gravitational parameter
+
+Measured. Gravitational parameter of Uranus together with its moons, as used by
+the JPL planetary ephemeris DE440 for the motion around the Sun. Use it far from
+the planet, for heliocentric trajectories; near the planet, use `GM⛢`. DE440
+publishes no uncertainty: the standard uncertainty is the one of the planet
+alone in the URA111 satellite ephemeris. [Reference 4](#reference-4) 
+[Reference 37](#reference-37)
 
 ### M⛢ constant
 
@@ -2129,7 +2353,7 @@ Uranus mass
 
 Uranus's mass, derived from the gravitational parameter `GM⛢` and the measured
 gravitational constant `G` as `GM⛢/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 4](#reference-4) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 37](#reference-37) [Reference 5](#reference-5)
 
 ### Req⛢ constant
 
@@ -2157,14 +2381,14 @@ spheroid". [Reference 22](#reference-22)
 Uranus mean density
 
 Calculated from measurement. Uranus's mean density, characteristic of
-an ice giant. [Reference 4](#reference-4) [Reference 22](#reference-22)
+an ice giant. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### g⛢ constant
 
 Uranus surface gravity
 
 Calculated from measurement. Uranus's surface gravity at the 1-bar
-pressure level. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pressure level. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Ve⛢ constant
 
@@ -2172,15 +2396,17 @@ Uranus escape velocity
 
 Calculated from measurement, it is valid at the equatorial surface.
 It is the minimum speed needed to break free from Uranus's gravitational
-pull and never return. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pull and never return. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Prot⛢ constant
 
 Uranus sidereal rotation period
 
 Measured. Uranus's sidereal rotation period is the true time it takes
-to spin 360° on its axis. Uranus rotates retrograde relative to its
-orbital motion. [Reference 22](#reference-22)
+to spin 360° on its axis, 17.247864 ± 0.000010 h, from ten years of Hubble
+observations of its aurorae, which follow the magnetic poles. It is 28 s longer
+than the Voyager 2 value of 1986, 17.24 ± 0.01 h. Uranus rotates retrograde
+relative to its orbital motion. [Reference 41](#reference-41)
 
 ### ωrot⛢ constant
 
@@ -2205,7 +2431,11 @@ Uranus semi-major axis
 
 Measured. Uranus's orbital semi-major axis is half the length of the
 longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e⛢ constant
 
@@ -2213,14 +2443,22 @@ Uranus orbital eccentricity
 
 Measured. Uranus's orbital eccentricity. When different from 0, it
 is a measure of how much a planet's elliptical path deviates from a
-perfect circle. [Reference 23](#reference-23)
+perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i⛢ constant
 
 Uranus orbital inclination
 
 Uranus's orbital inclination is a measured angle with respect to the
-ecliptic plane. [Reference 23](#reference-23)
+ecliptic plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω⛢ constant
 
@@ -2228,7 +2466,11 @@ Uranus longitude of ascending node
 
 Uranus's longitude of the ascending node is a measured angle quantifying
 the horizontal orientation of the orbit. It represents where Uranus
-crosses northward through Earth's orbital plane. [Reference 23](#reference-23)
+crosses northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω⛢ constant
 
@@ -2236,7 +2478,11 @@ Uranus argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit
 crosses the reference plane northward) and the perihelion (the closest
-point to the Sun), measured in the direction of motion. [Reference 23](#reference-23)
+point to the Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb⛢ constant
 
@@ -2267,8 +2513,22 @@ the past. [Reference 27](#reference-27)
 
 Neptune gravitational parameter
 
-Measured. Neptune system gravitational parameter, measured by Voyager
-2 radio tracking and Hubble Space Telescope astrometry of Triton. [Reference 4](#reference-4)
+Measured. Gravitational parameter of Neptune alone, without Triton, from the JPL
+NEP097 satellite ephemeris. It is the one to use near the planet (orbits,
+captures, flybys) and the one from which the mass, density, surface gravity and
+escape velocity are derived. For heliocentric trajectories, use the system value
+`GMs♆`. [Reference 37](#reference-37)
+
+### GMs♆ constant
+
+Neptune system gravitational parameter
+
+Measured. Gravitational parameter of Neptune together with Triton, as used by
+the JPL planetary ephemeris DE440 for the motion around the Sun. Use it far from
+the planet, for heliocentric trajectories; near the planet, use `GM♆`. DE440
+publishes no uncertainty: the standard uncertainty is the one of the planet
+alone in the NEP097 satellite ephemeris. [Reference 4](#reference-4) 
+[Reference 37](#reference-37)
 
 ### M♆ constant
 
@@ -2276,7 +2536,7 @@ Neptune mass
 
 Neptune's mass, derived from the gravitational parameter `GM♆` and the measured
 gravitational constant `G` as `GM♆/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 4](#reference-4) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 37](#reference-37) [Reference 5](#reference-5)
 
 ### Req♆ constant
 
@@ -2304,14 +2564,14 @@ much a celestial body deviates from a perfect sphere, forming an
 Neptune mean density
 
 Calculated from measurement. Neptune's mean density, characteristic of
-an ice giant. [Reference 4](#reference-4) [Reference 22](#reference-22)
+an ice giant. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### g♆ constant
 
 Neptune surface gravity
 
 Calculated from measurement. Neptune's surface gravity at the 1-bar
-pressure level. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pressure level. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Ve♆ constant
 
@@ -2319,15 +2579,19 @@ Neptune escape velocity
 
 Calculated from measurement, it is valid at the equatorial surface. It
 is the minimum speed needed to break free from Neptune's gravitational
-pull and never return. [Reference 4](#reference-4) [Reference 22](#reference-22)
+pull and never return. [Reference 37](#reference-37) [Reference 22](#reference-22)
 
 ### Prot♆ constant
 
 Neptune sidereal rotation period
 
 Measured. Neptune's sidereal rotation period is the true time it takes
-to spin 360° on its axis (System III, from Voyager 2 radio measurements).
-[Reference 22](#reference-22)
+to spin 360° on its axis, 16.11 ± 0.05 h from the periodicity of the radio
+emissions observed by Voyager 2 in 1989 (System III). It is the only
+measurement of the rotation of the interior. Two long-lived cloud features give
+15.96630 ± 0.00003 h (Karkoschka 2011), the period adopted by the IAU for
+cartography; it is not known which of the two follows the interior.
+[Reference 42](#reference-42) [Reference 22](#reference-22)
 
 ### ωrot♆ constant
 
@@ -2349,7 +2613,11 @@ Neptune semi-major axis
 
 Measured. Neptune's orbital semi-major axis is half the length of the
 longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♆ constant
 
@@ -2357,14 +2625,22 @@ Neptune orbital eccentricity
 
 Measured. Neptune's orbital eccentricity. When different from 0, it
 is a measure of how much a planet's elliptical path deviates from a
-perfect circle. [Reference 23](#reference-23)
+perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♆ constant
 
 Neptune orbital inclination
 
 Neptune's orbital inclination is a measured angle with respect to
-the ecliptic plane. [Reference 23](#reference-23)
+the ecliptic plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♆ constant
 
@@ -2372,7 +2648,11 @@ Neptune longitude of ascending node
 
 Neptune's longitude of the ascending node is a measured angle quantifying
 the horizontal orientation of the orbit. It represents where Neptune
-crosses northward through Earth's orbital plane. [Reference 23](#reference-23)
+crosses northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♆ constant
 
@@ -2380,7 +2660,11 @@ Neptune argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit
 crosses the reference plane northward) and the perihelion (the closest
-point to the Sun), measured in the direction of motion. [Reference 23](#reference-23)
+point to the Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♆ constant
 
@@ -2412,8 +2696,22 @@ returns it unchanged, giving the useful upcoming date. [Reference 4](#reference-
 
 Pluto gravitational parameter
 
-Measured. Pluto system gravitational parameter, measured by New Horizons
-radio tracking. [Reference 4](#reference-4)
+Measured. Gravitational parameter of Pluto alone, without Charon, from the JPL
+PLU060 satellite ephemeris. It is the one to use near the planet (orbits,
+captures, flybys) and the one from which the mass, density, surface gravity and
+escape velocity are derived. For heliocentric trajectories, use the system value
+`GMs♇`. [Reference 37](#reference-37)
+
+### GMs♇ constant
+
+Pluto system gravitational parameter
+
+Measured. Gravitational parameter of Pluto together with Charon, as used by the
+JPL planetary ephemeris DE440 for the motion around the Sun. Use it far from the
+planet, for heliocentric trajectories; near the planet, use `GM♇`. DE440
+publishes no uncertainty: the standard uncertainty combines those of Pluto (0.4
+km³/s²) and Charon (0.3 km³/s²) in the PLU060 satellite ephemeris. 
+[Reference 4](#reference-4) [Reference 37](#reference-37)
 
 ### M♇ constant
 
@@ -2421,20 +2719,22 @@ Pluto mass
 
 Pluto's mass, derived from the gravitational parameter `GM♇` and the measured
 gravitational constant `G` as `GM♇/G`. The relative uncertainty is carried as
-`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 4](#reference-4) [Reference 5](#reference-5)
+`ⓇG` (the dominant term), so the mass self-corrects whenever `G` is updated. [Reference 37](#reference-37) [Reference 5](#reference-5)
 
 ### Req♇ constant
 
 Pluto equatorial radius
 
 Measured. Pluto's equatorial radius, measured by New Horizons occultation
-and imaging. [Reference 26](#reference-26)
+and imaging. The source gives 1188.3 ± 1.6 km at two standard deviations;
+the standard uncertainty is half of it. [Reference 26](#reference-26)
 
 ### Rp♇ constant
 
 Pluto polar radius
 
-Measured. Pluto's polar radius. Pluto is essentially spherical. [Reference 26](#reference-26)
+Measured. Pluto's polar radius. Pluto is essentially spherical: the source
+finds no measurable oblateness (less than 0.6 %). [Reference 26](#reference-26)
 
 ### f♇ constant
 
@@ -2448,13 +2748,13 @@ effectively zero. [Reference 26](#reference-26)
 Pluto mean density
 
 Calculated from measurement. Pluto's mean density, consistent with
-a mixture of rock and ice. [Reference 4](#reference-4) [Reference 26](#reference-26)
+a mixture of rock and ice. [Reference 37](#reference-37) [Reference 26](#reference-26)
 
 ### g♇ constant
 
 Pluto surface gravity
 
-Calculated from measurement. Pluto's surface gravity. [Reference 4](#reference-4) [Reference 26](#reference-26)
+Calculated from measurement. Pluto's surface gravity. [Reference 37](#reference-37) [Reference 26](#reference-26)
 
 ### Ve♇ constant
 
@@ -2462,15 +2762,15 @@ Pluto escape velocity
 
 Calculated from measurement, it is valid at the equatorial surface.
 It is the minimum speed needed to break free from Pluto's gravitational
-pull and never return. [Reference 4](#reference-4) [Reference 26](#reference-26)
+pull and never return. [Reference 37](#reference-37) [Reference 26](#reference-26)
 
 ### Prot♇ constant
 
 Pluto sidereal rotation period
 
 Measured. Pluto's sidereal rotation period is the true time it takes to
-spin 360° on its axis. Pluto rotates retrograde and is tidally locked to
-its moon Charon. [Reference 26](#reference-26)
+spin 360° on its axis, 360°/|Ẇ| from the recommended rotation rate. Pluto
+rotates retrograde and is tidally locked to its moon Charon. [Reference 22](#reference-22)
 
 ### ωrot♇ constant
 
@@ -2485,8 +2785,10 @@ the uncertainty uses the positive magnitude. The unit is radians per second
 
 Pluto axial tilt
 
-Measured. Pluto's axial tilt is the angle of the planet's rotational
-axis relative to its orbital plane. [Reference 26](#reference-26)
+Pluto's axial tilt is the angle of the planet's rotational axis relative to
+its orbital plane. It is computed from the recommended direction of the north
+pole of rotation (α₀ = 132.993°, δ₀ = −6.163°) and the orbit of Pluto.
+[Reference 22](#reference-22)
 
 ### a♇ constant
 
@@ -2494,7 +2796,11 @@ Pluto semi-major axis
 
 Measured. Pluto's orbital semi-major axis is half the length of the
 longest diameter of the elliptical orbit, which is also the average
-distance from one of the radii to the orbit. [Reference 23](#reference-23)
+distance from one of the radii to the orbit.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### e♇ constant
 
@@ -2502,14 +2808,22 @@ Pluto orbital eccentricity
 
 Measured. Pluto's orbital eccentricity, large enough to bring it inside
 Neptune's orbit near perihelion. When different from 0, it is a measure
-of how much a planet's elliptical path deviates from a perfect circle. [Reference 23](#reference-23)
+of how much a planet's elliptical path deviates from a perfect circle.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### i♇ constant
 
 Pluto orbital inclination
 
 Pluto's orbital inclination is a measured angle with respect to the ecliptic
-plane, ir is the highest of any solar system body traditionally listed. [Reference 23](#reference-23)
+plane, ir is the highest of any solar system body traditionally listed.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Ω♇ constant
 
@@ -2517,7 +2831,11 @@ Pluto longitude of ascending node
 
 Pluto's longitude of the ascending node is a measured angle quantifying
 the horizontal orientation of the orbit. It represents where Pluto crosses
-northward through Earth's orbital plane. [Reference 23](#reference-23)
+northward through Earth's orbital plane.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### ω♇ constant
 
@@ -2525,7 +2843,11 @@ Pluto argument of perihelion
 
 It is the measured angle between the ascending node (where the orbit crosses
 the reference plane northward) and the perihelion (the closest point to the
-Sun), measured in the direction of motion. [Reference 23](#reference-23)
+Sun), measured in the direction of motion.
+The source gives no uncertainty: the value is taken as exact to ± one unit of its last digit, a bound
+of a uniform distribution, whose standard uncertainty is that bound divided by √3.
+[Reference 23](#reference-23)
+
 
 ### Porb♇ constant
 
@@ -2556,33 +2878,37 @@ decades in the past. [Reference 4](#reference-4)
 Solar mass
 
 It is derived from the exact nominal solar gravitational parameter
-`GM☉` and the measured gravitational constant `G`. [Particle Data Group 2024](#particle-data-group-2024) [Particle Data Group 2023](#particle-data-group-2023) [Reference 5](#reference-5)
+`GM☉` and the measured gravitational constant `G`. [Particle Data Group 2024](#particle-data-group-2024) [IAU 2015 Resolution B3](#iau-2015-resolution-b3) [Reference 5](#reference-5)
 
 ### GM☉ constant
 
 Solar gravitational parameter
 
 It is an exact nominal value defined by the International Astronomical
-Union (IAU 2015 Resolution B3). [Particle Data Group 2023](#particle-data-group-2023)
+Union (IAU 2015 Resolution B3). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### L☉ constant
 
 Solar luminosity
 
-It is an exact nominal value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+It is an exact nominal value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Req☉ constant
 
 Solar equatorial radius
 
-It is an exact nominal value defined by the IAU (2015). [Particle Data Group 2023](#particle-data-group-2023)
+It is an exact nominal value defined by the IAU (2015). [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Rp☉ constant
 
 Solar polar radius
 
-It is measured by helioseismology and limb-darkening observations.
-[Reference 18](#reference-18) [Reference 19](#reference-19)
+The Sun is very slightly flattened by its rotation: its equatorial radius
+exceeds its polar radius by 7.2 ± 0.5 milliarcseconds seen from Earth, that is
+5.22 ± 0.36 km, as measured by the HMI instrument of the Solar Dynamics
+Observatory. The polar radius is the nominal radius `Req☉` minus that
+difference.
+[IAU 2015 Resolution B3](#iau-2015-resolution-b3) [Reference 38](#reference-38)
 
 ### f☉ constant
 
@@ -2590,23 +2916,24 @@ Solar oblateness
 
 The Solar oblateness (or flattening) is calculated from the nominal
 equatorial radius and the polar radius measurement as
-`f☉=1−Rp☉/Req☉`. Its uncertainty is inherited from Jupiter `♃Rp☉`.
-When greater than 0, it describes how much a celestial body deviates
-from a perfect sphere, forming an "oblate spheroid". [Reference 18](#reference-18) [Reference 19](#reference-19)
+`f☉=1−Rp☉/Req☉`. Its uncertainty comes from the measured difference
+between the two radii, about 7 %. When greater than 0, it describes how much
+a celestial body deviates from a perfect sphere, forming an "oblate spheroid".
+[IAU 2015 Resolution B3](#iau-2015-resolution-b3) [Reference 38](#reference-38)
 
 ### ρv☉ constant
 
 Solar mean density
 
 It is calculated from the nominal gravitational parameter `GM☉`, the
-gravitational constant `G`, and the solar radii measurement. [Particle Data Group 2023](#particle-data-group-2023)
+gravitational constant `G`, and the solar radii measurement. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### g☉ constant
 
 Solar surface gravity
 
 The Solar surface gravity at the equator is calculated from `GM☉`
-and the measurement of the equatorial radius `Req☉`. [Particle Data Group 2023](#particle-data-group-2023)
+and the measurement of the equatorial radius `Req☉`. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Ve☉ constant
 
@@ -2614,7 +2941,7 @@ Solar escape velocity
 
 The Solar escape velocity at the equatorial surface is calculated from
 `GM☉` and the measurement of solar radii. It is the minimum speed needed
-to break free from Sun's gravitational pull and never return. [Particle Data Group 2023](#particle-data-group-2023)
+to break free from Sun's gravitational pull and never return. [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 ### Prot☉ constant
 
@@ -2649,7 +2976,9 @@ Hubble constant
 
 It is the measured current rate of expansion of the universe, expressed
 in `km/(s·Mpc)`. Its value is measured from observations of the cosmic
-microwave background and Type Ia supernovae. [Planck 2020](#planck-2020)
+microwave background and Type Ia supernovae.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### ωb constant
 
@@ -2657,14 +2986,18 @@ Baryon density parameter
 
 It is the measured physical density of baryonic matter (ordinary matter)
 in the universe, measured from the cosmic microwave background power
-spectrum. [Planck 2020](#planck-2020)
+spectrum.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### ωc constant
 
 Dark matter density parameter
 
 It is the measured physical density of cold dark matter in the universe,
-measured from the cosmic microwave background power spectrum. [Planck 2020](#planck-2020)
+measured from the cosmic microwave background power spectrum.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### 100θ* constant
 
@@ -2672,7 +3005,9 @@ CMB acoustic scale
 
 The CMB Acoustic scale corresponds to the measure of one hundred times
 the angular size of the sound horizon at recombination, measured from
-the position of the first acoustic peak in the CMB power spectrum. [Planck 2020](#planck-2020)
+the position of the first acoustic peak in the CMB power spectrum.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### τr constant
 
@@ -2680,7 +3015,9 @@ Reionization optical depth
 
 It is the measured integrated optical depth to Thomson scattering from
 the epoch of reionization, measured from the CMB polarization spectrum.
-[Planck 2020](#planck-2020)
+
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### ns constant
 
@@ -2688,7 +3025,9 @@ Scalar spectral index
 
 It is the measured tilt of the primordial power spectrum of density
 fluctuations, where ns=1 corresponds to a scale-invariant Harrison-
-Zel'dovich spectrum. [Planck 2020](#planck-2020)
+Zel'dovich spectrum.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### (ln(10¹⁰As)) constant
 
@@ -2696,7 +3035,9 @@ Power spectrum amplitude
 
 Measured amplitude of the primordial power spectrum. The logarithm
 of the scalar power spectrum amplitude, normalized at a pivot scale
-of `0.05 Mpc⁻¹`. [Planck 2020](#planck-2020)
+of `0.05 Mpc⁻¹`.
+Planck 2018, base-ΛCDM, TT,TE,EE+lowE+lensing; the uncertainty is the 68 %
+interval, one standard deviation. [Planck 2020](#planck-2020)
 
 ### MG constant
 
@@ -2704,7 +3045,10 @@ Milky Way total mass
 
 Measured total mass of the Milky Way galaxy, including baryonic
 and dark matter components, estimated from stellar kinematics and
-satellite galaxy dynamics. [Reference 8](#reference-8) [Reference 9](#reference-9) [Reference 10](#reference-10)
+satellite galaxy dynamics.
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 8](#reference-8) [Reference 9](#reference-9) [Reference 10](#reference-10)
 
 ### fDMG constant
 
@@ -2712,38 +3056,48 @@ Milky Way dark matter fraction
 
 Measured fraction of dark matter in the Milky Way galaxy. Estimated
 from rotation curves, satellite dynamics, and gravitational lensing.
-[Reference 9](#reference-9) [Reference 32](#reference-32)
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 9](#reference-9) [Reference 32](#reference-32)
 
 ### RG constant
 
 Milky Way disk radius
 
 Measure of the equatorial radius of the Milky Way galaxy's disk,
-estimated from star count surveys and kinematic models. [Reference 8](#reference-8) [Reference 9](#reference-9)
+estimated from star count surveys and kinematic models.
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 8](#reference-8) [Reference 9](#reference-9)
 
 ### D●SgrA* constant
 
 Distance to Sgr A*
 
-Measured distance from the Sun to the black hole Sagittarius A* at
-the Galactic centre, measured by stellar orbit monitoring with the
-GRAVITY instrument. [Reference 6](#reference-6) [Reference 7](#reference-7)
+Distance from the Sun to the black hole Sagittarius A* at the Galactic
+centre, 8277 pc, from the orbits of the stars around it measured with the
+GRAVITY instrument. The uncertainty combines the statistical (9 pc) and
+systematic (30 pc) ones. [Reference 6](#reference-6)
+
 
 ### R●SgrA* constant
 
 Sgr A* Schwarzschild radius
 
-Measured Schwarzschild radius of the black hole Sagittarius A*, derived
-from its mass measurement by the Event Horizon Telescope collaboration.
-[Reference 7](#reference-7)
+Schwarzschild radius of the black hole Sagittarius A*, 2GM/c², computed from
+its mass `M●SgrA*`. It agrees with the size of the shadow imaged by the Event
+Horizon Telescope. [Reference 6](#reference-6) [Reference 7](#reference-7)
+
 
 ### M●SgrA* constant
 
 Sgr A* black hole mass
 
-Measured mass of the supermassive black hole Sagittarius A* at the
-Galactic centre, measured from the orbits of stars in its immediate vicinity.
-[Reference 7](#reference-7)
+Mass of the supermassive black hole Sagittarius A* at the Galactic centre,
+from the orbits of the stars in its immediate vicinity, in the same analysis as
+its distance `D●SgrA*`. The uncertainty combines the statistical
+(0.012×10⁶ M☉) and systematic (0.040×10⁶ M☉) ones. [Reference 6](#reference-6)
+
 
 ### MNGC224 constant
 
@@ -2751,21 +3105,30 @@ Andromeda galaxy total mass
 
 Measure of the total mass of the Andromeda galaxy (M31, NGC 224), including
 dark matter, estimated from satellite galaxy kinematics and gravitational
-timing arguments. [Reference 35](#reference-35) [Reference 36](#reference-36)
+timing arguments.
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 35](#reference-35) [Reference 36](#reference-36)
 
 ### fDMNGC224 constant
 
 Andromeda dark matter fraction
 
 Measured fraction of dark matter in the Andromeda galaxy (M31), estimated
-from dynamical modelling of its halo. [Reference 31](#reference-31) [Reference 35](#reference-35)
+from dynamical modelling of its halo.
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 31](#reference-31) [Reference 35](#reference-35)
 
 ### RNGC224 constant
 
 Andromeda galaxy disk radius
 
 Measurement of the mean equatorial radius of the Andromeda galaxy (M31),
-estimated from stellar population surveys. [Reference 34](#reference-34)
+estimated from stellar population surveys.
+The value is an estimate across several studies, which do not all agree;
+its uncertainty is the spread of these estimates, not a measured standard
+deviation. [Reference 34](#reference-34)
 
 ### DNGC224 constant
 
@@ -2779,17 +3142,21 @@ giant branch. [Reference 29](#reference-29)
 
 Vega gravitational parameter
 
-Measurement of the gravitational parameter of the star Vega (mass times
-gravitational constant `G`). Measured by interferometry and spectral
-analysis. [Reference 13](#reference-13) [Reference 14](#reference-14)
+Gravitational parameter of the star Vega, its mass times the gravitational
+constant `G`. The mass, 2.135 ± 0.074 solar masses, comes from a model of the
+rapidly rotating star fitted to its spectrum and to interferometry; it is
+multiplied by the nominal solar value `GM☉`.
+[Reference 13](#reference-13) [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
+
 
 ### L★Vega constant
 
 Vega luminosity
 
-Measured luminosity of the star Vega, used as a photometric reference
-standard in stellar astronomy. [Reference 13](#reference-13) [Reference 14](#reference-14)
-
+Luminosity of the star Vega, used as a photometric reference standard in
+stellar astronomy: log L = 1.6034 ± 0.0049 in solar units, that is 40.12 ± 0.45
+times the nominal solar luminosity `L☉`.
+[Reference 13](#reference-13) [IAU 2015 Resolution B3](#iau-2015-resolution-b3)
 
 
 ## Materials constants
@@ -2811,6 +3178,9 @@ Dry air density
 
 Measured. Volumetric density of dry air at standard temperature (0°C)
 and pressure (101.325 kPa).
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2820,6 +3190,9 @@ Refractive index of dry air
 
 Measured. Refractive index of dry air at 589 nm (sodium D line), 0°C,
 1 atm. Varies slightly with humidity and CO2 content.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 
 ### cpAir constant
@@ -2827,6 +3200,9 @@ Measured. Refractive index of dry air at 589 nm (sodium D line), 0°C,
 Specific heat cp of dry air
 
 Measured. Specific heat of dry air at constant pressure at 300 K.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2836,6 +3212,9 @@ Specific heat cv of dry air
 
 Specific heat of dry air at constant volume, calculated as
 `cpAir − RAir`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2859,12 +3238,13 @@ Exact calculation: `R/M_Air`. Specific gas constant of dry air,
 
 Electric permittivity of dry air
 
-Measured. Electric permittivity of dry airat STP. The relative
-permittivity `εr≈1.000536` is very close to vacuum permittivity `ε₀`.
-It is a measure of how dense an electric field is "permitted" to
-form in response to electric charges.
-[Materials 1](#materials-1)
-[Materials 2](#materials-2)
+Measured. Electric permittivity of dry air (free of CO2) at 20 °C and 1 atm, ε₀·(1 + (ε−1)),
+with ε − 1 = 536.4×10⁻⁶. This is the mean of the best measurements
+(radio frequency, microwave and optical); their average deviation,
+0.3×10⁻⁶, is taken as the standard uncertainty. At other temperatures
+and pressures, ε − 1 is proportional to the density of the gas, p/T.
+[Materials 29](#materials-29)
+
 
 ### μAir constant
 
@@ -2874,6 +3254,9 @@ Measured. Magnetic permeability of dry air at STP. The relative
 permeability `μr≈1.0000004`, essentially identical to `μ₀`. It
 quantifies the strength of the magnetic field induced by an electric
 current.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2885,6 +3268,10 @@ Measured. Electrical resistivity of dry air at STP. Dry air is an
 excellent insulator; resistivity ranges from 10¹³ to 10¹⁶ Ω·m
 depending on ionisation level. It quantifies how strongly a material
 opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2895,6 +3282,10 @@ Dielectric rigidity of dry air
 Measured. Dielectric breakdown field strength of dry air at STP.
 Above this threshold, dry air undergoes avalanche ionisation
 (lightning, spark discharge).
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
 [Materials 1](#materials-1)
 [Materials 2](#materials-2)
 
@@ -2908,6 +3299,9 @@ Dinitrogen N2 density
 
 Measured. Volumetric density of dinitrogen (N2) at `0°C`,
 `101.325 kPa`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -2917,6 +3311,9 @@ Measured. Volumetric density of dinitrogen (N2) at `0°C`,
 Dinitrogen N2 specific heat cp
 
 Measured. Specific heat of N2 at constant pressure.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -2926,6 +3323,9 @@ Measured. Specific heat of N2 at constant pressure.
 Dinitrogen N2 specific heat cv
 
 Measured. Specific heat of N2 at constant volume.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -2950,10 +3350,13 @@ where `M_N2=28.014 g/mol`. [Materials 2](#materials-2)
 
 Electric permittivity of N2
 
-Measured. Electric permittivity of N2 at STP. Relative permittivity
-`εr≈1.000580`; N2 is widely used as an insulating gas in high-voltage
-equipment. It is a measure of how dense an electric field is "permitted"
-to form in response to electric charges. [Materials 2](#materials-2)
+Measured. Electric permittivity of nitrogen at 20 °C and 1 atm, ε₀·(1 + (ε−1)),
+with ε − 1 = 548×10⁻⁶. This is the mean of the best measurements
+(radio frequency, microwave and optical); their average deviation,
+0.5×10⁻⁶, is taken as the standard uncertainty. At other temperatures
+and pressures, ε − 1 is proportional to the density of the gas, p/T.
+[Materials 29](#materials-29)
+
 
 ### μN2 constant
 
@@ -2961,7 +3364,11 @@ Magnetic permeability of N2
 
 Measured. Magnetic permeability of N2 at STP. Diamagnetic with `μr≈1.0000000`,
 essentially equal to `μ₀`. It quantifies the strength of the magnetic field
-induced by an electric current. [Materials 2](#materials-2)
+induced by an electric current.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### ρN2 constant
 
@@ -2969,7 +3376,12 @@ Resistivity of N2
 
 Measured. Electrical resistivity of dry N2 at STP. Excellent insulator
 used in purged electrical enclosures. It quantifies how strongly a
-material opposes the flow of electric current. [Materials 2](#materials-2)
+material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ### EdN2 constant
 
@@ -2977,7 +3389,12 @@ Dielectric rigidity of N2
 
 Measured. Dielectric breakdown field of N2 at STP. Slightly higher
 than dry air; preferred for high-voltage insulation. It is the electric
-field threshold above which an avalanche ionisation occurs. [Materials 2](#materials-2)
+field threshold above which an avalanche ionisation occurs.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ## O2 constants
 
@@ -2989,6 +3406,9 @@ Dioxygen O2 density
 
 Measured. Volumetric density of dioxygen (O2) at `0°C`,
 `101.325 kPa`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -2998,6 +3418,9 @@ Measured. Volumetric density of dioxygen (O2) at `0°C`,
 Dioxygen O2 specific heat cp
 
 Measured. Specific heat of O2 at constant pressure.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -3007,6 +3430,9 @@ Measured. Specific heat of O2 at constant pressure.
 Dioxygen O2 specific heat cv
 
 Measured. Specific heat of O2 at constant volume.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -3031,9 +3457,13 @@ where `M_O2=31.999 g/mol`. [Materials 2](#materials-2)
 
 Electric permittivity of O2
 
-Measured. Electric permittivity of O2 at STP. Relative permittivity
-`εr≈1.000530`, comparable to N2. It is a measure of how dense an electric
-field is "permitted" to form in response to electric charges. [Materials 2](#materials-2)
+Measured. Electric permittivity of oxygen at 20 °C and 1 atm, ε₀·(1 + (ε−1)),
+with ε − 1 = 494.7×10⁻⁶. This is the mean of the best measurements
+(radio frequency, microwave and optical); their average deviation,
+0.2×10⁻⁶, is taken as the standard uncertainty. At other temperatures
+and pressures, ε − 1 is proportional to the density of the gas, p/T.
+[Materials 29](#materials-29)
+
 
 ### μO2 constant
 
@@ -3041,7 +3471,11 @@ Magnetic permeability of O2
 
 Measured. Magnetic permeability of O2 at STP. Paramagnetic with
 `μr≈1.0000019` due to its unpaired electrons. It quantifies the strength
-of the magnetic field induced by an electric current. [Materials 2](#materials-2)
+of the magnetic field induced by an electric current.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### ρO2 constant
 
@@ -3049,14 +3483,24 @@ Resistivity of O2
 
 Measured. Electrical resistivity of dry O2 at STP. Good insulator
 under standard conditions. It quantifies how strongly a material
-opposes the flow of electric current. [Materials 2](#materials-2)
+opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ### EdO2 constant
 
 Dielectric rigidity of O2
 
 Measured. Dielectric breakdown electric field of O2 at STP.
-Slightly lower than N2. [Materials 2](#materials-2)
+Slightly lower than N2.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ## Argon constants
 
@@ -3067,21 +3511,33 @@ Gas
 Argon density
 
 Measured. Volumetric density of argon (Ar) at `0°C`,
-`101.325 kPa`. [Materials 2](#materials-2)
+`101.325 kPa`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### cpAr constant
 
 Argon specific heat cp
 
 Exact calculation: `(5/2)·R/M_Ar` (monatomic ideal gas). Specific
-heat of argon at constant pressure. [Materials 2](#materials-2)
+heat of argon at constant pressure.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### cvAr constant
 
 Argon specific heat cv
 
 Specific heat of argon at constant volume. Exactly `(3/2)·R/M_Ar` for
-a monatomic ideal gas. [Materials 2](#materials-2)
+a monatomic ideal gas.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### γAr constant
 
@@ -3100,10 +3556,13 @@ Exact calculation. Specific gas constant of argon, `RAr=R/M_Ar`, where
 
 Electric permittivity of Ar
 
-Measured. Electric permittivity of Ar at STP. Relative permittivity
-`εr≈1.000516`; used as an inert dielectric medium. It is a measure of how
-dense an electric field is "permitted" to form in response to electric charges.
-[Materials 2](#materials-2)
+Measured. Electric permittivity of argon at 20 °C and 1 atm, ε₀·(1 + (ε−1)),
+with ε − 1 = 517.2×10⁻⁶. This is the mean of the best measurements
+(radio frequency, microwave and optical); their average deviation,
+0.4×10⁻⁶, is taken as the standard uncertainty. At other temperatures
+and pressures, ε − 1 is proportional to the density of the gas, p/T.
+[Materials 29](#materials-29)
+
 
 ### μAr constant
 
@@ -3111,7 +3570,11 @@ Magnetic permeability of Ar
 
 Measured. Magnetic permeability of Ar at STP. Diamagnetic with `μr≈1.0000000`,
 essentially equal to `μ₀`. It quantifies the strength of the magnetic field
-induced by an electric current. [Materials 2](#materials-2)
+induced by an electric current.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### ρAr constant
 
@@ -3119,14 +3582,24 @@ Resistivity of Ar
 
 Measured. Electrical resistivity of argon at STP. Excellent insulator; used
 in plasma physics and dielectric studies. It quantifies how strongly a
-material opposes the flow of electric current. [Materials 2](#materials-2)
+material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ### EdAr constant
 
 Dielectric rigidity of Ar
 
 Measured. Dielectric breakdown electric field of argon at STP. Lower than
-air due to absence of polar molecules. [Materials 2](#materials-2)
+air due to absence of polar molecules.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ## CO2 constants
 
@@ -3138,6 +3611,9 @@ Carbon dioxide CO2 density
 
 Measured. Volumetric density of carbon dioxide (CO2) at `0°C`,
 `101.325 kPa`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -3148,6 +3624,9 @@ Carbon dioxide CO2 specific heat cp
 
 Measured. Specific heat of CO2 at constant pressure at `300 K`.
 Strongly temperature-dependent.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -3157,6 +3636,9 @@ Strongly temperature-dependent.
 Carbon dioxide CO2 specific heat cv
 
 Measured. Specific heat of CO2 at constant volume at `300 K`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 2](#materials-2)
 [Materials 3](#materials-3)
 
@@ -3182,12 +3664,13 @@ where `M_CO2=44.010 g/mol`. [Materials 2](#materials-2)
 
 Electric permittivity of CO2
 
-Measured. Electric permittivity of CO2 at STP. Relative permittivity `εr≈1.000921`,
-slightly higher than N2 and Ar due to CO2's quadrupole moment. It is a measure
-of how dense an electric field is "permitted" to form in response to electric
-charges.
-[Materials 2](#materials-2)
-[Materials 3](#materials-3)
+Measured. Electric permittivity of carbon dioxide at 20 °C and 1 atm, ε₀·(1 + (ε−1)),
+with ε − 1 = 922×10⁻⁶. This is the mean of the best measurements
+(radio frequency, microwave and optical); their average deviation,
+1×10⁻⁶, is taken as the standard uncertainty. At other temperatures
+and pressures, ε − 1 is proportional to the density of the gas, p/T.
+[Materials 29](#materials-29)
+
 
 ### μCO2 constant
 
@@ -3195,7 +3678,11 @@ Magnetic permeability of CO2
 
 Measured. Magnetic permeability of CO2 at STP. Diamagnetic with `μr≈1.0000000`,
 essentially equal to `μ₀`. It quantifies the strength of the magnetic field
-induced by an electric current. [Materials 2](#materials-2)
+induced by an electric current.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 2](#materials-2)
 
 ### ρCO2 constant
 
@@ -3203,14 +3690,24 @@ Resistivity of CO2
 
 Measured. Electrical resistivity of CO2 at STP. Lower than N2 and Ar; sometimes
 used as arc-quenching medium in circuit breakers. It quantifies how strongly
-a material opposes the flow of electric current. [Materials 2](#materials-2)
+a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 ### EdCO2 constant
 
 Dielectric rigidity of CO2
 
 Measured. Dielectric breakdown electric field of CO2 at STP. Comparable to dry
-air. [Materials 2](#materials-2)
+air.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 2](#materials-2)
 
 
 ## B. LIQUIDS (at `T = 293.15 K = 0°C`, `StdP = 101.325 kPa`)
@@ -3227,7 +3724,11 @@ Liquid
 Liquid water density
 
 Measured (IAPWS-IF97). Volumetric density of liquid water at `20°C`,
-`101.325 kPa`. [Materials 4](#materials-4)
+`101.325 kPa`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 4](#materials-4)
 [Materials 2](#materials-2)
 
 ### nH2O constant
@@ -3235,6 +3736,9 @@ Measured (IAPWS-IF97). Volumetric density of liquid water at `20°C`,
 Refractive index of liquid water
 
 Measured. Refractive index of liquid water at `589 nm` (sodium D line), `20°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 4](#materials-4)
 
 ### cpH2O constant
@@ -3242,7 +3746,11 @@ Measured. Refractive index of liquid water at `589 nm` (sodium D line), `20°C`.
 Specific heat cp of liquid water
 
 Measured (IAPWS-IF97). Specific heat of liquid water at constant pressure
-at `20°C`. Near its minimum value in the `0–100°C` range. [Materials 4](#materials-4)
+at `20°C`. Near its minimum value in the `0–100°C` range.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 4](#materials-4)
 [Materials 2](#materials-2)
 
 ### ρH2O constant
@@ -3252,13 +3760,76 @@ Resistivity of liquid water
 Measured. Electrical resistivity of ultra-pure water at `25°C` . The value
 `1.8×10⁵ Ω·m (18 MΩ·cm)` is the theoretical maximum for pure water. It
 quantifies how strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
 [Materials 4](#materials-4) [Materials 2](#materials-2)
 
+
+
+### pKwH2O constant
+
+Ionization constant of water
+
+Calculation. `pKw = −log₁₀ Kw` of liquid water at `25 °C` and `0.1 MPa`,
+`13.994`, from equations (2) to (4) of the source with the density
+`0.997047 g/cm³` (IAPWS-95); the calculation reproduces the test values of its
+table 2 to `1E-7`. Its table 3 gives `13.99`, and the former formulation of
+2007 gave `13.995`. The source states that measured values do not generally
+deviate from the formulation by more than `0.05` in the liquid at moderate
+temperature: that bound is taken as a rectangular distribution, whose standard
+uncertainty is `0.05/√3`. In pure water at `25 °C`, `pH = pKw/2 ≈ 7.00`.
+[Materials 27](#materials-27), section 5 and table 3
+
+### KbH2O constant
+
+Ebullioscopic constant of water
+
+Calculation. The elevation of the boiling point of water per unit of molality
+of a dilute solute, `Kb = R·Tb²/Δh_vap`, with the normal boiling point
+`Tb = 373.1243 K` and the specific enthalpy of vaporization there,
+`Δh_vap = 2256.47 kJ/kg`, of IAPWS-95: `0.51299 K·kg/mol`. The textbooks give
+`0.512` or `0.513`. IAPWS-95 states no uncertainty for an enthalpy of
+vaporization, only that the relative uncertainty of an enthalpy difference is
+below that of `cp`, `0.1 %` here: that bound is taken as a rectangular
+distribution, whose standard uncertainty is `0.1 %/√3` of `Kb`.
+[Materials 32](#materials-32)
+
+### KfH2O constant
+
+Cryoscopic constant of water
+
+Calculation. The depression of the freezing point of water per unit of
+molality of a dilute solute, `Kf = R·Tf²/Δh_melt`, with the melting
+temperature of ice at normal pressure `Tf = 273.152519 K` and the specific
+melting enthalpy there, `Δh_melt = 333.4265 kJ/kg`: the enthalpy of liquid
+water, of IAPWS-95, less that of ice, of table 6 of the release on ice Ih.
+This gives `1.8606 K·kg/mol`; the textbooks give `1.86`. The release gives a
+combined standard uncertainty of `200 J/kg` for the melting enthalpy, `0.06 %`
+of `Kf`.
+[Materials 31](#materials-31), tables 5 and 6
+[Materials 32](#materials-32)
 
 ## C. SOLIDS (at `T = 293.15 K = 20°C`, `StdP = 101.325 kPa`)
   Parameters: `ρv`, `n`, `cp`, `ε`, `ρ*`, `Ed*`  * when relevant
 
 ## C1. Materials for optical fibers and waveguides
+
+## Acetic Acid constants
+
+Acetic acid, CH₃COOH, the weak acid of vinegar.
+
+### pKaAcetic constant
+
+Acidity constant of acetic acid
+
+Measured. `pKa` of acetic acid at `25 °C` and zero ionic strength, `4.756`,
+the value selected by the source with its best evaluation code, A, an
+estimated uncertainty of `±0.003`: that bound is taken as a rectangular
+distribution, whose standard uncertainty is `0.003/√3`. In a solution of
+concentration `C`, it gives `[H⁺]` with `Ka = 10^-pKa`; see `WeakAcid` in the
+Uncertainty library. [Materials 28](#materials-28), table 7.2, p. 238
 
 ## Silicon constants
 
@@ -3270,20 +3841,33 @@ Crystalline silicon density
 
 Measured. Volumetric density of crystalline silicon, the foundation
 of modern microelectronics and an important infrared photonic
-material. [Materials 10](#materials-10) [Materials 11](#materials-11)
+material.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 10](#materials-10) [Materials 11](#materials-11)
 
 ### nSi constant
 
 Refractive index of crystalline silicon
 
 Measured (Silicon is transparent only for `λ > 1.1 µm`). Refractive
-index of crystalline silicon at `1150 nm`, `20°C`. [Materials 11](#materials-11)
+index of crystalline silicon at `1550 nm`, the wavelength of optical
+telecommunications and silicon photonics, `20°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 30](#materials-30)
 
 ### cpSi constant
 
 Specific heat of silicon
 
-Measured. Specific heat of crystalline silicon at `300 K`. [Materials 10](#materials-10)
+Measured. Specific heat of crystalline silicon at `300 K`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 10](#materials-10)
 
 ### εsi constant
 
@@ -3300,6 +3884,10 @@ Resistivity of crystalline silicon
 Measured. Electrical resistivity of intrinsic crystalline silicon at `300 K`.
 Semiconductor; resistivity varies over many orders of magnitude with doping.
 It quantifies how strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
 [Materials 10](#materials-10) [Materials 11](#materials-11)
 
 ## SiO2 constants
@@ -3311,7 +3899,11 @@ Dielectric
 Fused silica density
 
 Measured. Volumetric density of amorphous fused silica (vitreous SiO2),
-the primary material for standard optical fibers. [Materials 7](#materials-7)
+the primary material for standard optical fibers.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 7](#materials-7)
 
 ### nSiO2 constant
 
@@ -3319,13 +3911,22 @@ Refractive index of fused silica
 
 Measured (Malitson 1965 Sellmeier fit). Refractive index of fused silica
 at `589.3 nm` (sodium D line), `20°C`. The Sellmeier-calibrated value
-from Malitson (1965) is the standard reference for fiber optic design. [Materials 5](#materials-5)
+from Malitson (1965) is the standard reference for fiber optic design.
+The value is computed with the Sellmeier dispersion formula of Malitson 1965.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 5](#materials-5)
 
 ### cpSiO2 constant
 
 Specific heat of fused silica
 
-Measured. Specific heat of fused silica at `20°C`. [Materials 7](#materials-7)
+Measured. Specific heat of fused silica at `20°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 7](#materials-7)
 
 ### εox constant
 
@@ -3342,14 +3943,24 @@ Resistivity of fused silica
 
 Measured. Electrical resistivity of fused silica at `20°C`. Among the best
 solid insulators; used in high-voltage isolation and MEMS. It quantifies
-how strongly a material opposes the flow of electric current. [Materials 7](#materials-7)
+how strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 7](#materials-7)
 
 ### EdSiO2 constant
 
 Dielectric rigidity of fused silica
 
 Measured. Dielectric breakdown electric field of fused silica. Very high;
-SiO2 is the standard gate dielectric in MOSFET technology. [Materials 7](#materials-7)
+SiO2 is the standard gate dielectric in MOSFET technology.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 7](#materials-7)
 
 ## GeO2 constants
 
@@ -3361,7 +3972,11 @@ Germanate glass density
 
 Measured. Volumetric density of germanate glass (GeO2), used as a dopant
 in the core of standard single-mode optical fibers to raise the refractive
-index. [Materials 8](#materials-8) [Materials 9](#materials-9)
+index.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 8](#materials-8) [Materials 9](#materials-9)
 
 ### nGeO2 constant
 
@@ -3369,13 +3984,21 @@ Refractive index of germanate glass
 
 Measured. Refractive index of pure GeO2 glass at `589 nm`, `20°C`. The
 actual core index of a doped fiber is interpolated between nSiO2
-and nGeO2. [Materials 8](#materials-8)
+and nGeO2.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 8](#materials-8)
 
 ### cpGeO2 constant
 
 Specific heat of germanate glass
 
-Measured. Specific heat of germanate glass. [Materials 9](#materials-9)
+Measured. Specific heat of germanate glass.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 9](#materials-9)
 
 ### ρGeO2 constant
 
@@ -3383,14 +4006,24 @@ Resistivity of germanate glass
 
 Measured. Electrical resistivity of pure GeO2 glass at `20°C`. Lower
 than fused silica but still an excellent insulator. It quantifies how
-strongly a material opposes the flow of electric current. [Materials 9](#materials-9)
+strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 9](#materials-9)
 
 ### EdGeO2 constant
 
 Dielectric rigidity of germanate glass
 
 Measured. Dielectric breakdown electric field of GeO2 glass. Similar
-order of magnitude to SiO2; varies with purity. [Materials 9](#materials-9)
+order of magnitude to SiO2; varies with purity.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 9](#materials-9)
 
 ## Si3N4 constants
 
@@ -3402,6 +4035,9 @@ Silicon nitride density
 
 Measured. Volumetric density of silicon nitride (Si3N4) deposited by
 LPCVD, the standard platform for integrated photonic waveguides.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 18](#materials-18) [Materials 19](#materials-19)
 
 ### nSi3N4 constant
@@ -3410,13 +4046,21 @@ Refractive index of LPCVD Si3N4
 
 Measured; depends on deposition conditions. Refractive index of LPCVD Si3N4
 at `633 nm` (He-Ne laser), `20°C`. The value depends on deposition conditions
-and stoichiometry. [Materials 18](#materials-18)
+and stoichiometry.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 18](#materials-18)
 
 ### cpSi3N4 constant
 
 Specific heat of Si3N4
 
-Measured. Specific heat of silicon nitride. [Materials 19](#materials-19)
+Measured. Specific heat of silicon nitride.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 19](#materials-19)
 
 ### ρSi3N4 constant
 
@@ -3424,14 +4068,24 @@ Resistivity of Si3N4
 
 Measured. Electrical resistivity of LPCVD Si3N4 at `20°C`. Excellent insulator
 used for passivation and etch-stop layers in integrated circuits. It quantifies
-how strongly a material opposes the flow of electric current. [Materials 19](#materials-19)
+how strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 19](#materials-19)
 
 ### EdSi3N4 constant
 
 Dielectric rigidity of Si3N4
 
 Measured. Dielectric breakdown electric field of Si3N4 thin films. Higher than
-SiO2; used as storage dielectric in SONOS flash memory. [Materials 19](#materials-19)
+SiO2; used as storage dielectric in SONOS flash memory.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 19](#materials-19)
 
 
 ## C2. Reference optical glasses
@@ -3445,21 +4099,33 @@ Dielectric
 Schott BK7 glass density
 
 Measured. Volumetric density of Schott BK7 borosilicate glass, the
-most widely used optical glass for visible-range optics. [Materials 15](#materials-15)
+most widely used optical glass for visible-range optics.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 15](#materials-15)
 
 ### nBK7 constant
 
 Refractive index of Schott BK7 glass
 
 Measured (Schott catalogue nominal nd). Refractive index of Schott BK7 at
-`589.3 nm` (sodium d line), `20°C`. This is the nominal nd value used in
-optical design. [Materials 15](#materials-15)
+`587.6 nm` (helium d line), `20°C`. This is the nominal nd value used in
+optical design.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 15](#materials-15)
 
 ### cpBK7 constant
 
 Specific heat of BK7 glass
 
-Measured. Specific heat of BK7 glass. [Materials 15](#materials-15)
+Measured. Specific heat of BK7 glass.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 15](#materials-15)
 
 ### ρBK7 constant
 
@@ -3467,14 +4133,24 @@ Resistivity of BK7 glass
 
 Measured. Electrical resistivity of BK7 borosilicate glass at `20°C`. Used
 in high-voltage optical isolators. It quantifies how strongly a material
-opposes the flow of electric current. [Materials 15](#materials-15)
+opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 15](#materials-15)
 
 ### EdBK7 constant
 
 Dielectric rigidity of BK7 glass
 
 Measured. Dielectric breakdown electric field of BK7 glass. Lower than
-crystalline dielectrics due to its amorphous microstructure. [Materials 15](#materials-15)
+crystalline dielectrics due to its amorphous microstructure.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 15](#materials-15)
 
 
 ## C3. Optical crystals (UV & IR)
@@ -3488,7 +4164,11 @@ Dielectric
 Sapphire density
 
 Measured. Volumetric density of single-crystal sapphire (alpha-Al2O3),
-used for UV-to-IR windows, substrates, and high-power laser rods. [Materials 16](#materials-16)
+used for UV-to-IR windows, substrates, and high-power laser rods.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 16](#materials-16)
 
 ### nAl2O3 constant
 
@@ -3496,13 +4176,22 @@ Ordinary refractive index of sapphire
 
 Measured (ordinary axis; birefringent material). Ordinary refractive index
 of sapphire at `589 nm`, `20°C`. Sapphire is birefringent; the extraordinary
-index is slightly higher. [Materials 16](#materials-16)
+index is slightly higher.
+The value is computed with the Sellmeier dispersion formula of Malitson & Dodge 1972.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 16](#materials-16)
 
 ### cpAl2O3 constant
 
 Specific heat of sapphire
 
-Measured. Specific heat of sapphire at `300 K`. [Materials 16](#materials-16) [Materials 2](#materials-2)
+Measured. Specific heat of sapphire at `300 K`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 16](#materials-16) [Materials 2](#materials-2)
 
 ### ρAl2O3 constant
 
@@ -3511,14 +4200,24 @@ Resistivity of sapphire
 Measured. Electrical resistivity of single-crystal sapphire at `20°C`. One
 of the best insulating substrates; used in power electronics and RF
 substrates. It quantifies how strongly a material opposes the flow of electric
-current. [Materials 16](#materials-16)
+current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 16](#materials-16)
 
 ### EdAl2O3 constant
 
 Dielectric rigidity of sapphire
 
 Measured. Dielectric breakdown electric field of sapphire. High strength;
-enables use in high-field capacitors and microwave devices. [Materials 16](#materials-16)
+enables use in high-field capacitors and microwave devices.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 16](#materials-16)
 
 ## CaF2 constants
 
@@ -3530,7 +4229,11 @@ Calcium fluoride density
 
 Measured. Volumetric density of calcium fluoride (CaF2), a key material
 for deep ultraviolet optics (`193` nm excimer lithography) and infrared
-windows. [Materials 17](#materials-17) [Materials 15](#materials-15)
+windows.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 17](#materials-17) [Materials 15](#materials-15)
 
 ### nCaF2 constant
 
@@ -3538,13 +4241,20 @@ Refractive index of CaF2
 
 Measured. Refractive index of CaF2 at `589 nm`, `20°C`. CaF2 is transparent
 from `130 nm` to `10 µm`, making it useful across a very wide spectral range.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 17](#materials-17)
 
 ### cpCaF2 constant
 
 Specific heat of CaF2
 
-Measured. Specific heat of calcium fluoride. [Materials 15](#materials-15)
+Measured. Specific heat of calcium fluoride.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 15](#materials-15)
 
 ### ρCaF2 constant
 
@@ -3552,14 +4262,24 @@ Resistivity of CaF2
 
 Measured. Electrical resistivity of single-crystal CaF2 at `20°C` . Excellent
 insulator; ionic crystal structure provides high purity. It quantifies
-how strongly a material opposes the flow of electric current. [Materials 17](#materials-17)
+how strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 17](#materials-17)
 
 ### EdCaF2 constant
 
 Dielectric rigidity of CaF2
 
 Measured. Dielectric breakdown electric field of CaF2 crystal. Very high;
-consistent with use in high-power UV laser optics. [Materials 17](#materials-17)
+consistent with use in high-power UV laser optics.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 17](#materials-17)
 
 ## C Diamond constants
 
@@ -3571,20 +4291,33 @@ Diamond density
 
 Measured. Volumetric density of cubic (type IIa) diamond. Diamond has
 the highest known thermal conductivity of any material at room
-temperature. [Materials 13](#materials-13) [Materials 14](#materials-14)
+temperature.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 13](#materials-13) [Materials 14](#materials-14)
 
 ### nC constant
 
 Refractive index of diamond
 
 Measured (type IIa diamond). Refractive index of diamond at `589 nm`,
-`20°C`. [Materials 14](#materials-14)
+`20°C`.
+The value is computed with the Sellmeier dispersion formula of Peter 1923.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 14](#materials-14)
 
 ### cpC constant
 
 Specific heat of diamond
 
-Measured. Specific heat of diamond at `300 K`. [Materials 13](#materials-13)
+Measured. Specific heat of diamond at `300 K`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 13](#materials-13)
 
 ### ρC constant
 
@@ -3592,7 +4325,12 @@ Resistivity of diamond
 
 Measured (type IIa natural diamond). Electrical resistivity of type IIa diamond
 at `20°C`. Resistivity varies strongly with crystal purity. It quantifies how
-strongly a material opposes the flow of electric current. [Materials 13](#materials-13) [Materials 14](#materials-14)
+strongly a material opposes the flow of electric current.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 13](#materials-13) [Materials 14](#materials-14)
 
 ### EdC constant
 
@@ -3600,7 +4338,12 @@ Dielectric rigidity of diamond
 
 Measured (type IIa diamond). Dielectric breakdown electric field of diamond.
 Highest of any known solid; enables use in next-generation high-power
-electronics. [Materials 13](#materials-13) [Materials 14](#materials-14)
+electronics.
+This is an order of magnitude: the value depends on the purity of the material
+(and, for a gas, on its ionization, the gap and the pressure). Its uncertainty is
+the range of usual values, taken as the bound of a uniform distribution and
+divided by √3.
+[Materials 13](#materials-13) [Materials 14](#materials-14)
 
 
 ## C4. Reference metals (thermal and mechanical engineering)
@@ -3617,13 +4360,68 @@ Metal
 Aluminium density
 
 Measured. Volumetric density of pure aluminium, a standard reference
-material in mechanical and thermal engineering. [Materials 12](#materials-12) [Materials 2](#materials-2)
+material in mechanical and thermal engineering.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 12](#materials-12) [Materials 2](#materials-2)
 
 ### cpAl constant
 
 Specific heat of aluminium
 
-Measured. Specific heat of pure aluminium at `20°C`. [Materials 12](#materials-12) [Materials 2](#materials-2)
+Measured. Specific heat of pure aluminium at `20°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12) [Materials 2](#materials-2)
+
+### kAl constant
+
+Thermal conductivity of aluminium
+
+Measured. Recommended value for well-annealed, high-purity aluminium at
+`300 K`, `237 W/(m·K)`, given by the source to within ±3 % near room
+temperature: that bound is taken as a rectangular distribution, whose standard
+uncertainty is ±3 %/√3. Alloys conduct markedly less.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12), p. 302
+
+
+### ρAl constant
+
+Electrical resistivity of aluminium
+
+Measured. Recommended value for well-annealed aluminium of purity 99.99 % or
+higher at `300 K`, `2.733E-8 Ω·m` (`2.650E-8 Ω·m` at `293 K`), corrected for
+thermal expansion. The source gives it to within ±1 % below `400 K`: that bound
+is taken as a rectangular distribution, whose standard uncertainty is
+±1 %/√3. [Materials 22](#materials-22), table 1, p. 1133
+
+
+### αρAl constant
+
+Temperature coefficient of the electrical resistivity of aluminium
+
+Calculation. `α = (1/ρ)·dρ/dT` at `300 K`, `0.004213 K⁻¹`, from the slope at
+`300 K` of the parabola through the recommended resistivities at `250`, `300` and `400 K` of
+the source. Its standard uncertainty, `0.000074 K⁻¹` (1.8 %), propagates those of
+the three values, taken as independent: a prudent figure, since the errors of a
+compilation are rather correlated, which lowers the error of a slope. With it,
+the resistivity at a temperature `T` near `300 K` is `ρ·(1+α·(T-300 K))`.
+[Materials 22](#materials-22), table 1, p. 1133
+
+### αLAl constant
+
+Linear thermal expansion of aluminium
+
+Measured. Mean coefficient of linear expansion of the pure metal from `20` to `100 °C`,
+`23.8E-6 K⁻¹`, the usual form for engineering. The source gives no uncertainty:
+±1 %, the spread between the studies of aluminium compared by
+[Materials 26](#materials-26), is our estimate, taken as the bounds of a
+rectangular distribution (divided by √3). [Materials 26](#materials-26), table 3, p. 25
 
 ## Cu Metal constants
 
@@ -3634,13 +4432,86 @@ Metal
 Copper density
 
 Measured. Volumetric density of copper, the reference material for
-thermal and electrical conductivity in engineering. [Materials 12](#materials-12) [Materials 2](#materials-2)
+thermal and electrical conductivity in engineering.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12) [Materials 2](#materials-2)
 
 ### cpCu constant
 
 Specific heat of copper
 
-Measured. Specific heat of copper at `20°C`. [Materials 12](#materials-12) [Materials 2](#materials-2)
+Measured. Specific heat of copper at `20°C`.
+The source gives no uncertainty: the value is taken as exact to ± one unit of
+its last digit, a bound of a uniform distribution, whose standard uncertainty is
+that bound divided by √3.
+[Materials 12](#materials-12) [Materials 2](#materials-2)
+
+
+### ECu constant
+
+Young modulus of copper
+
+Measured. Average of the room-temperature measurements on annealed
+polycrystalline copper, `123.5 GPa`; its uncertainty is the standard error of
+that average, as given by the source: the spread from one specimen to another
+is larger. [Materials 20](#materials-20), table 10, p. 923
+
+### νCu constant
+
+Poisson ratio of copper
+
+Measured. Average for annealed polycrystalline copper at room temperature,
+`0.350`, with the standard error of that average. [Materials 20](#materials-20), table 10, p. 923
+
+### kCu constant
+
+Thermal conductivity of copper
+
+Measured. Recommended value for well-annealed, high-purity copper at
+`300 K`, `401 W/(m·K)`, given by the source to within ±2 % near room
+temperature: that bound is taken as a rectangular distribution, whose standard
+uncertainty is ±2 %/√3. Alloys conduct markedly less.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12), p. 332
+
+
+### ρCu constant
+
+Electrical resistivity of copper
+
+Measured. Recommended total resistivity of annealed copper of purity 99.999 %
+or higher at `300 K`, `1.725E-8 Ω·m` (`1.678E-8 Ω·m` at `293 K`), corrected
+for thermal expansion. The source gives it to within ±0.5 % from `250 K` to
+`350 K`: that bound is taken as a rectangular distribution, whose standard
+uncertainty is ±0.5 %/√3. Commercial annealed copper (the IACS standard) is
+slightly more resistive, `1.7241E-8 Ω·m` at `20 °C`. [Materials 23](#materials-23), table 2, p. 1161
+
+
+### αρCu constant
+
+Temperature coefficient of the electrical resistivity of copper
+
+Calculation. `α = (1/ρ)·dρ/dT` at `300 K`, `0.003919 K⁻¹`, from the slope at
+`300 K` of the parabola through the recommended resistivities at `250`, `300` and `350 K` of
+the source. Its standard uncertainty, `0.000043 K⁻¹` (1.1 %), propagates those of
+the three values, taken as independent: a prudent figure, since the errors of a
+compilation are rather correlated, which lowers the error of a slope. With it,
+the resistivity at a temperature `T` near `300 K` is `ρ·(1+α·(T-300 K))`.
+[Materials 23](#materials-23), table 2, p. 1161
+
+### αLCu constant
+
+Linear thermal expansion of copper
+
+Measured. Mean coefficient of linear expansion of the pure metal from `25` to `100 °C`,
+`16.8E-6 K⁻¹`, the usual form for engineering. The source gives no uncertainty:
+±1 %, the spread between the studies of aluminium compared by
+[Materials 26](#materials-26), is our estimate, taken as the bounds of a
+rectangular distribution (divided by √3). [Materials 26](#materials-26), table 3, p. 25
 
 ## Fe Metal constants
 
@@ -3651,15 +4522,202 @@ Metal
 Iron density (alpha phase)
 
 Measured (alpha phase, BCC). Volumetric density of iron in its alpha
-phase (body-centred cubic), stable below `912°C`. [Materials 12](#materials-12) [Materials 2](#materials-2)
+phase (body-centred cubic), stable below `912°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12) [Materials 2](#materials-2)
 
 ### cpFe constant
 
 Specific heat of iron (alpha phase, BCC)
 
 Measured (alpha phase). Specific heat of iron (alpha phase) at `20°C`.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
 [Materials 12](#materials-12) [Materials 2](#materials-2)
 
+
+
+### EFe constant
+
+Young modulus of iron
+
+Measured. Best value for polycrystalline iron, `205 GPa`; its uncertainty is
+the standard deviation given by the source, which includes the variations
+between specimens and methods: cold work lowers E, and annealed iron is nearer
+`212 GPa`. [Materials 21](#materials-21), table 8, p. 569
+
+### νFe constant
+
+Poisson ratio of iron
+
+Measured. Best value for polycrystalline iron, `0.282`, with the standard
+deviation given by the source, which includes irons and steels of various
+compositions. [Materials 21](#materials-21), table 17, p. 582
+
+### kFe constant
+
+Thermal conductivity of iron
+
+Measured. Recommended value for well-annealed, high-purity iron at
+`300 K`, `80.2 W/(m·K)`, given by the source to within ±3 % near room
+temperature: that bound is taken as a rectangular distribution, whose standard
+uncertainty is ±3 %/√3. Alloys conduct markedly less.
+The source gives no standard uncertainty: the uncertainty shown is our estimate
+of the spread between sources and samples, taken as the bound of a uniform
+distribution and divided by √3.
+[Materials 12](#materials-12), p. 354
+
+
+### ρFe constant
+
+Electrical resistivity of iron
+
+Measured. Recommended value for the NBS electrolytic iron reference material
+at `300 K`, `10.50E-8 Ω·m` for a residual resistivity ratio of 22.5 (`10.46E-8`
+to `10.56E-8 Ω·m` from the purest to the least pure specimens), corrected for
+thermal expansion. The source states its high-temperature data accurate to
+about 1 to 2 %: ±2 % is taken as the bounds of a rectangular distribution,
+whose standard uncertainty is ±2 %/√3. [Materials 24](#materials-24), table 4.1, p. 55
+
+
+
+### αρFe constant
+
+Temperature coefficient of the electrical resistivity of iron
+
+Calculation. `α = (1/ρ)·dρ/dT` at `300 K`, `0.005241 K⁻¹`, from the slope at
+`300 K` of the parabola through the recommended resistivities at `250`, `300` and `400 K` of
+the source. Its standard uncertainty, `0.000142 K⁻¹` (2.7 %), propagates those of
+the three values, taken as independent: a prudent figure, since the errors of a
+compilation are rather correlated, which lowers the error of a slope. With it,
+the resistivity at a temperature `T` near `300 K` is `ρ·(1+α·(T-300 K))`.
+[Materials 24](#materials-24), table 4.1, p. 55
+
+### αLFe constant
+
+Linear thermal expansion of iron
+
+Measured. Mean coefficient of linear expansion of the pure metal from `20` to `100 °C`,
+`12.2E-6 K⁻¹`, the usual form for engineering. The source gives no uncertainty:
+±1 %, the spread between the studies of aluminium compared by
+[Materials 26](#materials-26), is our estimate, taken as the bounds of a
+rectangular distribution (divided by √3). [Materials 26](#materials-26), table 3, p. 25
+
+## Al Alloy constants
+
+Aluminium alloy 6061, the most common general-purpose aluminium alloy for bars,
+tubes and profiles; 6061 is its standard designation (Aluminum Association).
+
+### EAlAlloy constant
+
+Young modulus of aluminium alloy 6061
+
+Typical value for rolled, drawn or extruded 6061, `68.3 GPa` (`9.9×10³ ksi`).
+The source gives a typical value for design, without uncertainty. Its
+uncertainty is our estimate of the spread between handbooks and between
+batches, ±2 % for the modulus and ±0.01 for the Poisson ratio, taken as
+the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 3.6.2.0, p. 3-269
+
+### νAlAlloy constant
+
+Poisson ratio of aluminium alloy 6061
+
+Typical value for 6061, `0.33`. The source gives a typical value for design, without uncertainty. Its
+uncertainty is our estimate of the spread between handbooks and between
+batches, ±2 % for the modulus and ±0.01 for the Poisson ratio, taken as
+the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 3.6.2.0, p. 3-269
+
+
+### ρvAlAlloy constant
+
+Density of aluminium alloy 6061
+
+Typical value, `2713 kg/m³` (`0.098 lb/in³`). The source gives a typical value without uncertainty: ±0.5 % is our
+estimate, taken as the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 3.6.2.0, p. 3-269
+
+### cpAlAlloy constant
+
+Specific heat of aluminium alloy 6061
+
+`900 J/(kg·K)` (`0.215 Btu/(lb·°F)`) at `21 °C`. Read on a figure of the source, which gives no uncertainty: ±3 %, for the
+reading and the spread between batches, is our estimate, taken as the bounds
+of a rectangular distribution (divided by √3). [Materials 25](#materials-25), figure 3.6.2.0, p. 3-273
+
+### kAlAlloy constant
+
+Thermal conductivity of aluminium alloy 6061
+
+`156 W/(m·K)` (`90 Btu/(h·ft·°F)`) for the T6 temper at `21 °C`, well below the
+`237 W/(m·K)` of pure aluminium. Read on a figure of the source, which gives no uncertainty: ±3 %, for the
+reading and the spread between batches, is our estimate, taken as the bounds
+of a rectangular distribution (divided by √3). [Materials 25](#materials-25), figure 3.6.2.0, p. 3-273
+
+### αLAlAlloy constant
+
+Linear thermal expansion of aluminium alloy 6061
+
+`22.7E-6 K⁻¹` (`12.6E-6 /°F`) near `21 °C`. Read on a figure of the source, which gives no uncertainty: ±3 %, for the
+reading and the spread between batches, is our estimate, taken as the bounds
+of a rectangular distribution (divided by √3). [Materials 25](#materials-25), figure 3.6.2.0, p. 3-273
+
+## Carbon Steel constants
+
+Carbon steel AISI 1025, a mild steel for sheet, tubing and bar; AISI 1025 is its
+standard designation (AISI-SAE), about 0.25 % carbon.
+
+### ESteel constant
+
+Young modulus of carbon steel
+
+Typical value for annealed or normalized AISI 1025 carbon steel, `200 GPa`
+(`29.0×10³ ksi`). The source gives a typical value for design, without uncertainty. Its
+uncertainty is our estimate of the spread between handbooks and between
+batches, ±2 % for the modulus and ±0.01 for the Poisson ratio, taken as
+the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 2.2.1.0(b), p. 2-8
+
+### νSteel constant
+
+Poisson ratio of carbon steel
+
+Typical value for AISI 1025 carbon steel, `0.32`. The source gives a typical value for design, without uncertainty. Its
+uncertainty is our estimate of the spread between handbooks and between
+batches, ±2 % for the modulus and ±0.01 for the Poisson ratio, taken as
+the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 2.2.1.0(b), p. 2-8
+
+
+### ρvSteel constant
+
+Density of carbon steel
+
+Typical value for AISI 1025, `7861 kg/m³` (`0.284 lb/in³`). The source gives a typical value without uncertainty: ±0.5 % is our
+estimate, taken as the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 2.2.1.0(b), p. 2-8
+
+### cpSteel constant
+
+Specific heat of carbon steel
+
+Mean value for AISI 1025 from `50` to `100 °C`, `486 J/(kg·K)`
+(`0.116 Btu/(lb·°F)`). The source gives a typical value without uncertainty: ±2 % is our estimate,
+taken as the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 2.2.1.0(b), p. 2-8
+
+### kSteel constant
+
+Thermal conductivity of carbon steel
+
+Value for AISI 1025 at `0 °C`, `51.9 W/(m·K)` (`30.0 Btu/(h·ft·°F)`). The source gives a typical value without uncertainty: ±2 % is our estimate,
+taken as the bounds of a rectangular distribution (divided by √3). [Materials 25](#materials-25), table 2.2.1.0(b), p. 2-8
+
+### αLSteel constant
+
+Linear thermal expansion of carbon steel
+
+Mean value for AISI 1025 from `21` to `66 °C`, `10.8E-6 K⁻¹` (`6.0E-6 /°F`).
+Read on a figure of the source, which gives no uncertainty: ±3 %, for the
+reading and the spread between batches, is our estimate, taken as the bounds
+of a rectangular distribution (divided by √3). [Materials 25](#materials-25), figure 2.2.1.0, p. 2-9
 
 ## Dates constants
 
@@ -3755,9 +4813,9 @@ Planck Collaboration (2020). "Planck 2018 results. VI. Cosmological parameters".
 
 Particle Data Group (2024). "Review of Particle Physics — Astrophysical Constants". Physical Review D, 110, 030001. DOI: 10.1103/PhysRevD.110.030001
 
-### Particle Data Group 2023
+### IAU 2015 Resolution B3
 
-Particle Data Group 2023 Prša, A., et al. (2016). "Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3". The Astronomical Journal, 152(2), 41. arXiv:1605.09788 — DOI: 10.3847/0004-6256/152/2/41
+Prša, A., et al. (2016). "Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3". The Astronomical Journal, 152(2), 41. arXiv:1605.09788 — DOI: 10.3847/0004-6256/152/2/41
 
 ### WGS-84
 
@@ -3775,7 +4833,7 @@ Tiesinga, E., et al. (2021). "CODATA recommended values of the fundamental physi
 
 ### Reference 6
 
-GRAVITY Collaboration (2021). "Mass distribution in the Galactic Center based on interferometric astrometry of multiple stellar orbits". Astronomy & Astrophysics, 647, A59. arXiv:2012.02169 — DOI: 10.1051/0004-6361/202040208
+GRAVITY Collaboration (2022). "The mass distribution in the Galactic Centre from interferometric astrometry of multiple stellar orbits". Astronomy & Astrophysics. arXiv:2112.07478 — DOI: 10.1051/0004-6361/202142465 — Mass and distance of Sgr A*, source for `M●SgrA*`, `D●SgrA*` and `R●SgrA*`.
 
 ### Reference 7
 
@@ -3795,7 +4853,7 @@ Posti, L., & Helmi, A. (2019). "Mass and shape of the Milky Way's dark matter ha
 
 ### Reference 13
 
-Yoon, J., et al. (2010). "A New View of Vega's Composition, Mass, and Age". The Astrophysical Journal, 708(1), 71–79. arXiv:0910.3124 — DOI: 10.1088/0004-637X/708/1/71
+Yoon, J., et al. (2010). "A New View of Vega's Composition, Mass, and Age". The Astrophysical Journal, 708(1), 71–79. DOI: 10.1088/0004-637X/708/1/71
 
 ### Reference 14
 
@@ -3824,6 +4882,42 @@ Watkins, L.L., Evans, N.W., & An, J.H. (2010). Monthly Notices of the Royal Astr
 ### Reference 36
 
 Zhang, X., Chen, B., Chen, P., Sun, J., & Tian, Z. (2024). Monthly Notices of the Royal Astronomical Society, 528, 2653. DOI: 10.1093/mnras/stae025 — Updated dynamical mass of the Andromeda galaxy, corroborating `MNGC224`.
+
+### Reference 37
+
+Jacobson, R.A., et al. JPL Solar System Dynamics — Planetary Satellite Physical Parameters, GM of the planets alone from the satellite ephemerides MAR097, JUP365, SAT441, URA111, NEP097 and PLU060. [Source](https://ssd.jpl.nasa.gov/sats/phys_par/) Accessed: October 2026.
+
+### Reference 38
+
+Kuhn, J.R., Bush, R., Emilio, M., & Scholl, I.F. (2012). "The Precise Solar Shape and Its Variability". Science, 337(6102), 1638–1640. DOI: 10.1126/science.1223231 — Equator-to-pole difference of the solar radius, 7.2 ± 0.5 mas, source for `Rp☉` and `f☉`.
+
+### Reference 39
+
+NASA Planetary Data System, Geosciences Node. Header records of the gravity fields JGMESS_160A (Konopliv et al. 2020, MESSENGER: GM☿ = 22031.86869 ± 0.00120 km³/s²) and SHGJ180U (Konopliv et al. 1999, Magellan: GM♀ = 324858.59208 ± 0.00638 km³/s²). [Source](https://pds-geosciences.wustl.edu/) Accessed: October 2026.
+
+### Reference 40
+
+Mankovich, C., Marley, M.S., Fortney, J.J., & Movshovitz, N. (2019). "Cassini Ring Seismology as a Probe of Saturn's Interior. I. Rigid Rotation". The Astrophysical Journal, 871(1), 1. arXiv:1805.10286 — DOI: 10.3847/1538-4357/aaf798 — Rotation period of Saturn's interior, source for `Prot♄`.
+
+### Reference 41
+
+Lamy, L., Prangé, R., Berthier, J., et al. (2025). "A new rotation period and longitude system for Uranus". Nature Astronomy, 9(5). DOI: 10.1038/s41550-025-02492-z — Source for `Prot⛢`.
+
+### Reference 42
+
+Warwick, J.W., et al. (1989). "Voyager Planetary Radio Astronomy at Neptune". Science, 246(4936), 1498–1501. DOI: 10.1126/science.246.4936.1498 — Radio rotation period of Neptune, 16.11 ± 0.05 h, source for `Prot♆`.
+
+### Reference 43
+
+Capitaine, N., Wallace, P.T., & Chapront, J. (2003). "Expressions for IAU 2000 precession quantities". Astronomy & Astrophysics, 412, 567–586. DOI: 10.1051/0004-6361:20031539 — Obliquity of the ecliptic at J2000, ε₀ = 84381.406″, adopted by IAU 2006 Resolution B1; source for `ϵ♁`.
+
+### Reference 44
+
+Petit, G., & Luzum, B. (eds.) (2010). IERS Conventions (2010). IERS Technical Note No. 36. Verlag des Bundesamts für Kartographie und Geodäsie, Frankfurt am Main. — Earth rotation angle, 1.00273781191135448 turns per UT1 day; source for `Prot♁` and `ωrot♁`.
+
+### Reference 45
+
+Wieczorek, M.A., Jolliff, B.L., Khan, A., et al. (2006). "The constitution and structure of the lunar interior". Reviews in Mineralogy and Geochemistry, 60(1), 221–364. DOI: 10.2138/rmg.2006.60.3 — Mean semi-major axis and eccentricity of the lunar orbit, source for `a☽` and `e☽`.
 
 ### Particle physics data
 
@@ -3868,7 +4962,7 @@ NASA JPL Solar System Dynamics — Horizons On-Line Ephemeris System. URL: https
 
 ### Reference 24
 
-Seidelmann, P.K., & Fukushima, T. (1992). "Why new time scales?" Astronomy & Astrophysics, 265(2), 833–838.
+McCarthy, D.D., & Seidelmann, P.K. (2009). Time: From Earth Rotation to Atomic Physics. Wiley-VCH, Weinheim. ISBN: 978-3-527-40780-4 — Julian, Gregorian and tropical years; the mean tropical year at J2000, 365.2421896698 days, follows the planetary theory of Laskar (1986), Astronomy & Astrophysics, 157, 59–70.
 
 ### Reference 25
 
@@ -3959,3 +5053,55 @@ Luke, K., Okawachi, Y., Lamont, M.R.E., Gaeta, A.L., & Lipson, M. (2015). "Broad
 ### Materials 19
 
 NIST Materials Measurement Laboratory (2024). Materials Properties Database. [Source](https://trc.nist.gov) — Accessed: March 2026
+
+### Materials 20
+
+Ledbetter, H.M., & Naimon, E.R. (1974). "Elastic Properties of Metals and Alloys. II. Copper". J. Phys. Chem. Ref. Data, 3(4), 897–935. DOI: 10.1063/1.3253150
+
+### Materials 21
+
+Ledbetter, H.M., & Reed, R.P. (1973). "Elastic Properties of Metals and Alloys, I. Iron, Nickel, and Iron-Nickel Alloys". J. Phys. Chem. Ref. Data, 2(3), 531–618. DOI: 10.1063/1.3253127
+
+### Materials 22
+
+Desai, P.D., James, H.M., & Ho, C.Y. (1984). "Electrical Resistivity of Aluminum and Manganese". J. Phys. Chem. Ref. Data, 13(4), 1131–1172. DOI: 10.1063/1.555725
+
+### Materials 23
+
+Matula, R.A. (1979). "Electrical resistivity of copper, gold, palladium, and silver". J. Phys. Chem. Ref. Data, 8(4), 1147–1298. DOI: 10.1063/1.555614
+
+### Materials 24
+
+Hust, J.G., & Lankford, A.B. (1984). "Update of Thermal Conductivity and Electrical Resistivity of Electrolytic Iron, Tungsten, and Stainless Steel". NBS Special Publication 260-90, National Bureau of Standards, Boulder. [Source](https://www.nist.gov/system/files/documents/2016/10/06/SP260-90.PDF)
+
+### Materials 25
+
+Department of Defense (2003). MIL-HDBK-5J, "Metallic Materials and Elements for Aerospace Vehicle Structures", 31 January 2003 (equivalent to MMPDS-01). [Source](https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/)
+
+### Materials 26
+
+Hidnert, P., & Souder, W. (1950). "Thermal Expansion of Solids". Circular of the National Bureau of Standards 486, Washington. [Source](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular486.pdf)
+
+### Materials 27
+
+IAPWS (2024). R11-24, "Revised Release on the Ionization Constant of H₂O". International Association for the Properties of Water and Steam, 29 June 2024. [Source](https://iapws.org/relguide/Ionization.html)
+
+### Materials 28
+
+Goldberg, R.N., Kishore, N., & Lennen, R.M. (2002). "Thermodynamic Quantities for the Ionization Reactions of Buffers". J. Phys. Chem. Ref. Data, 31(2), 231–370. DOI: 10.1063/1.1416902
+
+### Materials 29
+
+Maryott, A.A., & Buckley, F. (1953). Table of Dielectric Constants and Electric Dipole Moments of Substances in the Gaseous State. National Bureau of Standards Circular 537, Washington, D.C. [Source](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular537.pdf) — Table 2.2, recommended values of ε − 1 for the reference gases at 20 °C and 1 atm.
+
+### Materials 30
+
+Li, H.H. (1980). "Refractive index of silicon and germanium and its wavelength and temperature derivatives". Journal of Physical and Chemical Reference Data, 9(3), 561–658. DOI: 10.1063/1.555624 — Refractive index of silicon at 293 K, 3.4757 at 1.55 µm, source for `nSi`.
+
+### Materials 31
+
+IAPWS (2009). R10-06(2009), "Revised Release on the Equation of State 2006 for H₂O Ice Ih". International Association for the Properties of Water and Steam, Doorwerth, September 2009. [Source](https://iapws.org/documents/release/Ice-2009.download) — table 5, uncertainty of the melting enthalpy; table 6, enthalpy of ice at the normal pressure melting point, source for `KfH2O`.
+
+### Materials 32
+
+Lemmon, E.W., Bell, I.H., Huber, M.L., & McLinden, M.O. "Thermophysical Properties of Fluid Systems". NIST Chemistry WebBook, NIST Standard Reference Database 69, computed from the IAPWS-95 formulation of Wagner & Pruss (2002). [Source](https://webbook.nist.gov/chemistry/fluid/) — saturation properties of water around 373.12 K, and liquid water at 273.16 K and 101.325 kPa, sources for `KbH2O` and `KfH2O`.

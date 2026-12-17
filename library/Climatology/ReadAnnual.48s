@@ -1,0 +1,16 @@
+«
+@@ ReadAnnual — reads a file of annual means of the NOAA Global
+@@ Monitoring Laboratory, such as co2_annmean_mlo.csv, into a series for
+@@ YearValue, YearGrowth, YearSpan and ExcessFit.
+@@ Level 1: the name of the CSV file, in the data directory. Its rows are
+@@ year,mean,unc. The lines of comments at the top of the file of the
+@@ NOAA, which begin with #, must be deleted first; the line of titles
+@@ may stay.
+@@ Returns the array of the rows [ year mean σ ].
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  Rcl
+  If Dup 1 Get 1 Get TypeName Dup "integer" ≠ Swap "decimal" ≠ And Then
+    Tail
+  End
+»

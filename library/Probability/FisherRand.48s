@@ -1,7 +1,13 @@
 «
   @ ------------------------------------------------------------
   @  FisherRand
-  @  Random draw by inversion: a uniform variate, then FisherQ.
+  @  Random draw by rejection. If B follows the Beta law of shapes
+  @  a = dfn/2 and b = dfd/2, then (dfd/dfn)·B/(1-B) follows the Fisher
+  @  law. B is drawn as in BetaRand, by algorithm BA of R. C. H. Cheng,
+  @  "Generating beta variates with nonintegral shape parameters",
+  @  Communications of the ACM 21 (4), 1978: it gives W with
+  @  B = W/(b+W), so that the draw is W/a. No inversion of the
+  @  distribution function.
   @  Stack: dfn, dfd
   @  Author & design           : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
@@ -9,5 +15,29 @@
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 2 == THEN Explode Drop ELSE IF DUP Size 3 == THEN Explode Drop Drop ELSE "FisherRand: needs 2 arguments" DoError END END END
-  → dfnv dfdv « dfnv dfdv rand ⓁFisherQ dfnv dfdv 2 →List Drop »
+  → dfnv dfdv «
+    dfnv →Num 2 / dfdv →Num 2 /
+    → bfa bfb «
+      bfa bfb +
+      IF bfa bfb MIN 1 ≤
+      THEN bfa INV bfb INV MAX
+      ELSE bfa bfb + 2 - 2 bfa * bfb * bfa - bfb - / √
+      END
+      → bfal bfbe «
+        bfa bfbe INV + 4. LN 0 0 0
+        → bfga bfln bfu bfv bfw «
+          DO
+            rand 'bfu' STO
+            bfu 1 bfu - / LN bfbe * 'bfv' STO
+            bfv EXP bfa * 'bfw' STO
+          UNTIL
+            bfal bfb bfw + / LN bfal * bfga bfv * + bfln -
+            bfu SQ rand * LN ≥
+          END
+          bfw bfa /
+        »
+      »
+    »
+    dfnv dfdv 2 →List Drop
+  »
 »

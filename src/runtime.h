@@ -252,8 +252,10 @@ struct runtime
     // ------------------------------------------------------------------------
     //   Check if the object is valid
     // ------------------------------------------------------------------------
+    //   The address is compared as unsigned: on Android, heap pointers carry
+    //   a tag in their top byte, which makes them negative as signed values
     {
-        return !(intptr_t(obj) <= 0x1000 ||
+        return !(uintptr_t(obj) <= 0x1000 ||
                  (obj >= Temporaries && obj <= object_p(HighMem)));
     }
 

@@ -2,11 +2,29 @@
   @ ------------------------------------------------------------
   @  NegBinomCDFc
   @  Upper tail at X.
+  @  The terms are summed from the first one, each coming from the one
+  @  before by a ratio: no factorial, and no large number.
   @  Author & design          : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 3; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 3 ≠ THEN "NegBinomCDFc: needs 3 arguments" DoError END Explode Drop END
-  → rsv pv Xv « rsv 0 + pv 0 + Xv 0 + → rs p X « '1-(IFTE(X<0;0;IFTE(X>rs*(1-p)/p+40*√(rs*(1-p))/p;1;Σ(Jx;0;IP(X);COMB(Jx+rs-1;Jx)*(p^rs)*((1-p)^Jx)))))' →Num rsv pv Xv 3 →List Drop » »
+  → rsv pv Xv « rsv 0 + pv 0 + Xv 0 + → rs p X «
+    CASE
+      X 0 < THEN 0 END
+      'X>rs*(1-p)/p+40*√(rs*(1-p))/p' EVAL THEN 1 END
+      'p^rs' →Num '1-p' →Num 0 X IP
+      → nct ncr nck ncn « nct
+        → ncc «
+          WHILE nck ncn < REPEAT
+            'nct*ncr*(nck+rs)/(nck+1)' →Num 'nct' STO
+            'nck+1' EVAL 'nck' STO
+            'ncc+nct' EVAL 'ncc' STO
+          END
+          ncc
+        »
+      »
+    END
+    1 SWAP - rsv pv Xv 3 →List Drop » »
 »

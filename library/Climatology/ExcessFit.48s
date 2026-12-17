@@ -1,0 +1,85 @@
+«
+@@ ExcessFit — the exponential growth of the excess of a series of annual
+@@ means over a base value: for carbon dioxide, the excess over the
+@@ abundance of 1750, which human activities have added.
+@@ Level 2: the series, as for YearValue: an array of rows
+@@ [ year value σ ] such as MaunaLoaCO2, or the name of a CSV file of
+@@ annual means of the NOAA in the data directory.
+@@ Level 1: the base value, 278.3 for the ppm of CO2 of 1750; 0 fits the
+@@ series itself.
+@@ A straight line is fitted by least squares to the logarithm of the
+@@ excess against the year. Its slope is the growth rate; its standard
+@@ uncertainty comes from the scatter of the points about the line, with
+@@ N − 2 degrees of freedom.
+@@ Returns the growth rate, in percent per year, and the doubling time
+@@ of the excess, in years, both with their standard uncertainty, tagged.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  → efser efbase
+  «
+    efser
+    If Dup TypeName "text" == Then ⓁReadAnnual End
+    → eftab
+    «
+      eftab Size 1 Get
+      → efn
+      «
+        If efn 3 < Then
+          "ExcessFit: the series must have three years or more" DoError
+        End
+        @ The means of the years and of the logarithms of the excess
+        0 0
+        → efsx efsy
+        «
+          1 efn For efk
+            eftab efk Get
+            → efrow
+            «
+              If efrow 2 Get efbase ≤ Then
+                "ExcessFit: a value is not above the base" DoError
+              End
+              efsx efrow 1 Get + 'efsx' Sto
+              efsy efrow 2 Get efbase - LN + 'efsy' Sto
+            »
+          Next
+          efsx efn / efsy efn /
+        »
+        → efxm efym
+        «
+          @ The sums of squares about the means
+          0 0 0
+          → efsxx efsxy efsyy
+          «
+            1 efn For efk
+              eftab efk Get
+              → efrow
+              «
+                efrow 1 Get efxm -
+                efrow 2 Get efbase - LN efym -
+                → efdx efdy
+                «
+                  efsxx efdx efdx * + 'efsxx' Sto
+                  efsxy efdx efdy * + 'efsxy' Sto
+                  efsyy efdy efdy * + 'efsyy' Sto
+                »
+              »
+            Next
+            @ The slope, then its standard uncertainty from the residual
+            efsxy efsxx /
+            → efslo
+            «
+              efslo
+              efsyy efslo efsxy * - 0 Max efn 2 - / efsxx / √
+              →σRange
+            »
+          »
+        »
+        → efrate
+        «
+          efrate 100 * "Rate" →Tag
+          2 LN efrate / 1_yr * "Doubling" →Tag
+        »
+      »
+    »
+  »
+»

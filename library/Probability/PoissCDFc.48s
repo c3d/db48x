@@ -2,11 +2,29 @@
   @ ------------------------------------------------------------
   @  PoissCDFc
   @  Upper tail at X.
+  @  The terms are summed from the first one, each coming from the one
+  @  before by a ratio: no factorial, and no large number.
   @  Author & design          : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 2; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 2 ≠ THEN "PoissCDFc: needs 2 arguments" DoError END Explode Drop END
-  → λv Xv « λv 0 + Xv 0 + → λ X « '1-(IFTE(X<0;0;IFTE(X>λ+40*√(λ);1;Σ(Jx;0;IP(X);(λ^Jx)*EXP(-λ)/Jx!))))' →Num λv Xv 2 →List Drop » »
+  → λv Xv « λv 0 + Xv 0 + → λ X «
+    CASE
+      X 0 < THEN 0 END
+      'X>λ+40*√(λ)' EVAL THEN 1 END
+      'EXP(-λ)' →Num 0 X IP
+      → pct pck pcn « pct
+        → pcc «
+          WHILE pck pcn < REPEAT
+            'pct*λ/(pck+1)' →Num 'pct' STO
+            'pck+1' EVAL 'pck' STO
+            'pcc+pct' EVAL 'pcc' STO
+          END
+          pcc
+        »
+      »
+    END
+    1 SWAP - λv Xv 2 →List Drop » »
 »

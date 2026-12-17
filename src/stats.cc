@@ -322,11 +322,68 @@ COMMAND_BODY(AddData)
         else if (value->is_real() || value->is_complex())
         {
             value = array::wrap(value);
+            if (!value)
+                return ERROR;   // Out of memory
         }
         else
         {
             rt.type_error();
             return ERROR;
+        }
+
+        // Frequent case: ΣData is an array in the current directory.
+        // Append the row in place, checking only the first row, so that
+        // the time taken does not grow with the data already there.
+        if (directory *dir = rt.variables(0))
+        {
+            object_p name = StatsData::Access::name();
+            if (object_p existing = dir->recall(name))
+            {
+                if (array_p data = existing->as<array>())
+                {
+                    size_t   dsize = 0;
+                    object_p first = data->objects(&dsize);
+                    size_t   dcols = 0;
+                    bool     valid = true;
+                    if (dsize)
+                    {
+                        if (array_p ra = first->as<array>())
+                        {
+                            for (object_p item : *ra)
+                            {
+                                dcols++;
+                                if (!item->is_real() && !item->is_complex())
+                                    valid = false;
+                            }
+                        }
+                        else
+                        {
+                            dcols = 1;
+                            valid = first->is_real() || first->is_complex();
+                        }
+                    }
+                    if (!valid || (dsize && dcols != columns))
+                    {
+                        rt.invalid_stats_data_error();
+                        return ERROR;
+                    }
+
+                    // The data can now fill all the memory: keep enough of
+                    // it free to report the error and to clear the data
+                    const size_t reserve = 2048;
+                    object_g     row     = value;
+                    size_t       need    = row->size() + reserve;
+                    if (rt.available(need) < need)
+                        return ERROR;   // Out of memory
+                    if (dir->append(name, row))
+                    {
+                        rt.drop();
+                        return OK;
+                    }
+                    if (rt.error())
+                        return ERROR;
+                }
+            }
         }
 
         StatsData::Access stats;
@@ -1393,19 +1450,30 @@ bool StatsAccess::frequency_bins(array_r     data,
         if (!value)
             continue;
 
-        // Determine which bin this value falls into
+        // Determine which bin this value falls into. A value far above the
+        // last bin is an outlier like any other: compare its bin number
+        // before converting it to an integer, which fails beyond 2^31.
         algebraic_g bin = (value - xmin) / xwidth;
         if (!bin)
             return false;
-        int ibin = bin->is_negative(true) ? -1 : bin->as_int32(0, true);
+        int ibin = -1;
+        if (!bin->is_negative(true))
+        {
+            algebraic_g above = bin >= nb;
+            if (!above)
+                return false;
+            ibin = above->as_truth(false) ? int(count)
+                                          : bin->as_int32(0, true);
+        }
         if (rt.error())
             return false;
 
-        // Check if we are in outliers
+        // Check if we are in outliers. The count of values below the range
+        // is the deepest on the stack, so that the result is [ nlow nhigh ]
         if (ibin >= int(count))
-            ibin = count + 1;
-        else if (ibin < 0)
             ibin = count;
+        else if (ibin < 0)
+            ibin = count + 1;
         else
             ibin = count + ~ibin;
 
@@ -1937,6 +2005,34 @@ static void random_init()
             random_seed(seed);
         }
     }
+}
+
+
+ularge random_stream_base()
+// ----------------------------------------------------------------------------
+//   Return the seed of the generator, from which streams are derived
+// ----------------------------------------------------------------------------
+{
+    random_init();
+    return acorn && acorn_order ? acorn[0]->value<ularge>() : 0;
+}
+
+
+void random_stream(ularge base, uint index)
+// ----------------------------------------------------------------------------
+//   Reseed the generator for the stream with the given index
+// ----------------------------------------------------------------------------
+//   ParallelEval gives a stream to each of its instances, so that they do not
+//   all draw the same numbers. The seed of a stream is derived from the seed
+//   the generator had by the SplitMix64 finalizer: a given seed then gives
+//   the same results again, and two streams have unrelated seeds.
+{
+    random_init();
+    ularge z = base + (ularge(index) + 1) * 0x9E3779B97F4A7C15ULL;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    random_seed(z);
 }
 
 

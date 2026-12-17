@@ -57,11 +57,17 @@ uintptr_t ui_lcd_buffer()
 #include <QBitmap>
 #include <QGraphicsPixmapItem>
 #include <QTimer>
+#include <atomic>
 
 SimScreen *SimScreen::theScreen = nullptr;
 
 // A copy of the LCD buffer
 pixword lcd_copy[sizeof(lcd_buffer) / sizeof(*lcd_buffer)];
+
+// Request to paint all pixels on the next update, whatever lcd_copy holds.
+// It is set from the user interface thread, and taken by updatePixmap()
+// on the RPL thread, which is the only one that compares the two buffers.
+static std::atomic<bool> redraw_all(false);
 
 RECORDER(sim_help, 32, "Simulator help LCD pixmap sync");
 
@@ -150,8 +156,7 @@ void SimScreen::setPixmapGeometry(int totalWidth, int xOffset)
         centerOn(qreal(pixmapWidth) / 2, qreal(screen_height) / 2);
 
         // Force redraw of all LCD content
-        for (size_t i = 0; i < sizeof(lcd_copy) / sizeof(*lcd_copy); i++)
-            lcd_copy[i] = ~lcd_buffer[i];
+        invalidate();
     }
 }
 
@@ -188,12 +193,16 @@ void SimScreen::updatePixmap()
     uint    drawn   = 0;
     uint    skipped = 0;
     uint    help_y  = 0;
+    bool    all     = redraw_all.exchange(false);
     for (int y = 0; y < SIM_LCD_H; y++)
     {
         for (int xw = 0; xw < SIM_LCD_SCANLINE*color::BPP/32; xw++)
         {
             unsigned woffs = y * (SIM_LCD_SCANLINE*color::BPP/32) + xw;
-            if (uint32_t diffs = lcd_copy[woffs] ^ lcd_buffer[woffs])
+            uint32_t diffs = lcd_copy[woffs] ^ lcd_buffer[woffs];
+            if (all)
+                diffs = ~0U;
+            if (diffs)
             {
                 for (int bit = 0; bit < 32; bit += color::BPP)
                 {
@@ -255,8 +264,11 @@ void SimScreen::invalidate()
 // ----------------------------------------------------------------------------
 //   Force all pixels to be redrawn on the next updatePixmap() call
 // ----------------------------------------------------------------------------
+//   This is called from the user interface thread while the RPL thread may be
+//   drawing. Storing the inverse of the LCD buffer in lcd_copy from here is
+//   not enough: a pixel that the RPL thread inverts before the next update
+//   then compares as unchanged, and keeps its old value on the screen.
 {
-    for (size_t i = 0; i < sizeof(lcd_copy) / sizeof(*lcd_copy); i++)
-        lcd_copy[i] = ~lcd_buffer[i];
+    redraw_all = true;
 }
 #endif // WASM

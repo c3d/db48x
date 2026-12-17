@@ -164,6 +164,7 @@ struct Unimplemented : command
 
 // Various global commands
 COMMAND_DECLARE(Eval,1);                // Evaluate an object
+COMMAND_DECLARE(ParallelEval,2);        // Evaluate in several instances
 COMMAND_DECLARE(Run, 0);                // Resume execution or evaluate
 COMMAND_DECLARE(Compile,1);             // Compile and evaluate a text
 COMMAND_DECLARE(Explode,1);             // Explode an object (aka Obj→)

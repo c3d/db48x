@@ -1,0 +1,34 @@
+«
+@@ YearValue — the value of one year in a series of annual means, with
+@@ its standard uncertainty.
+@@ Level 2: the series, as an array of rows [ year value σ ] with one row
+@@ per year, such as MaunaLoaCO2, or the name of a CSV file of annual means
+@@ of the NOAA Global Monitoring Laboratory in the data directory.
+@@ Level 1: the year.
+@@ Returns the value of that year as value±σu.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+  → yvser yvyr
+  «
+    yvser
+    If Dup TypeName "text" == Then ⓁReadAnnual End
+    → yvtab
+    «
+      yvyr yvtab 1 Get 1 Get - 1 +
+      → yvk
+      «
+        If yvk 1 < yvk yvtab Size 1 Get > Or yvk FP 0 ≠ Or Then
+          "YearValue: no such year in the series" DoError
+        End
+        yvtab yvk Get
+        → yvrow
+        «
+          If yvrow 1 Get yvyr ≠ Then
+            "YearValue: the series must have one row per year" DoError
+          End
+          yvrow 2 Get yvrow 3 Get →σRange
+        »
+      »
+    »
+  »
+»

@@ -1,0 +1,80 @@
+«
+@@ ============================================================
+@@ VisuFxjxi — travel in the graph of a function of several
+@@ variables along one of them, the others being held: Visuf for
+@@ F(x1, …, xn).
+@@
+@@ Input:  'F' Xn … X2 X1, as for ΔRFxjxi and ExmnFxjxi: F written
+@@         with x1 … xn, then one value for each variable. The one
+@@         value that is an interval, in any of its four forms,
+@@         names the free variable; the others are numbers, at which
+@@         their variables are held.
+@@         A list of key positions in level 1 is played first, as
+@@         for Visuf.
+@@ Output: that of Visuf, { x y }, x being the free variable; and
+@@         the travel, if keys were recorded, which Visuf and Anim
+@@         play again as it is.
+@@ The keys and the menu are those of Visuf.
+@@ Author & design          : Jean Wilson
+@@ Co-authors & programming  : Claude & Claude Code (Anthropic)
+@@ ============================================================
+  @ A list in level 1 is the list of keys
+  { }
+  If Depth 2 ≥ Then If Over TypeName "list" == Then Drop End End
+  → wks
+  «
+    @ Find F: the first expression down the stack
+    0
+    Depth 1 - 1 Swap For j
+      If Dup 0 == Then
+        If j 1 + Pick TypeName "expression" == Then Drop j End
+      End
+    Next
+    If Dup 1 ≤ Then "VisuFxjxi: an expression F, then its values" DoError End
+    1 -
+    → nv
+    «
+      nv →List Swap
+      → vls fx
+      «
+        @ What replaces each variable: its number, or x for the free one
+        { } 0 0
+        → wsb wni wiv
+        «
+          'fx' Rcl XVars
+          → lnm
+          «
+            1 lnm Size For kk
+              lnm kk Get Dup →Text
+              → ev etx
+              «
+                1 nv For j
+                  If etx "x" j →Text + == etx "'x" j →Text + "'" + == Or Then
+                    vls nv j - 1 + Get
+                    → xv
+                    «
+                      'xv' Rcl TypeName
+                      → tn
+                      «
+                        If tn "range" == tn "drange" == Or tn "prange" == Or tn "uncertain" == Or Then
+                          wni 1 + 'wni' Store 'xv' Rcl 'wiv' Store
+                          wsb 'ev' Rcl 1 →List + { x } + 'wsb' Store
+                        Else
+                          wsb 'ev' Rcl 1 →List + 'xv' Rcl →Num 1 →List + 'wsb' Store
+                        End
+                      »
+                    »
+                  End
+                Next
+              »
+            Next
+          »
+          If wni 1 ≠ Then "VisuFxjxi: one value must be an interval, and only one" DoError End
+          'fx' Rcl wsb Where 'wiv' Rcl
+          If wks Size 0 > Then wks End
+          ⓁVisuf
+        »
+      »
+    »
+  »
+»

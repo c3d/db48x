@@ -2,11 +2,28 @@
   @ ------------------------------------------------------------
   @  GeomQ
   @  Discrete quantile, support starting at 1. Stack: p0, p.
-  @  Author & design          : Jean Wilson
+  @  The quantile is the smallest k such that 1-(1-p0)^k >= p, which
+  @  is the ceiling of ln(1-p)/ln(1-p0). That value is then checked
+  @  against the distribution function, one step down and one step up,
+  @  because of the rounding when p is exactly a value of the function.
+  @  p = 1 gives the k beyond which a probability of 1E-10 remains.
+  @  Author & design           : Jean Wilson
   @  Co-authors & programming  : Claude & Claude Code (Anthropic)
   @  Arguments may be given loose or bundled in a list of 2; that list is
   @  what LastArguments reports, and its length is checked before use.
   @ ------------------------------------------------------------
   IF DUP TypeName "list" == THEN IF DUP Size 2 ≠ THEN "GeomQ: needs 2 arguments" DoError END Explode Drop END
-  → p0 p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE 1 0 → k c « WHILE 'c<p AND k≤1+LN(0.0000000001)/LN(1-p0)' EVAL REPEAT 'c+p0*((1-p0)^(k-1))' EVAL 'c' STO 'k+1' EVAL 'k' STO END 'IFTE(k≤1;1;k-1)' EVAL R→I » END p0 p 2 →List Drop »
+  → p0 p « IF 'p<0 OR p>1' EVAL THEN Ⓒ? ELSE
+    CASE
+      p 0 ≤ THEN 1 END
+      p0 1 ≥ THEN 1 END
+      p 1 ≥ THEN '1+LN(0.0000000001)/LN(1-p0)' →Num IP 1 MAX R→I END
+      'LN(1-p)/LN(1-p0)' →Num CEIL 1 MAX
+      → gqk «
+        WHILE 'gqk>1 AND 1-(1-p0)^(gqk-1)≥p' EVAL REPEAT 'gqk-1' EVAL 'gqk' STO END
+        WHILE '1-(1-p0)^gqk<p' EVAL REPEAT 'gqk+1' EVAL 'gqk' STO END
+        gqk R→I
+      »
+    END
+  END p0 p 2 →List Drop »
 »

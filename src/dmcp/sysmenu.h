@@ -90,6 +90,7 @@ void                  refresh_dirty();
 void                  redraw_lcd(bool force);
 void                  set_timer(uint timerid, uint period);
 #if SIMULATOR
+void                  save_system_state_on_request(bool idle);
 bool                  process_test_key(int key);
 void                  process_test_commands();
 extern int            last_key;

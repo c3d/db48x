@@ -891,6 +891,23 @@ INSERT_BODY(inv)
 }
 
 
+static bool is_range_value(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Check if x is a range, or a unit object with a range as its value
+// ----------------------------------------------------------------------------
+//   In a product like x*x, the two factors are seen as independent quantities,
+//   which is wrong for the square of a single range or uncertain number.
+//   A unit object holding a range is not itself a range, but the same applies.
+{
+    if (x->is_range())
+        return true;
+    if (unit_p u = unit::get(+x))
+        if (algebraic_p value = u->value())
+            return value->is_range();
+    return false;
+}
+
+
 FUNCTION_BODY(sq)
 // ----------------------------------------------------------------------------
 //   Square is implemented using a multiplication
@@ -900,7 +917,7 @@ FUNCTION_BODY(sq)
         return nullptr;
     if (x->is_symbolic())
         return symbolic(ID_sq, x);
-    if (x->is_range())
+    if (is_range_value(x))
         return pow(x, 2);
     return x*x;
 }
@@ -925,7 +942,7 @@ FUNCTION_BODY(cubed)
         return nullptr;
     if (x->is_symbolic())
         return symbolic(ID_cubed, x);
-    if (x->is_range())
+    if (is_range_value(x))
         return pow(x, 3);
     return x*x*x;
 }
