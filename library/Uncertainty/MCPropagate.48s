@@ -20,10 +20,12 @@
 @@         when the result is stable to two significant digits of
 @@         the uncertainty, after at most 20 000 draws or one minute.
 @@ Output: the number of draws used, tagged "N";
-@@         the 95 % coverage interval (normal approximation,
-@@         mean ± 1.96 σ), tagged "95%";
+@@         the 95 % coverage interval, probabilistically symmetric
+@@         (2.5 % of the draws on each side), tagged "95%";
 @@         the mean and standard deviation of the draws, Y±σu.
 @@ The mean and variance are computed by Welford's online algorithm.
+@@ For the interval, only the draws that can be its ends are kept:
+@@ 2.5 % of them at each end, so about 5 % of the draws in memory.
 @@ Correlations: none, unless a global variable ρij holds one
 @@ coefficient for all the pairs or the full correlation matrix, in
 @@ the order of Vals, as for σRFxjxi. Normal inputs are then
@@ -265,7 +267,12 @@
           0 0 0 0  0 0 0 0  0 0
           y0 If Dup TypeName "unit" == Then UVal End
           Ticks
-          → yu pg nn ymn sdv done s1 s2 s3 s4 wmn wm2 yrf tk0
+          @ The smallest and the largest draws, sorted, and how many to keep
+          @ at each end for the largest number of draws that can be made
+          { }
+          If ndr 0 > Then ndr nin / Ceil Else 20000 nin 500 * / Ceil 500 * End
+          nin * 0.025 * 0.5 + IP 1 +
+          → yu pg nn ymn sdv done s1 s2 s3 s4 wmn wm2 yrf tk0 kpt kpn
           «
             @ When asked for, the count of draws is shown while drawing, with
             @ the mean, the standard deviation and the interval reached so far
@@ -279,7 +286,8 @@
             Do
               If nin 1 > Then
                 @ Several instances: each one makes the same number of draws,
-                @ with its own random stream, and returns its four sums. An
+                @ with its own random stream, and returns its four sums and
+                @ the draws that can be among the smallest or the largest. An
                 @ instance cannot change the variables of this program.
                 @ All the draws at once below 1 000 draws; a tenth of them at
                 @ a time from there, so that the count shown moves
@@ -287,32 +295,44 @@
                   ndr nn - nin / Ceil
                   If ndr 1000 ≥ Then ndr nin / Ceil 10 / Ceil Min End
                 Else 500 End
-                → nb
+                kpt Size kpn 2 * ==
+                If Dup Then kpt kpn Get kpt kpn 1 + Get Else 0 0 End
+                → nb kfl klo khi
                 «
                   «
-                    0 0 0 0
-                    → q1 q2 q3 q4
+                    0 0 0 0 0
+                    → q1 q2 q3 q4 q5
                     «
                       1 nb Start
                         prm List→ Drop 'mdl' Rcl vn yu 1 pg
+                        Dup
+                        If kfl Not Over klo < Or Over khi > Or Then
+                          1 'q5' Store+
+                        Else Drop End
                         yrf -
                         Dup 'q1' Store+
                         Dup Sq 'q2' Store+
                         Dup Dup Sq * 'q3' Store+
                         Sq Sq 'q4' Store+
                       Next
-                      q1 q2 q3 q4 4 →List
+                      q5 →List q1 q2 q3 q4 5 →List
                     »
                   »
                   nin ParallelEval
+                  kpt
                   1 nin For iq
-                    Dup iq Get
-                    Dup 1 Get 's1' Store+
-                    Dup 2 Get 's2' Store+
-                    Dup 3 Get 's3' Store+
-                    4 Get 's4' Store+
+                    Over iq Get
+                    Dup 2 Get 's1' Store+
+                    Dup 3 Get 's2' Store+
+                    Dup 4 Get 's3' Store+
+                    Dup 5 Get 's4' Store+
+                    1 Get +
                   Next
-                  Drop
+                  Swap Drop Sort
+                  If Dup Size kpn 2 * > Then
+                    Dup 1 kpn Sub Swap Dup Size Dup kpn - 1 + Swap Sub +
+                  End
+                  'kpt' Store
                   nb nin * 'nn' Store+
                 »
                 @ Mean and standard deviation from the sums, taken around yrf
@@ -327,6 +347,7 @@
                   @ Welford online mean/variance and running sums for kurtosis
                   1 nb For i
                     prm List→ Drop 'mdl' Rcl vn yu 1 pg
+                    Dup
                     nn 1 + 'nn' Store
                     Dup wmn -
                     Dup nn / wmn + 'wmn' Store
@@ -336,6 +357,17 @@
                     Dup Sq 's2' Store+
                     Dup Dup Sq * 's3' Store+
                     Sq Sq 's4' Store+
+                    @ Every 100 draws, those on the stack join the kept ones,
+                    @ and only the smallest and the largest are kept
+                    i 100 Mod
+                    If Dup 0 == i nb == Or Then
+                      If Dup 0 == Then Drop 100 End
+                      →List kpt + Sort
+                      If Dup Size kpn 2 * > Then
+                        Dup 1 kpn Sub Swap Dup Size Dup kpn - 1 + Swap Sub +
+                      End
+                      'kpt' Store
+                    Else Drop End
                   Next
                 »
                 wmn 'ymn' Store
@@ -358,7 +390,8 @@
                 →σRange
                 If yu TypeName "unit" == Then yu →Unit End
                 →Text "        " + 2 Disp
-                ymn 1.96 sdv * - ymn 1.96 sdv * +
+                kpt nn 0.025 * 0.5 + IP 1 Max Get
+                kpt Dup Size nn - nn 0.975 * 0.5 + IP nn Min + Get
                 If sdv 0 > Then sdv -2 Rnd Swap Over StdRnd UnRot StdRnd Swap End
                 If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
                 If Dup Dup IP == Over Abs 1E9 < And Then R→I End Swap
@@ -389,8 +422,10 @@
             Until done End
 
             nn "N" →Tag
-            @ 95 % coverage interval: normal approximation from Welford mean/sdv
-            ymn 1.96 sdv * - ymn 1.96 sdv * + →Range
+            @ 95 % coverage interval, 2.5 % of the draws on each side: the rank
+            @ of its upper end is counted from the end of the kept draws
+            kpt nn 0.025 * 0.5 + IP 1 Max Get
+            kpt Dup Size nn - nn 0.975 * 0.5 + IP nn Min + Get →Range
             If yu TypeName "unit" == Then yu →Unit End
             "95%" →Tag
             ymn sdv →σRange
