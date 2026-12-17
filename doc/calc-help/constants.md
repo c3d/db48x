@@ -405,16 +405,18 @@ Unified atomic mass unit.
 A unit of mass defined as one twelfth of the mass of an unbound neutral atom of
 carbon-12 in its nuclear and electronic ground state and at rest. It is a non-SI
 unit accepted for use with SI. It is identical to the
-[Dalton](#dalton constant). [CODATA](#codata)
+[Dalton](#dalton constant). Its value is calculated from the measured constants
+`α`, `R∞` and `Are` as `u=2·h·R∞/(α²·c·Are)`, so that it follows any update of
+these measurements, and so does its uncertainty. [CODATA](#codata)
 
 ### uc² constant
 
 Energy equivalent of the atomic mass unit. This is the energy equivalent of
 one atomic mass unit (u) according to Einstein's mass-energy equivalence
-E = mc². The value is calculated exactly as `u·c²` where c is the speed of
-light. This constant is useful for converting between mass units and energy
-units in nuclear and particle physics, with a value of approximately
-1.492×10⁻¹⁰ J or about 931.5 MeV. [CODATA](#codata)
+E = mc². The value is calculated as `u·c²` where c is the speed of light, and
+its relative uncertainty is the one of `u`. This constant
+is useful for converting between mass units and energy units in nuclear and
+particle physics, with a value of approximately 1.492×10⁻¹⁰ J or about 931.5 MeV. [CODATA](#codata)
 
 ### me constant
 
@@ -428,13 +430,14 @@ calculated with the fine structure constant `α` and the Rysberg constant `R∞`
 
 ### mn constant
 
-Neutron mass measurement. Its value is determined experimentally by mass
-spectrometry. [CODATA](#codata)
+Neutron mass. Its value is calculated as `mn=Ar(n)·u` from the measured neutron
+relative atomic mass [Arn](#arn-constant). [CODATA](#codata)
 
 ### mp constant
 
-Proton mass measurement which is the hydrogen H-1 nucleus. Its value is
-determined by particle drag race experiments. [CODATA](#codata)
+Mass of the proton, which is the hydrogen H-1 nucleus. Its value is calculated
+as `mp=Ar(p)·u` from the measured proton relative atomic mass
+[Arp](#arp-constant). [CODATA](#codata)
 
 ### mH constant
 
@@ -476,14 +479,18 @@ Its mass is measured by spectrometry. [CODATA](#codata)
 Mass of the muon which is an unstable elementary particle similar
 to the electron (both are classified as leptons), with an electric
 charge of `−qe` and spin -1/2, but with a much greater mass. Its mass
-is evaluated from energy conservation budget in pair creation reaction. [CODATA](#codata)
+is evaluated from energy conservation budget in pair creation reaction.
+The value in kilograms is calculated as `mμ=Arμ·u` from the relative mass
+[Arμ](#arμ-constant). [CODATA](#codata)
 
 ### mτ constant
 
 Mass of the tau which is an elementary particle similar to the
 electron (both are classidief as leptons), with an electric charge
 of `−qe` and spin -1/2, but it is heaviest of leptons. Its mass is
-evaluated from energy conservation budget in pair creation reaction. [CODATA](#codata)
+evaluated from energy conservation budget in pair creation reaction.
+The value in kilograms is calculated as `mτ=Arτ·u` from the relative mass
+[Arτ](#arτ-constant). [CODATA](#codata)
 
 ### mpme constant
 
@@ -496,7 +503,7 @@ did, but rely on measuring (cyclotron) frequencies rather than deflection. [CODA
 
 Neutron-to-proton mass ratio. This dimensionless constant represents
 the ratio of the neutron mass `mn` to the proton mass `mp`, with a value
-of approximately 1.00137841946. This ratio is slightly greater than 1,
+of approximately 1.00137841946. It is calculated as `Arn/Arp`. This ratio is slightly greater than 1,
 reflecting that the neutron is slightly heavier than the proton. This
 mass difference is crucial in nuclear physics and explains why free neutrons
 are unstable and undergo beta decay with a half-life of about 10 minutes,
@@ -509,6 +516,28 @@ relative atomic mass is an important dimensionless constant (usually noted
 as `Ar(e)`) which is needed to calculate the unit mass value `u`
 [u-constant](#u-constant). According to COTATA2022, it is a quantity which
 is determined iteratively by frequency measurements using Penning trap. [CODATA](#codata)
+
+### Arn constant
+
+Neutron relative atomic mass, usually noted as `Ar(n)`. This measured
+dimensionless constant is the ratio of the neutron mass to the atomic mass
+constant `u`. The value of `mn` is calculated from it. [CODATA](#codata)
+
+### Arp constant
+
+Proton relative atomic mass, usually noted as `Ar(p)`. This measured
+dimensionless constant is the ratio of the proton mass to the atomic mass
+constant `u`. The value of `mp` is calculated from it. [CODATA](#codata)
+
+### Arμ constant
+
+Muon relative atomic mass, that is the muon mass in atomic mass units `u`. The
+value of `mμ` in kilograms is calculated from it. [CODATA](#codata)
+
+### Arτ constant
+
+Tau relative atomic mass, that is the tau mass in atomic mass units `u`. The
+value of `mτ` in kilograms is calculated from it. [CODATA](#codata)
 
 ### mQtop constant
 
