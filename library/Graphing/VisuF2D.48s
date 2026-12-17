@@ -30,6 +30,10 @@
 @@         does it that many times. In a list of keys, a group is a
 @@         sub-list, and the number comes after 65, the key ×:
 @@         65 3 { 64 51 } is three times right and zoom in.
+@@ Undo:   ← puts the window and the crosshair back where they were
+@@         before the last key, or group, that moved them, up to 20
+@@         times; Shift F1 does the same. While a group is open, ←
+@@         removes its last key. 1 starts a new history.
 @@ Menu:   Dom, the intervals shown; Grad, the gradient at the
 @@         crosshair, with an arrow up the steepest slope; MnMx,
 @@         the smallest and largest values of the map and where,
@@ -38,7 +42,9 @@
 @@         Visuf, which comes back here; Cut1°, the curve along a
 @@         line through the crosshair at an angle, 90° at first,
 @@         that is along the second variable: × 3 0 Cut1° cuts at
-@@         30°, and the angle is kept; Shot, the screen saved in
+@@         30°, and the angle is kept. Cut1° first shows the line
+@@         on the map, and cuts when it is pressed again; any other
+@@         key gives the cut up; Shot, the screen saved in
 @@         VisuF2Dn.bmp.
 @@ The map: 25 × 13 values of F, and seven contour lines at 1/8 …
 @@ 7/8 of the way from the smallest to the largest of them, the few
@@ -173,6 +179,8 @@
                     xin 1 Get xin 2 Get xin Tail Tail 'xin' Store
                     → xnn xtg
                     «
+                      @ n times the only key Cut1° is the angle n
+                      If xtg { 15 } Same Then 15 'xtg' Store End
                       If xtg TypeName "list" == Then
                         If xnn 1 ≥ Then 1 xnn IP Start xot xtg + 'xot' Store Next End
                         1 'xch' Store
@@ -188,15 +196,38 @@
           xin
         »
       »
-      → dwd dht dev dpx dft dxp
+      @ A line through a point of the window, at an angle in degrees: the
+      @ distances from the point to the edges along it, its cosine, its sine
+      « → qan qxa qxb qya qyb qxc qyc
+        «
+          qan 1_° * cos →Num qan 1_° * sin →Num qxb qxa - qyb qya - + 1000000 *
+          → qc qs qbg
+          «
+            If qc Abs 0.000000001 > Then qxa qxc - qc / qxb qxc - qc /
+            Else qbg -1 * qbg End
+            If qs Abs 0.000000001 > Then qya qyc - qs / qyb qyc - qs /
+            Else qbg -1 * qbg End
+            → qta qtb qtc qtd
+            «
+              qta qtb Min qtc qtd Min Max qta qtb Max qtc qtd Max Min
+              → qlo qhi
+              «
+                If qhi qlo ≤ Then qxb qxa - -4 / qxb qxa - 4 / Else qlo qhi End
+                qc qs
+              »
+            »
+          »
+        »
+      »
+      → dwd dht dev dpx dft dxp dcg
       «
         dxa dxb dya dyb 4 →List
         22 dht 24 - 25 13
-        { } 0 1 0 "4682move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 0 1 0
+        { } 0 1 0 "4682move 79pan ▲▼zoom 0back ←undo 'grp× 13list ENTER" 0 1 0
         { } 0 { } { } 0 0 0 0 1
-        { } 0 0 0 { } 0 -1 0 0 0 0 0 0 0 0 0 { } 90
+        { } 0 0 0 { } 0 -1 0 0 0 0 0 0 0 0 0 { } 90 { } { } 0 0 90 0
         → d0 dpt dpb dnx dny dgv dlo dhi dnd dmg dky drs dns ddl drc dkl dq dfl dgr dzc dll dlh
-          dfq dfk dfd djd dgk dgo dgm dne dnv dnq dnc dmf dmu dnk dkb dnh dln dan
+          dfq dfk dfd djd dgk dgo dgm dne dnv dnq dnc dmf dmu dnk dkb dnh dln dan dun dus dcs dcw dap dcr
         «
           dwd 1 - dnx 1 - / →Num dpb dpt - dny 1 - / →Num
           → dsx dsy
@@ -353,6 +384,20 @@
                   Next
                 End
               End
+              @ When what was asked is done, and the window or the crosshair has
+              @ moved, the place where they were is kept for Undo
+              If dfq Size 0 == Then
+                dxa dxb dya dyb dxc dyc 6 →List
+                → dnw
+                «
+                  If dus Size 0 == Then dnw 'dus' Store End
+                  If dus dnw Same Not Then
+                    dus 1 →List dun + 'dun' Store
+                    If dun Size 20 > Then dun 1 20 Sub 'dun' Store End
+                    dnw 'dus' Store
+                  End
+                »
+              End
               @ The next item of the list given: a key, a group, or 65 n and what
               @ it repeats. It is recorded as it is given
               While dfq Size 0 == dks Size 0 > And Repeat
@@ -384,7 +429,12 @@
                 dfq 1 Get dfq Tail 'dfq' Store dfk 0
               Else 0 Wait 0 1 End
               'dkb' Store 'dfl' Store
-              IP R→I 'dky' Store
+              @ Shift F1, which is 11.2, is ←, which is 45
+              → drk « If drk 11.1 > drk 11.3 < And Then 45 Else drk IP R→I End »
+              'dky' Store
+              @ A cut whose line is shown is given up by any other key
+              dcs 'dcw' Store
+              If dky 15 ≠ Then 0 'dcs' Store End
               "" 'dmg' Store
               { } 'ddl' Store
               @ At the keyboard: the number that follows ×, and the groups
@@ -408,6 +458,8 @@
                         If dnq 0 == Then 1 'dnq' Store End
                         -1 'dky' Store
                       End
+                      @ ← gives the number up
+                      dky 45 == Then 0 'dne' Store -1 'dky' Store End
                       @ The number ends at the first key that is not part of it
                       0 'dne' Store 1 'dnh' Store
                       If dnc 0 == Then 1 'dnv' Store End
@@ -422,12 +474,26 @@
                   End
                   dky 26 == Then
                     If dgo Then
-                      If dgm 0 ≥ Then 65 dgm dgk 3 →List Else dgk 1 →List End 'dln' Store
+                      If dgm 0 ≥ Then 65 dgm If dgk { 15 } Same Then 15 Else dgk End 3 →List Else dgk 1 →List End 'dln' Store
                       0 'dgo' Store -1 'dgm' Store
                     Else
                       1 'dgo' Store { } 'dgk' Store
                       If dnh Then dnv 'dgm' Store End
                     End
+                    0 'dnh' Store -1 'dky' Store
+                  End
+                  @ In a group, ← removes the last key; it gives up an empty group
+                  dgo dky 45 == And Then
+                    dgk Size
+                    → dsz
+                    «
+                      If dsz 0 == Then 0 'dgo' Store -1 'dgm' Store
+                      Else
+                        dsz 1 -
+                        If dsz 3 ≥ Then If dgk dsz 2 - Get 65 == Then 2 - End End
+                        → dsk « If dsk 0 == Then { } Else dgk 1 dsk Sub End 'dgk' Store »
+                      End
+                    »
                     0 'dnh' Store -1 'dky' Store
                   End
                   dgo Then
@@ -439,7 +505,7 @@
                   End
                   @ A plain key is recorded, between 1 which opens the list of keys
                   @ and 3 which closes it
-                  If drc dky 72 ≠ And dky 74 ≠ And dky 41 ≠ And Then
+                  If drc dky 72 ≠ And dky 74 ≠ And dky 41 ≠ And dky 15 ≠ And dky 45 ≠ dcw 0 == Or And Then
                     dkl dky 1 →List + 'dkl' Store
                   End
                 End
@@ -471,7 +537,7 @@
               @ The keys that only move, shift or zoom: a number repeats them, and
               @ they need no drawing before them
               dky 62 == dky 64 == Or dky 53 == Or dky 73 == Or dky 52 == Or dky 54 == Or
-              dky 51 == Or dky 61 == Or dky 63 == Or dky 82 == Or 'dnk' Store
+              dky 51 == Or dky 61 == Or dky 63 == Or dky 82 == Or dky 45 == Or 'dnk' Store
               If dmf dnk And Then
                 If dmu 1 < Then -1 'dky' Store End
                 If dmu 2 ≥ Then { } 1 dmu IP 1 - Start dky 1 →List + Next dfq + 'dfq' Store End
@@ -488,6 +554,30 @@
               «
                 Case
                   dky -1 == Then End
+                  dky 45 == Then
+                    @ Undo: in the middle of a group, back to its beginning; otherwise
+                    @ back to the last place kept
+                    If dcw Then dap 'dan' Store { }
+                    Else
+                      dxa dxb dya dyb dxc dyc 6 →List
+                      → dnw
+                      «
+                        If dus dnw Same Not Then dus
+                        Else
+                          If dun Size 0 > Then dun 1 Get dun Tail 'dun' Store Else "nothing to undo" 'dmg' Store { } End
+                        End
+                      »
+                    End
+                    → dbk
+                    «
+                      If dbk Size 0 > Then
+                        If dxa dxb dya dyb 4 →List dbk 1 4 Sub Same Not Then 1 'drs' Store End
+                        dbk 1 Get 'dxa' Store dbk 2 Get 'dxb' Store
+                        dbk 3 Get 'dya' Store dbk 4 Get 'dyb' Store dbk 5 Get 'dxc' Store dbk 6 Get 'dyc' Store
+                        dbk 'dus' Store
+                      End
+                    »
+                  End
                   dky 62 == Then
                     dxc dww 40 / - 'dxc' Store
                     If dxc dxa < Then dxa dww 4 / - 'dxa' Store dxb dww 4 / - 'dxb' Store 1 'drs' Store End
@@ -527,7 +617,7 @@
                     dxa dxb + 2 / 'dxc' Store dya dyb + 2 / 'dyc' Store 1 'drs' Store
                   End
                   dky 72 == Then
-                    1 'drc' Store { } 'dkl' Store "list of keys open; 3 closes it" 'dmg' Store
+                    1 'drc' Store { } 'dkl' Store { } 'dun' Store "list of keys open; 3 closes it" 'dmg' Store
                     dxa dxb dya dyb dxc dyc 6 →List 'dq' Store
                   End
                   dky 74 == Then
@@ -689,61 +779,102 @@
                   dky 15 == Then
                     @ The curve along a line through the crosshair, at the angle that
                     @ the number before the key gives, in degrees, and which is kept
+                    @ The line is shown on the map first, and the cut is made when the
+                    @ key is pressed again; in a list of keys played slowly, the line is
+                    @ shown for the time between two keys; in a list played at once, or
+                    @ in the middle of a group, the cut is made without showing the line
+                    If dcw 0 == Then dan 'dap' Store End
                     If dmf Then dmu 'dan' Store End
-                    If dan 90 - Abs 0.000000001 < Then
-                      @ At 90°, along the second variable
-                      'dfx' Rcl { x 0 } 2 dxc Put Where { y x } Where dya dyb dyc
-                      If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
-                      ⓁVisuf
-                      If Dup Size 5 ≥ Then Drop End
-                      1 Get 'dyc' Store
-                      If dyc dya < dyc dyb > Or Then
-                        dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store 1 'drs' Store
-                      End
-                      "back from the cut along " dly + 'dmg' Store
-                    Else
-                      @ The point at the distance t along the line is x + t·cos, y + t·sin:
-                      @ Visuf gets the curve over t, between the two places where the
-                      @ line leaves the window
-                      dan 1_° * cos →Num dan 1_° * sin →Num dww dhh + 1000000 *
-                      → qc qs qbg
+                    If dcs 0 == dmf 0 ≠ Or dfl 0 ≠ ddy 0 > And dfl 0 == dfq Size 0 == And Or And Then
+                      1 'dcs' Store 0 'dcr' Store
+                      dan dxa dxb dya dyb dxc dyc dcg Eval
+                      → qlo qhi qc qs
                       «
-                        If qc Abs 0.000000001 > Then dxa dxc - qc / dxb dxc - qc /
-                        Else qbg -1 * qbg End
-                        If qs Abs 0.000000001 > Then dya dyc - qs / dyb dyc - qs /
-                        Else qbg -1 * qbg End
-                        → qta qtb qtc qtd
-                        «
-                          qta qtb Min qtc qtd Min Max qta qtb Max qtc qtd Max Min
-                          → qlo qhi
+                        dxc qlo qc * + dxa dxb 0 dwd 1 - dpx Eval
+                        dyc qlo qs * + dya dyb dpb dpt dpx Eval
+                        dxc qhi qc * + dxa dxb 0 dwd 1 - dpx Eval
+                        dyc qhi qs * + dya dyb dpb dpt dpx Eval
+                        4 →List 1 →List 'ddl' Store
+                      »
+                      "cut at " If dan FP 0 == Then dan IP R→I →Text Else dan dft Eval End + "°" +
+                      If dfl Then { 15 } dfq + 'dfq' Store 1 'dfd' Store
+                      Else
+                        ": Cut1° again to cut" +
+                        @ What was recorded ends with this cut, which is not made yet
+                        If drc dkb 0 == And dkl Size 0 > And Then
+                          dkl Size
+                          → dsz
                           «
-                            If qhi qlo ≤ Then dww -4 / 'qlo' Store dww 4 / 'qhi' Store End
-                            'dfx' Rcl { y 0 } 2 dyc 'cutpar' qs * + Put Where
-                            { x 0 } 2 dxc 'cutpar' qc * + Put Where { cutpar x } Where
-                            qlo qhi 0
-                            If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
-                            ⓁVisuf
-                            If Dup Size 5 ≥ Then Drop End
-                            1 Get
-                            → qtt
+                            dkl dsz Get
+                            → kla
                             «
-                              @ The line of the cut stays on the map until the next key
-                              dxc qlo qc * + dxa dxb 0 dwd 1 - dpx Eval
-                              dyc qlo qs * + dya dyb dpb dpt dpx Eval
-                              dxc qhi qc * + dxa dxb 0 dwd 1 - dpx Eval
-                              dyc qhi qs * + dya dyb dpb dpt dpx Eval
-                              4 →List 1 →List 'ddl' Store
-                              dxc qtt qc * + 'dxc' Store dyc qtt qs * + 'dyc' Store
-                              If dxc dxa < dxc dxb > Or dyc dya < Or dyc dyb > Or Then
-                                dxc dww 2 / - 'dxa' Store dxc dww 2 / + 'dxb' Store
-                                dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store
-                                1 'drs' Store { } 'ddl' Store
+                              If kla TypeName "list" ≠ Then
+                                dsz 3 - → dsk « If dsk 0 ≤ Then { } Else dkl 1 dsk Sub End 'dkl' Store »
+                              Else
+                                0 If dsz 3 ≥ Then If dkl dsz 2 - Get 65 == Then Drop 1 End End
+                                'dcr' Store
+                                If dcr 0 == Then
+                                  kla Size If dmf Then 3 Else 1 End -
+                                  → dsk
+                                  «
+                                    If dsz 1 == Then { } Else dkl 1 dsz 1 - Sub End
+                                    If dsk 0 > Then kla 1 dsk Sub 1 →List + End
+                                    'dkl' Store
+                                  »
+                                End
                               End
                             »
                           »
+                        End
+                      End
+                      'dmg' Store
+                    Else
+                      If drc dfl 0 == And dcs 0 ≠ And dcr 0 == And Then dkl 65 dan 15 3 →List + 'dkl' Store End
+                      If dfl dcs 0 ≠ And Then ddy Wait End
+                      0 'dcs' Store 0 'dcr' Store
+                      If dan 90 - Abs 0.000000001 < Then
+                        @ At 90°, along the second variable
+                        'dfx' Rcl { x 0 } 2 dxc Put Where { y x } Where dya dyb dyc
+                        If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
+                        ⓁVisuf
+                        If Dup Size 5 ≥ Then Drop End
+                        1 Get 'dyc' Store
+                        If dyc dya < dyc dyb > Or Then
+                          dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store 1 'drs' Store
+                        End
+                        "back from the cut along " dly + 'dmg' Store
+                      Else
+                        @ The point at the distance t along the line is x + t·cos, y + t·sin:
+                        @ Visuf gets the curve over t, between the two places where the
+                        @ line leaves the window
+                        dan dxa dxb dya dyb dxc dyc dcg Eval
+                        → qlo qhi qc qs
+                        «
+                          'dfx' Rcl { y 0 } 2 dyc 'cutpar' qs * + Put Where
+                          { x 0 } 2 dxc 'cutpar' qc * + Put Where { cutpar x } Where
+                          qlo qhi 0
+                          If dfl Then { 41 } If ddy 0 > Then ddy Else 0.01 End 6 →List Else { } 5 →List End
+                          ⓁVisuf
+                          If Dup Size 5 ≥ Then Drop End
+                          1 Get
+                          → qtt
+                          «
+                            @ The line of the cut stays on the map until the next key
+                            dxc qlo qc * + dxa dxb 0 dwd 1 - dpx Eval
+                            dyc qlo qs * + dya dyb dpb dpt dpx Eval
+                            dxc qhi qc * + dxa dxb 0 dwd 1 - dpx Eval
+                            dyc qhi qs * + dya dyb dpb dpt dpx Eval
+                            4 →List 1 →List 'ddl' Store
+                            dxc qtt qc * + 'dxc' Store dyc qtt qs * + 'dyc' Store
+                            If dxc dxa < dxc dxb > Or dyc dya < Or dyc dyb > Or Then
+                              dxc dww 2 / - 'dxa' Store dxc dww 2 / + 'dxb' Store
+                              dyc dhh 2 / - 'dya' Store dyc dhh 2 / + 'dyb' Store
+                              1 'drs' Store { } 'ddl' Store
+                            End
+                          »
                         »
-                      »
-                      "back from the cut at " dan dft Eval + "°" + 'dmg' Store
+                        "back from the cut at " If dan FP 0 == Then dan IP R→I →Text Else dan dft Eval End + "°" + 'dmg' Store
+                      End
                     End
                   End
                   dky 16 == Then
@@ -752,7 +883,7 @@
                     "saved in VisuF2D" dns →Text + ".bmp" + 'dmg' Store
                   End
                   @ Any other key shows the keys again
-                  "4682move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 'dmg' Store
+                  "4682move 79pan ▲▼zoom 0back ←undo 'grp× 13list ENTER" 'dmg' Store
                 End
               »
             Until dky 41 == dky 81 == Or End

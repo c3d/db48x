@@ -30,6 +30,10 @@
 @@         does it that many times. In a list of keys, a group is a
 @@         sub-list, and the number comes after 65, the key ×:
 @@         65 3 { 64 51 } is three times right and zoom in.
+@@ Undo:   ← puts the window and the crosshair back where they were
+@@         before the last key, or group, that moved them, up to 20
+@@         times; Shift F1 does the same. While a group is open, ←
+@@         removes its last key. 1 starts a new history.
 @@ Menu:   Dom, the interval shown; Ctr, the point at its centre;
 @@         Slope, at the crosshair, with a right triangle whose
 @@         hypotenuse is the tangent; Root, the nearest one, where
@@ -127,11 +131,11 @@
       If vxa vxb ≥ Then "Visuf: 'f(x)', then xmin and xmax" DoError End
       vxa vxb
       If vx0 TypeName "text" == Then vxa vxb + 2 / Else vx0 →Num End
-      0 -1 1 { } "46move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 0 1 0
+      0 -1 1 { } "46move 79pan ▲▼zoom 0back ←undo 'grp× 13list ENTER" 0 1 0
       22 vht 24 - 80 0 0 0 0 { } 0 { } 0 0 0 0
-      { } 0 0 0 { } 0 -1 0 0 0 0 0 0 0 0 0 { }
+      { } 0 0 0 { } 0 -1 0 0 0 0 0 0 0 0 0 { } { } { }
       → v0a v0b vxc vyc vya vyb vys vmg vky vrs vns vpt vpb vnp vlo vhi vnd vgr vdl vrc vkl vqa vqb vqc vfl
-        vfq vfk vfd vjd vgk vgo vgm vne vnv vnq vnc vmf vmu vnk vkb vnh vln
+        vfq vfk vfd vjd vgk vgo vgm vne vnv vnq vnc vmf vmu vnk vkb vnh vln vun vus
       «
         Do
           @ The screen is not drawn while keys wait to be done at once
@@ -246,6 +250,20 @@
               Next
             End
           End
+          @ When what was asked is done, and the window or the crosshair has
+          @ moved, the place where they were is kept for Undo
+          If vfq Size 0 == Then
+            vxa vxb vxc 3 →List
+            → vnw
+            «
+              If vus Size 0 == Then vnw 'vus' Store End
+              If vus vnw Same Not Then
+                vus 1 →List vun + 'vun' Store
+                If vun Size 20 > Then vun 1 20 Sub 'vun' Store End
+                vnw 'vus' Store
+              End
+            »
+          End
           @ The next item of the list given: a key, a group, or 65 n and what
           @ it repeats. It is recorded as it is given
           While vfq Size 0 == vks Size 0 > And Repeat
@@ -277,7 +295,9 @@
             vfq 1 Get vfq Tail 'vfq' Store vfk 0
           Else 0 Wait 0 1 End
           'vkb' Store 'vfl' Store
-          IP R→I 'vky' Store
+          @ Shift F1, which is 11.2, is ←, which is 45
+          → vrk « If vrk 11.1 > vrk 11.3 < And Then 45 Else vrk IP R→I End »
+          'vky' Store
           "" 'vmg' Store
           { } 'vdl' Store
           @ At the keyboard: the number that follows ×, and the groups
@@ -301,6 +321,8 @@
                     If vnq 0 == Then 1 'vnq' Store End
                     -1 'vky' Store
                   End
+                  @ ← gives the number up
+                  vky 45 == Then 0 'vne' Store -1 'vky' Store End
                   @ The number ends at the first key that is not part of it
                   0 'vne' Store 1 'vnh' Store
                   If vnc 0 == Then 1 'vnv' Store End
@@ -321,6 +343,20 @@
                   1 'vgo' Store { } 'vgk' Store
                   If vnh Then vnv 'vgm' Store End
                 End
+                0 'vnh' Store -1 'vky' Store
+              End
+              @ In a group, ← removes the last key; it gives up an empty group
+              vgo vky 45 == And Then
+                vgk Size
+                → vsz
+                «
+                  If vsz 0 == Then 0 'vgo' Store -1 'vgm' Store
+                  Else
+                    vsz 1 -
+                    If vsz 3 ≥ Then If vgk vsz 2 - Get 65 == Then 2 - End End
+                    → vsk « If vsk 0 == Then { } Else vgk 1 vsk Sub End 'vgk' Store »
+                  End
+                »
                 0 'vnh' Store -1 'vky' Store
               End
               vgo Then
@@ -364,7 +400,7 @@
           @ The keys that only move, shift or zoom: a number repeats them, and
           @ they need no drawing before them
           vky 62 == vky 64 == Or vky 52 == Or vky 54 == Or
-          vky 51 == Or vky 61 == Or vky 63 == Or vky 82 == Or 'vnk' Store
+          vky 51 == Or vky 61 == Or vky 63 == Or vky 82 == Or vky 45 == Or 'vnk' Store
           If vmf vnk And Then
             If vmu 1 < Then -1 'vky' Store End
             If vmu 2 ≥ Then { } 1 vmu IP 1 - Start vky 1 →List + Next vfq + 'vfq' Store End
@@ -381,6 +417,27 @@
           «
             Case
               vky -1 == Then End
+              vky 45 == Then
+                @ Undo: in the middle of a group, back to its beginning; otherwise
+                @ back to the last place kept
+                vxa vxb vxc 3 →List
+                → vnw
+                «
+                  If vus vnw Same Not Then vus
+                  Else
+                    If vun Size 0 > Then vun 1 Get vun Tail 'vun' Store Else "nothing to undo" 'vmg' Store { } End
+                  End
+                »
+                → vbk
+                «
+                  If vbk Size 0 > Then
+                    If vxa vxb 2 →List vbk 1 2 Sub Same Not Then 1 'vrs' Store End
+                    vbk 1 Get 'vxa' Store vbk 2 Get 'vxb' Store
+                    vbk 3 Get 'vxc' Store
+                    vbk 'vus' Store
+                  End
+                »
+              End
               vky 62 == Then
                 vxc vww 40 / - 'vxc' Store
                 If vxc vxa < Then vxa vww 4 / - 'vxa' Store vxb vww 4 / - 'vxb' Store 1 'vrs' Store End
@@ -408,7 +465,7 @@
                 v0a 'vxa' Store v0b 'vxb' Store v0a v0b + 2 / 'vxc' Store 1 'vrs' Store
               End
               vky 72 == Then
-                1 'vrc' Store { } 'vkl' Store "list of keys open; 3 closes it" 'vmg' Store
+                1 'vrc' Store { } 'vkl' Store { } 'vun' Store "list of keys open; 3 closes it" 'vmg' Store
                 vxa 'vqa' Store vxb 'vqb' Store vxc 'vqc' Store
               End
               vky 74 == Then
@@ -599,7 +656,7 @@
                 "saved in Visuf" vns →Text + ".bmp" + 'vmg' Store
               End
               @ Any other key shows the keys again
-              "46move 79shift ▲▼zoom 5ctr 0back 'grp ×n 13list ENTER" 'vmg' Store
+              "46move 79pan ▲▼zoom 0back ←undo 'grp× 13list ENTER" 'vmg' Store
             End
           »
         Until vky 41 == vky 81 == Or End

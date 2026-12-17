@@ -53,6 +53,8 @@ key that has no role is pressed, the top line recalls the keys.
 * ▲ and ▼ zoom in and out by a factor of 2 around the crosshair.
 * 5 centres the window on the crosshair.
 * 0 comes back to the interval given at the start.
+* ← undoes the last key, or the last group, that moved the window or the
+  crosshair, up to 20 times. Shift F1 does the same.
 * ENTER leaves Visuf.
 
 **Groups and repeats.**
@@ -65,7 +67,8 @@ key that has no role is pressed, the top line recalls the keys.
   zooms in three times. The number ends at the first key that is not a
   digit. A key that is a digit therefore goes in a group: × 5, the quote
   key, 6, and the quote key again, move five times to the right.
-* A number repeats the keys that move, shift, zoom or centre. The other
+* While a group is open, ← removes its last key.
+* A number repeats the keys that move, shift, zoom, centre or undo. The other
   keys are done once, after the curve is drawn as it is then.
 
 **The menu.** The six keys under the screen:
@@ -198,6 +201,13 @@ times over, with a single drawing; then the slope there:
 'sin(x)/x' -720 720 { 65 3 { 64 51 } 13 41 } ⓁVisuf
 ```
 
+**10)** Undo: two moves to the right, then a group that zooms in and moves;
+the key ←, 45, undoes the whole group, and the interval is −1 to 1 again:
+
+```rpl
+'x^2' -1 1 { 64 64 { 51 64 } 45 11 41 } ⓁVisuf
+```
+
 See also: [VisuFxjxi](#visufxjxi), [Anim](#anim), [Exmnf](#exmnf)
 
 ## VisuFxjxi
@@ -288,6 +298,8 @@ whenever a key that has no role is pressed, the top line recalls the keys.
 * ▲ and ▼ zoom in and out by a factor of 2 around the crosshair.
 * 5 centres the window on the crosshair.
 * 0 comes back to the intervals given at the start.
+* ← undoes the last key, or the last group, that moved the window or the
+  crosshair, up to 20 times. Shift F1 does the same.
 * ENTER leaves VisuF2D.
 
 Moving the crosshair inside the window is immediate; each change of window
@@ -296,7 +308,8 @@ computes the map again.
 **Groups and repeats.** As for Visuf: the quote key opens a group of keys
 and closes it, and the keys of the group are done at once, the map being
 computed once; × then a number, then a key or a group, does it that many
-times. Before the key Cut1°, the number is the angle of the cut.
+times. Before the key Cut1°, alone or alone in a group, the number is the
+angle of the cut.
 
 **The menu.** The six keys under the screen:
 
@@ -315,7 +328,10 @@ times. Before the key Cut1°, the number is the angle of the cut.
   counted from the first variable towards the second one, in degrees
   whatever the angle mode. The angle is 90° at first: the cut along the
   second variable. A number before the key gives another angle, which is
-  kept: × 3 0 Cut1° cuts at 30°, and Cut1° alone then cuts at 30° again. At
+  kept: × 3 0 Cut1° is a cut at 30°. The key first shows the line on the map;
+  pressed again, it makes the cut. Another angle can be given before that;
+  any other key gives the cut up. The angle is counted in the units of the
+  variables: on the screen it looks different if their scales differ. At
   any angle but 90°, Visuf shows the curve over the distance from the
   crosshair along the line, and the line stays on the map until the next
   key.
