@@ -889,7 +889,7 @@ Access: 🟦 U (5)
 
 Access: 🟦 N (+/-); [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F5; [MainMenu](#mainmenu-reference) 🟨 F6; [ModesMenu](#modesmenu-reference) F6
 
-*4 pages · 47 items total*
+*4 pages · 48 items total*
 
 **Page 1**
 
@@ -921,7 +921,7 @@ Access: 🟦 N (+/-); [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F5; [
 |:--:|:--:|:--:|:--:|:--:|:--:|
 |   |   |   |   |   |   |
 |   |   |   |   |   | ◀ |
-| [Header](#header) | [CustomHeaderRefresh](#customheaderrefresh) |   |   |   | ▶ |
+| [Header](#header) | [CustomHeaderRefresh](#customheaderrefresh) | [Color](#color) |   |   | ▶ |
 
 ### UserModeMenu Reference
 

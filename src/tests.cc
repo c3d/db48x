@@ -776,6 +776,52 @@ void tests::shift_logic()
         .test(SHIFT, ENTER)
         .alpha(true)
         .lower(true);
+
+    step("Single-row menu")
+        .test(CLEAR, "SingleRowMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1);
+    step("Single-row menu shows the left-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-left", 1);
+    step("Single-row menu shows the right-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-right", 1);
+    step("Single-row menu returns to the unshifted labels")
+        .test(SHIFT).image_menus("menu-1row", 1);
+    step("Single-row menu: only one row of labels")
+        .test(CLEAR, "{ 11 22 33 } TMENU", ENTER).noerror()
+        .image_menus("menu-1row-short", 1);
+    step("Single-row menu: shift keeps the labels of the only row")
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT);
+    step("Single-row menu is cleared in an empty directory")
+        .test(CLEAR, "'EmptyDir' CRDIR EmptyDir VariablesMenu", ENTER)
+        .noerror()
+        .image_menus("menu-1row-empty", 1);
+    step("Colors of the rows in a single-row menu")
+        .test(CLEAR, "UPDIR ColorMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1)
+        .test(SHIFT).image_menus("menu-color-1row-left", 1)
+        .test(SHIFT).image_menus("menu-color-1row-right", 1)
+        .test(SHIFT);
+    step("Colors of the rows in a three-row menu")
+        .test(CLEAR, "ThreeRowsMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-color-3rows", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-left", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-right", 3)
+        .test(SHIFT);
+    step("Colors of the rows in square menus")
+        .test(CLEAR, "SquareMenus", ENTER).noerror()
+        .image_menus("menu-color-square", 3)
+        .test(SHIFT).image_menus("menu-color-square-left", 3)
+        .test(SHIFT).image_menus("menu-color-square-right", 3)
+        .test(SHIFT)
+        .test(CLEAR, "SingleRowMenus", ENTER).noerror()
+        .test(SHIFT).image_menus("menu-color-square-1row", 1)
+        .test(SHIFT, SHIFT)
+        .test(CLEAR, "RoundedMenus", ENTER).noerror();
+    step("Return to three-row menus")
+        .test(CLEAR, "PlainMenus 'EmptyDir' PGDIR ThreeRowsMenus MainMenu", ENTER)
+        .noerror();
 }
 
 

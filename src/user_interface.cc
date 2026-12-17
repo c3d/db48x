@@ -1642,6 +1642,7 @@ bool user_interface::draw_menus()
 
     font_p font          = MenuFont;
     bool   square        = Settings.SquareMenus();
+    bool   colors        = Settings.ColorMenus();
     int    mh            = font->height() + 5 - square;
     int    mw            = (LCD_W - 10) / 6;
     int    sp            = (LCD_W - 5) - 6 * mw;
@@ -1652,6 +1653,7 @@ bool user_interface::draw_menus()
     bool   single        = menuStyle == object::ID_SingleRowMenus;
     bool   flat          = menuStyle == object::ID_FlatMenus;
     int    visiblePlanes = single ? 1 : planes;
+    int    firstPlane    = single && shplane < planes ? shplane : 0;
     uint   newMenuHeight = visiblePlanes * mh;
     if (newMenuHeight != menuHeight)
     {
@@ -1687,7 +1689,7 @@ bool user_interface::draw_menus()
     }
 
     settings::SaveTabWidth stw(0);
-    for (int plane = 0; plane < visiblePlanes; plane++)
+    for (int plane = firstPlane; plane < firstPlane + visiblePlanes; plane++)
     {
         cstring *labels = menuLabel[plane];
         if (help)
@@ -1709,10 +1711,6 @@ bool user_interface::draw_menus()
             labels = stackMenu + 6 * plane;
         }
 
-        if (single)
-            if (plane != shplane)
-                continue;
-
         int my = LCD_H - (plane * !single + 1) * mh + square;
         if (force || dirtyMenu)
         {
@@ -1731,22 +1729,39 @@ bool user_interface::draw_menus()
             if (animating)
                 draw_dirty(mrect);
 
-            bool alt = planes > 1 && plane != shplane;
+            bool alt = !single && planes > 1 && plane != shplane;
             pattern color = alt
                 ? Settings.RoundMenuBackground()
                 : Settings.RoundMenuForeground();
+
+            // Shifted rows can use the colors of the shift keys. The selected
+            // row among three has a black background, but colored labels.
+            bool    tinted = colors && plane > 0;
+            bool    filled = alt || (tinted && single);
+            pattern rowbg  = plane == 1 ? Settings.LeftShiftBackground()
+                                        : Settings.RightShiftBackground();
+            pattern rowfg  = plane == 1 ? Settings.LeftShiftForeground()
+                                        : Settings.RightShiftForeground();
+            if (tinted)
+                color = filled ? rowfg : rowbg;
 
             if (square)
             {
                 mrect.x2++;
                 mrect.y2++;
-                color = Settings.SquareMenuForeground();
-                pattern border = alt
+                color = tinted ? rowfg
+                               : pattern(Settings.SquareMenuForeground());
+                pattern border = alt && !colors
                     ? Settings.SkippedMenuBackground()
                     : Settings.SelectedMenuForeground();
+                // With colors, close the outline at the bottom of the screen
+                if (colors && mrect.y2 >= LCD_H)
+                    mrect.y2 = LCD_H - 1;
                 Screen.fill(mrect, border);
                 mrect.inset(1, 1);
-                Screen.fill(mrect, pattern(Settings.SquareMenuBackground()));
+                Screen.fill(mrect, tinted
+                            ? rowbg
+                            : pattern(Settings.SquareMenuBackground()));
                 if (!alt)
                 {
                     rect trect(x - mw/2-1, my, x + mw/2, my+1);
@@ -1768,8 +1783,8 @@ bool user_interface::draw_menus()
                 mrect.inset(-1, 1);
                 Screen.fill(mrect, bg);
                 mrect.inset(2, 0);
-                if (alt)
-                    Screen.fill(mrect, fg);
+                if (filled)
+                    Screen.fill(mrect, tinted ? rowbg : fg);
                 mrect.inset(0, -1);
             }
 
@@ -1851,7 +1866,7 @@ bool user_interface::draw_menus()
                     if (dossier)
                     {
                         pattern fldcol = Settings.FolderCornerForeground();
-                        if (alt || square)
+                        if (filled || square)
                             Screen.glyph(mkx+3, ty-3, marker, font, color);
                         trect.inset(-2,-2);
                         Screen.clip(trect);
@@ -1871,7 +1886,7 @@ bool user_interface::draw_menus()
             }
         }
     }
-    if (square && shplane < visiblePlanes)
+    if (square && (single || shplane < visiblePlanes))
     {
         int my = LCD_H - (shplane * !single + 1) * mh;
         pattern sel = Settings.SelectedMenuForeground();
