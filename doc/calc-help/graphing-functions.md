@@ -11,7 +11,7 @@ screen of the calculator, and to show what was seen to someone else:
   along one of them, the others being held;
 * [VisuF2D](#visuf2d): travel on the map of a function of several
   variables, as contour lines over two of them, with the gradient, the
-  extrema, and cuts along each variable;
+  extrema, and cuts through the crosshair;
 * [Anim](#anim): play an animation, either a travel recorded by Visuf or by
   VisuF2D, or screens saved in files.
 
@@ -22,8 +22,8 @@ what they return may still change.
 and for key assignments: the row, then the column. On the DM42 and the DM32,
 the top row of menu keys is 11 to 16, ENTER is 41, the keys 7, 8 and 9 are
 52, 53 and 54, the keys 4, 5 and 6 are 62, 63 and 64, the keys 1, 2 and 3
-are 72, 73 and 74, the key 0 is 82, ▲ and ▼ are 51 and 61, − and + are 75
-and 85.
+are 72, 73 and 74, the key 0 is 82, ▲ and ▼ are 51 and 61, × is 65, and
+the quote key, at the right end of the second row, is 26.
 
 ## Visuf
 
@@ -50,11 +50,26 @@ key that has no role is pressed, the top line recalls the keys.
   width; the window follows when the crosshair reaches an edge.
 * 7 and 9 shift the window by half its width, to the left and to the right,
   and the crosshair with it.
-* ▲ and ▼, or + and −, zoom in and out by a factor of 2 around the
-  crosshair.
+* ▲ and ▼ zoom in and out by a factor of 2 around the crosshair.
 * 5 centres the window on the crosshair.
 * 0 comes back to the interval given at the start.
+* ← undoes the last key, or the last group, that moved the window or the
+  crosshair, up to 20 times. Shift F1 does the same.
 * ENTER leaves Visuf.
+
+**Groups and repeats.**
+
+* The quote key opens a group of keys, and closes it. While the group is
+  open, its keys are only shown on the top line. When it is closed, they are
+  all done at once, and the curve is drawn once: on a calculator, where each
+  drawing takes time, a long move then costs a single drawing.
+* × then a number, then a key or a group, does it that many times: × 3 ▲
+  zooms in three times. The number ends at the first key that is not a
+  digit. A key that is a digit therefore goes in a group: × 5, the quote
+  key, 6, and the quote key again, move five times to the right.
+* While a group is open, ← removes its last key.
+* A number repeats the keys that move, shift, zoom, centre or undo. The other
+  keys are done once, after the curve is drawn as it is then.
 
 **The menu.** The six keys under the screen:
 
@@ -88,7 +103,10 @@ comes back to the stack.
 **A list of keys.** As for PerTbl, a plain list of key positions given after
 the interval is played at once, then the keyboard takes over. This is how a
 program can use Visuf: with ENTER, 41, at the end of the list, Visuf comes
-back without waiting for a key.
+back without waiting for a key. In a list, a group is a sub-list, and a
+repeat is 65, the key ×, then the number, then the key or the sub-list:
+{ 65 3 { 64 51 } } is three times to the right and zoom in. A travel records
+the groups and the repeats in this form.
 
 **What to know.**
 
@@ -108,9 +126,10 @@ longer answer, a line says what stopped Visuf: ENTER from the keyboard, or
 ENTER, 41, at the end of the sequence of keys that was played. The key
 pressed then only brings the stack back.
 
-**The examples.** The examples 1 to 7 end with ENTER, 41, so that they come
-back by themselves. In the examples 1, 2 and 6, the list of keys is played
-at once: take it away to stay in Visuf with the keyboard. The examples 3,
+**The examples.** The examples 1 to 7 and 9 end with ENTER, 41, so that
+they come back by themselves. In the examples 1, 2, 6 and 9, the list of keys
+is played at once: take it away to stay in Visuf with the keyboard. The
+examples 3,
 4, 5 and 7 are travels, played slowly enough to be watched: take the 41
 away from their keys, and the keyboard takes over at the end of the
 travel. The example 8 has no ENTER: it leaves you in Visuf.
@@ -140,7 +159,7 @@ value; the vertical scale leaves the largest values out. Two moves to the
 right, the slope, and a zoom:
 
 ```RPL
-{ '1/x' -2 2 0 { 64 64 13 85 41 } 0.4 } ⓁVisuf
+{ '1/x' -2 2 0 { 64 64 13 51 41 } 0.4 } ⓁVisuf
 ```
 
 **5)** A function that has values on a part of the interval only, a
@@ -154,14 +173,14 @@ half circle of radius 2. Five moves to the left, and the tangent:
 it. The travel comes above the point:
 
 ```rpl
-'x*exp(-x)' 0 8 { 72 62 62 62 62 13 85 15 74 41 } ⓁVisuf
+'x*exp(-x)' 0 8 { 72 62 62 62 62 13 51 15 74 41 } ⓁVisuf
 ```
 
 **7)** Play a travel on a curve with a corner: the slope before the
 corner, a zoom, the slope after it:
 
 ```RPL
-{ 'abs(x^2-1)' -2 2 0.8 { 13 64 64 64 64 64 64 13 85 15 41 } 0.4 } ⓁVisuf
+{ 'abs(x^2-1)' -2 2 0.8 { 13 64 64 64 64 64 64 13 51 15 41 } 0.4 } ⓁVisuf
 ```
 
 **8)** Stay in Visuf, on a curve whose local extrema are not the global
@@ -173,6 +192,20 @@ bump and the other dip. Move, zoom, ask again; ENTER leaves Visuf.
 
 ```RPL
 'x^4-3*x^2+x' -2 2 { 15 } ⓁVisuf
+```
+
+**9)** A group done three times: a move to the right and a zoom, three
+times over, with a single drawing; then the slope there:
+
+```rpl
+'sin(x)/x' -720 720 { 65 3 { 64 51 } 13 41 } ⓁVisuf
+```
+
+**10)** Undo: two moves to the right, then a group that zooms in and moves;
+the key ←, 45, undoes the whole group, and the interval is −1 to 1 again:
+
+```rpl
+'x^2' -1 1 { 64 64 { 51 64 } 45 11 41 } ⓁVisuf
 ```
 
 See also: [VisuFxjxi](#visufxjxi), [Anim](#anim), [Exmnf](#exmnf)
@@ -234,7 +267,7 @@ See also: [Visuf](#visuf), [VisuF2D](#visuf2d), [ExmnFxjxi](#exmnfxjxi),
 
 Travel on the map of a function of several variables: contour lines over two
 of its variables, the others being held, with a crosshair, a zoom, the
-gradient, the extrema, and cuts along each variable handed over to Visuf.
+gradient, the extrema, and cuts through the crosshair handed over to Visuf.
 
 Stack: the function, then one value for each variable ▶ the point under the
 crosshair when leaving and the value of F there, as a list { x y F }.
@@ -262,14 +295,21 @@ whenever a key that has no role is pressed, the top line recalls the keys.
   down; the window follows when the crosshair reaches an edge.
 * 7 and 9 shift the window by half its width, to the left and to the right,
   and the crosshair with it.
-* ▲ and ▼, or + and −, zoom in and out by a factor of 2 around the
-  crosshair.
+* ▲ and ▼ zoom in and out by a factor of 2 around the crosshair.
 * 5 centres the window on the crosshair.
 * 0 comes back to the intervals given at the start.
+* ← undoes the last key, or the last group, that moved the window or the
+  crosshair, up to 20 times. Shift F1 does the same.
 * ENTER leaves VisuF2D.
 
 Moving the crosshair inside the window is immediate; each change of window
 computes the map again.
+
+**Groups and repeats.** As for Visuf: the quote key opens a group of keys
+and closes it, and the keys of the group are done at once, the map being
+computed once; × then a number, then a key or a group, does it that many
+times. Before the key Cut1°, alone or alone in a group, the number is the
+angle of the cut.
 
 **The menu.** The six keys under the screen:
 
@@ -284,7 +324,17 @@ computes the map again.
 * CutX hands over to Visuf the curve along the first variable, through the
   crosshair, the second one being held there. Leaving Visuf with ENTER comes
   back to the map, with the crosshair where Visuf left it.
-* CutY does the same along the second variable.
+* Cut1° does the same along a line through the crosshair, at an angle
+  counted from the first variable towards the second one, in degrees
+  whatever the angle mode. The angle is 90° at first: the cut along the
+  second variable. A number before the key gives another angle, which is
+  kept: × 3 0 Cut1° is a cut at 30°. The key first shows the line on the map;
+  pressed again, it makes the cut. Another angle can be given before that;
+  any other key gives the cut up. The angle is counted in the units of the
+  variables: on the screen it looks different if their scales differ. At
+  any angle but 90°, Visuf shows the curve over the distance from the
+  crosshair along the line, and the line stays on the map until the next
+  key.
 * Shot saves the screen in the file VisuF2D1.bmp, then VisuF2D2.bmp and so
   on, in the directory named data.
 
@@ -300,7 +350,8 @@ again, one key every half second, then the keyboard takes over; a ninth
 element added to the list is the number of seconds between two keys. Anim
 plays a travel and comes back to the stack. In a list of keys, a cut is
 shown for the time of one key, then the map comes back; the keys pressed
-inside a cut are not part of the travel.
+inside a cut are not part of the travel. Groups and repeats are written as
+for Visuf, and 65 30 15 is the cut at 30°.
 
 **What to know.**
 
@@ -313,15 +364,18 @@ inside a cut are not part of the travel.
 * ExmnF2D chooses its slice, through the minimum and the maximum of F;
   VisuF2D shows the slice that is asked for. Each one helps to read the
   other.
+* The angle of a cut is taken in the plane of the two variables. On the
+  screen the line looks steeper or flatter, unless both variables have the
+  same scale there.
 * Where F has no value, the map has a hole, and the crosshair shows F=?.
 * When VisuF2D is left, its last screen stays until a key is pressed, and a
   line says what stopped it, as for Visuf.
 * EXIT suspends VisuF2D, as it does for Visuf; Continue then leaves it.
 
-**The examples.** The examples 1 to 4 end with ENTER, 41, so that they come
-back by themselves: take the 41 away, or the whole list, to stay on the map
+**The examples.** The examples 1 to 4 and 7 end with ENTER, 41, so that they
+come back by themselves: take the 41 away, or the whole list, to stay on the map
 with the keyboard. The example 4 is a travel, played slowly enough to be
-watched. The example 5 has no ENTER: it leaves you on the map.
+watched. The examples 5 and 6 have no ENTER: they leave you on the map.
 
 **1)** A saddle. Four moves to the right, two moves up, and the gradient:
 the arrow goes down to the right, across the contour lines:
@@ -363,6 +417,24 @@ come back with ENTER; ENTER on the map leaves VisuF2D.
 { 13 } ⓁVisuF2D
 ```
 
+**6)** Two bumps and two hollows around a saddle at the origin, as a travel
+played a key every 1.8 second: two moves up, the gradient, the cut along x,
+the cut along y, then the extrema. There is no ENTER at the end of the keys:
+the keyboard is then yours.
+
+```RPL
+{ 'sin(x·y)·exp(-(x^2+y^2))' -1 2 -1.5 1.5 0.8 0
+{ 53 53 12 14 15 13 } 1.8 } ⓁVisuF2D
+```
+
+**7)** A group, then a cut at 30°. The three moves of the group are done at
+once; the cut goes through the crosshair, up to the right, and its line
+stays on the saddle when the map comes back:
+
+```rpl
+'x1^2-x2^2' -1…1 -1.5…1.5 { { 64 64 53 } 65 30 15 41 } ⓁVisuF2D
+```
+
 See also: [Visuf](#visuf), [VisuFxjxi](#visufxjxi), [Anim](#anim),
 [ExmnF2D](#exmnf2d)
 
@@ -399,21 +471,21 @@ again plays the animation again. What to play is one of:
 right, the slope, the extrema, a zoom:
 
 ```RPL
-{ 'x^3-3*x' -3 3 0 { 64 64 64 13 15 85 15 } 0.3 } ⓁAnim
+{ 'x^3-3*x' -3 3 0 { 64 64 64 13 15 51 15 } 0.3 } ⓁAnim
 ```
 
 **2)** Save three screens of a bell curve with the Shot key, 16,
 zooming in between, then show them one after another:
 
 ```RPL
-'exp(-x^2/2)' -4 4 { 16 85 16 85 16 41 } ⓁVisuf Drop
+'exp(-x^2/2)' -4 4 { 16 51 16 51 16 41 } ⓁVisuf Drop
 3 ⓁAnim
 ```
 
 **3)** The same three screens, a tenth of a second each:
 
 ```rpl
-'exp(-x^2/2)' -4 4 { 16 85 16 85 16 41 } ⓁVisuf Drop
+'exp(-x^2/2)' -4 4 { 16 51 16 51 16 41 } ⓁVisuf Drop
 { "Visuf" 3 0.1 } ⓁAnim
 ```
 
@@ -421,7 +493,7 @@ zooming in between, then show them one after another:
 saddle, three moves to the right, the gradient, and a zoom:
 
 ```RPL
-{ 'x^2-y^2' -1 1 -1.5 1.5 0 0 { 13 64 64 64 12 85 12 } 0.6 } ⓁAnim
+{ 'x^2-y^2' -1 1 -1.5 1.5 0 0 { 13 64 64 64 12 51 12 } 0.6 } ⓁAnim
 ```
 
 See also: [Visuf](#visuf), [VisuFxjxi](#visufxjxi), [VisuF2D](#visuf2d)
