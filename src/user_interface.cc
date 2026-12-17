@@ -2389,9 +2389,9 @@ rect user_interface::draw_busy_background()
     const font_p hdr_font = Settings.header_font();
     const size   h        = hdr_font->height() + 1;
     pattern      bg       = Settings.HeaderBackground();
-    rect         busy(busyLeft, 0, busyRight, h - 1);
-    Screen.fill(busy, bg);
-    return busy;
+    rect         busyRect(busyLeft, 0, busyRight, h - 1);
+    Screen.fill(busyRect, bg);
+    return busyRect;
 }
 
 
@@ -2412,20 +2412,20 @@ bool user_interface::draw_busy(unicode glyph, pattern color)
     if (freezeHeader || graphics)
         return false;
 
-    rect busy = draw_busy_background();
+    rect busyRect = draw_busy_background();
     if (glyph)
     {
         font_p hdr_font = Settings.header_font();
-        rect   clip        = Screen.clip();
-        Screen.clip(busy);
+        rect   clip     = Screen.clip();
+        Screen.clip(busyRect);
         time = program::read_time();
         size  w = hdr_font->width('M');
-        coord x = busy.x1 + time / 16 % (busy.width() - w);
-        coord y = busy.y1;
+        coord x = busyRect.x1 + time / 16 % (busyRect.width() - w);
+        coord y = busyRect.y1;
         Screen.glyph(x, y, glyph, hdr_font, color);
         Screen.clip(clip);
     }
-    draw_dirty(busy);
+    draw_dirty(busyRect);
     refresh_dirty();
     return true;
 }
@@ -6959,7 +6959,6 @@ bool user_interface::handle_functions(int key, object_p objp, bool user)
             if (ty != object::ID_SelfInsert)
             {
             direct:
-                draw_busy();
                 if (autoComplete)
                 {
                     if (obj->insert() != object::OK)
