@@ -1829,8 +1829,10 @@ COMMAND_BODY(PredictY)
 
 COMMAND_BODY(BestFit)
 // ----------------------------------------------------------------------------
-//  Try the four fit modes, and select the one with the highest correlation
+//  Try the four fit modes, and select the one with the strongest correlation
 // ----------------------------------------------------------------------------
+//  The correlation is negative for decreasing data: compare absolute values.
+//  Models that take the logarithm of negative or zero data do not apply.
 {
     StatsAccess stats;
     if (!stats)
@@ -1838,13 +1840,26 @@ COMMAND_BODY(BestFit)
 
     algebraic_g best_correlation, correlation, test;
     algebraic_g best_slope, best_intercept;
+    algebraic_g zero = integer::make(0);
     object::id  best_model = ID_LinearFit;
     for (uint type = ID_LinearFit; type <= ID_LogarithmicFit; type++)
     {
+        // A model that does not apply leaves no slope and no intercept
         stats.model = object::id(type);
-        if (!stats.linear_regression())
+        stats.slope = zero;
+        stats.intercept = zero;
+        correlation = nullptr;
+        if (stats.linear_regression())
+            correlation = stats.correlation();
+        if (!correlation || correlation->is_complex())
+        {
+            // The linear model applies to any data: report its errors
+            if (type == ID_LinearFit || program::interrupted())
+                return ERROR;
+            rt.clear_error();
             continue;
-        correlation = stats.correlation();
+        }
+        correlation = abs::run(correlation);
         bool is_best = !best_correlation;
         if (!is_best)
         {

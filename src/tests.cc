@@ -14525,6 +14525,30 @@ void tests::statistics()
         step("2-variables StoΣ")
             .test("[1 2 3 4] StoΣ", ENTER).noerror()
             .test(CLEAR, "AVG", ENTER).expect("2 ¹/₂");
+        step("BestFit with decreasing data: linear law")
+            .test(CLEAR,
+                  "{ ΣPar ΣDat } PURGE "
+                  "CLΣ [ 1 10 ] Σ+ [ 2 8 ] Σ+ [ 3 6 ] Σ+ [ 4 4 ] Σ+ [ 5 2 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'-2·x+12'");
+        step("BestFit with decreasing data: power law")
+            .test(CLEAR,
+                  "CLΣ [ 1 100 ] Σ+ [ 2 50 ] Σ+ [ 4 25 ] Σ+ [ 5 20 ] Σ+ "
+                  "BestFit RegressionFormula 'ΣPar' RCL 5 GET", ENTER)
+            .expect("PowerFit");
+        step("BestFit with negative and zero data")
+            .test(CLEAR,
+                  "CLΣ [ -2 -3 ] Σ+ [ -1 -1 ] Σ+ [ 0 1 ] Σ+ [ 1 3 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'2·x+1'");
+        step("BestFit with negative values of y only: logarithmic law")
+            .test(CLEAR,
+                  "CLΣ [ 1 -1 ] Σ+ [ 2 0 ] Σ+ [ 4 1 ] Σ+ [ 8 2 ] Σ+ "
+                  "BestFit 'ΣPar' RCL 5 GET", ENTER)
+            .expect("LogarithmicFit");
+        step("BestFit with a single value of x")
+            .test(CLEAR, "CLΣ [ 1 1 ] Σ+ [ 1 2 ] Σ+ BestFit", ENTER)
+            .error("Divide by zero").clear_error();
         step("Cleanup")
             .test(CLEAR, "{ ΣPar ΣDat } PURGE", ENTER).noerror();
 
