@@ -144,17 +144,16 @@ uint stack::draw_stack()
     object_g cached;
     char     buf[16];
 
-    // Invalidate cache if settings changed or temporaries were reclaimed
-    static uint   settingsHash    = 0;
-    static size_t gcclearedAtDraw = 0;
-    uint          hash = Settings.hash() ^ (interactive ? 0x4242 : 0);
-    if (hash != settingsHash || rt.gc_cleared() != gcclearedAtDraw)
+    // Invalidate cache if settings changed.
+    // Reclaimed temporaries are removed from the cache by cleaner::adjust,
+    // so there is no need to drop the whole cache when that happens.
+    static uint settingsHash = 0;
+    uint        hash = Settings.hash() ^ (interactive ? 0x4242 : 0);
+    if (hash != settingsHash)
     {
-        if (hash != settingsHash)
-            font::clear_cache();
+        font::clear_cache();
         rt.uncache();
         settingsHash = hash;
-        gcclearedAtDraw = rt.gc_cleared();
     }
 
     for (uint level = interactive_base; level < depth; level++)

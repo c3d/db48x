@@ -16671,7 +16671,8 @@ void tests::regression_checks()
         .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ Z }")
         .test(CLEAR, "'AbCd' STOVX", ENTER).noerror()
         .test(CLEAR, "RCLVX", ENTER).expect("AbCd")
-        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }");
+        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }")
+        .test(CLEAR, "'x' STOVX", ENTER).noerror();
 
     step("Bug 1439: PPar premature range checking")
         .test(CLEAR, "20 30 XRange", ENTER)
