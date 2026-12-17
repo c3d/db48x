@@ -797,8 +797,30 @@ void tests::shift_logic()
         .test(CLEAR, "'EmptyDir' CRDIR EmptyDir VariablesMenu", ENTER)
         .noerror()
         .image_menus("menu-1row-empty", 1);
+    step("Colors of the rows in a single-row menu")
+        .test(CLEAR, "UPDIR ColorMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1)
+        .test(SHIFT).image_menus("menu-color-1row-left", 1)
+        .test(SHIFT).image_menus("menu-color-1row-right", 1)
+        .test(SHIFT);
+    step("Colors of the rows in a three-row menu")
+        .test(CLEAR, "ThreeRowsMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-color-3rows", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-left", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-right", 3)
+        .test(SHIFT);
+    step("Colors of the rows in square menus")
+        .test(CLEAR, "SquareMenus", ENTER).noerror()
+        .image_menus("menu-color-square", 3)
+        .test(SHIFT).image_menus("menu-color-square-left", 3)
+        .test(SHIFT).image_menus("menu-color-square-right", 3)
+        .test(SHIFT)
+        .test(CLEAR, "SingleRowMenus", ENTER).noerror()
+        .test(SHIFT).image_menus("menu-color-square-1row", 1)
+        .test(SHIFT, SHIFT)
+        .test(CLEAR, "RoundedMenus", ENTER).noerror();
     step("Return to three-row menus")
-        .test(CLEAR, "UPDIR 'EmptyDir' PGDIR ThreeRowsMenus MainMenu", ENTER)
+        .test(CLEAR, "PlainMenus 'EmptyDir' PGDIR ThreeRowsMenus MainMenu", ENTER)
         .noerror();
 }
 

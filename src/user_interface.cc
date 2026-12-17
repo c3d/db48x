@@ -1641,6 +1641,7 @@ bool user_interface::draw_menus()
 
     font_p font          = MenuFont;
     bool   square        = Settings.SquareMenus();
+    bool   colors        = Settings.ColorMenus();
     int    mh            = font->height() + 5 - square;
     int    mw            = (LCD_W - 10) / 6;
     int    sp            = (LCD_W - 5) - 6 * mw;
@@ -1732,17 +1733,34 @@ bool user_interface::draw_menus()
                 ? Settings.RoundMenuBackground()
                 : Settings.RoundMenuForeground();
 
+            // Shifted rows can use the colors of the shift keys. The selected
+            // row among three has a black background, but colored labels.
+            bool    tinted = colors && plane > 0;
+            bool    filled = alt || (tinted && single);
+            pattern rowbg  = plane == 1 ? Settings.LeftShiftBackground()
+                                        : Settings.RightShiftBackground();
+            pattern rowfg  = plane == 1 ? Settings.LeftShiftForeground()
+                                        : Settings.RightShiftForeground();
+            if (tinted)
+                color = filled ? rowfg : rowbg;
+
             if (square)
             {
                 mrect.x2++;
                 mrect.y2++;
-                color = Settings.SquareMenuForeground();
-                pattern border = alt
+                color = tinted ? rowfg
+                               : pattern(Settings.SquareMenuForeground());
+                pattern border = alt && !colors
                     ? Settings.SkippedMenuBackground()
                     : Settings.SelectedMenuForeground();
+                // With colors, close the outline at the bottom of the screen
+                if (colors && mrect.y2 >= LCD_H)
+                    mrect.y2 = LCD_H - 1;
                 Screen.fill(mrect, border);
                 mrect.inset(1, 1);
-                Screen.fill(mrect, pattern(Settings.SquareMenuBackground()));
+                Screen.fill(mrect, tinted
+                            ? rowbg
+                            : pattern(Settings.SquareMenuBackground()));
                 if (!alt)
                 {
                     rect trect(x - mw/2-1, my, x + mw/2, my+1);
@@ -1764,8 +1782,8 @@ bool user_interface::draw_menus()
                 mrect.inset(-1, 1);
                 Screen.fill(mrect, bg);
                 mrect.inset(2, 0);
-                if (alt)
-                    Screen.fill(mrect, fg);
+                if (filled)
+                    Screen.fill(mrect, tinted ? rowbg : fg);
                 mrect.inset(0, -1);
             }
 

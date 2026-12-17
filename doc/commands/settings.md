@@ -681,6 +681,18 @@ Display menus using rounded black or white tabs.
 
 Display menus using square white tabs.
 
+## ColorMenus
+
+Display the shifted rows of the menus in the colors of the shift keys, yellow
+for the second row and light blue for the third one. On a black and white
+screen, the labels of the shifted row of a single-row menu are black on white.
+The colors are `LeftShiftBackground`, `LeftShiftForeground`,
+`RightShiftBackground` and `RightShiftForeground`.
+
+## PlainMenus
+
+Display all the rows of the menus in the same colors.
+
 ## CursorBlinkRate
 
 Set the cursor blink rate in millisecond, between 50ms (20 blinks per second)

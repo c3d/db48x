@@ -1565,7 +1565,8 @@ MENU(UserInterfaceModesMenu,
      "SIPrefixCycle",                           ID_UnitsSIPrefixCycle,
 
      "Header",                                  ID_Header,
-     CustomHeaderRefresh::label,                ID_CustomHeaderRefresh
+     CustomHeaderRefresh::label,                ID_CustomHeaderRefresh,
+     "Color",                                   ID_ColorMenus
 );
 
 MENU(UserModeMenu,
