@@ -776,6 +776,30 @@ void tests::shift_logic()
         .test(SHIFT, ENTER)
         .alpha(true)
         .lower(true);
+
+    step("Single-row menu")
+        .test(CLEAR, "SingleRowMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1);
+    step("Single-row menu shows the left-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-left", 1);
+    step("Single-row menu shows the right-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-right", 1);
+    step("Single-row menu returns to the unshifted labels")
+        .test(SHIFT).image_menus("menu-1row", 1);
+    step("Single-row menu: only one row of labels")
+        .test(CLEAR, "{ 11 22 33 } TMENU", ENTER).noerror()
+        .image_menus("menu-1row-short", 1);
+    step("Single-row menu: shift keeps the labels of the only row")
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT);
+    step("Single-row menu is cleared in an empty directory")
+        .test(CLEAR, "'EmptyDir' CRDIR EmptyDir VariablesMenu", ENTER)
+        .noerror()
+        .image_menus("menu-1row-empty", 1);
+    step("Return to three-row menus")
+        .test(CLEAR, "UPDIR 'EmptyDir' PGDIR ThreeRowsMenus MainMenu", ENTER)
+        .noerror();
 }
 
 
