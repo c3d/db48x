@@ -1865,7 +1865,7 @@ bool user_interface::draw_menus()
                     if (dossier)
                     {
                         pattern fldcol = Settings.FolderCornerForeground();
-                        if (alt || square)
+                        if (filled || square)
                             Screen.glyph(mkx+3, ty-3, marker, font, color);
                         trect.inset(-2,-2);
                         Screen.clip(trect);
