@@ -3404,10 +3404,15 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
 //   One-sided Jacobi (Hestenes) method, making columns of g orthogonal
 // ----------------------------------------------------------------------------
 //   On exit, g contains U·Σ and v contains V such that A·V = U·Σ
+//   Two columns are orthogonal when their product is below what rounding
+//   gives for it, i.e. half a unit in the last place for each of the rows.
+//   A tighter bound would keep rotating on noise until the last sweep.
 {
     size_t      n   = g.cols;
     algebraic_g two = +integer::make(2);
-    algebraic_g eps = +decimal::make(1, -large(Settings.Precision()));
+    large       exp = 1 - large(Settings.Precision());
+    algebraic_g eps = +decimal::make(large(g.rows), exp);
+    eps = eps * eps;
 
     for (uint sweep = 0; sweep < JACOBI_MAX_SWEEPS; sweep++)
     {
@@ -3423,10 +3428,11 @@ static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
                 algebraic_g gamma = line_dot(gp, gq, g.rows, true);
                 if (!alpha || !beta || !gamma || program::interrupted())
                     return false;
-                algebraic_g limit = sqrt::run(alpha * beta) * eps;
-                if (!limit)
+                algebraic_g limit = alpha * beta * eps;
+                algebraic_g gsq   = real_part(gamma * conjugate(gamma));
+                if (!limit || !gsq)
                     return false;
-                if (gamma->is_zero(false) || !smaller_magnitude(limit, gamma))
+                if (algebraic::compare(gsq, limit) <= 0)
                     continue;
                 rotations = true;
 
