@@ -2418,7 +2418,7 @@ deviation as the Monte Carlo method, since Treal is almost linear in θmax over
 whose 95 % interval is ±1.65σ, not the ±2σ of a normal law. Only the draws show
 it.
 
-See also: [Simple Pendulum](#Simple Pendulum).
+See also: [Simple Pendulum](#Simple Pendulum).
 
 
 ## LabsLibrary
