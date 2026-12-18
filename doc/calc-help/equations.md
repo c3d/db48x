@@ -692,7 +692,7 @@ The 37 variables in the Force and Energy section are:
 * `Cd`: Drag coefficient
 * `E`: Energy (dim.: force·length, in SI: joule, J)
 * `F`: Force at `r` or `x`, or Spring force ([Hooke’s Law](#Hooke’s Law)), or Attractive
-force ([Law of Gravitation](#Law of Gravitation)), or Drag force ([Drag force](#Drag force))
+force ([Law of Gravitation](#Gravitation Law)), or Drag force ([Drag force](#Drag force))
 * `I`: Moment of inertia (dim.: mass·length^2, in SI: kg·m^2)
 * `k`: Spring constant (dim.: force/length, in SI: N/m)
 * `Ki`: Initial kinetic energy (dim.: force·length, in SI: joule, J)
@@ -705,7 +705,7 @@ force ([Law of Gravitation](#Law of Gravitation)), or Drag force ([Drag forc
 * `Nf`: Final rotational speed (dim.: turn/time, in SI: rpm)
 * `P`: Instantaneous power (dim.: energy/time, in SI: watt, W)
 * `Pavg`: Average power (dim.: energy/time, in SI: watt, W)
-* `r`: Radius from rotation axis, or Separation distance ([Law of Gravitation](#Law of Gravitation))
+* `r`: Radius from rotation axis, or Separation distance ([Law of Gravitation](#Gravitation Law))
 * `t`: Time
 * `v`: Velocity
 * `vf`: Final velocity
@@ -962,7 +962,7 @@ The 31 variables in the Heat Transfer section are:
 * `qr`: Heat transfer rate (dim.: power=energy/time, in SI: watt, W)
 * `T`: Temperature
 * `Tc`: Cold surface temperature ([Conduction^](#Conduction)), or Cold fluid temperature ([Convection](#Convection))
-* `Th`: Hot surface temperature, or Hot fluid temperature ([Conduction + Convection](#Conduction + Convection))
+* `Th`: Hot surface temperature, or Hot fluid temperature ([Conduction + Convection](#Conduction & Convection))
 * `Ti`: Initial temperature
 * `Tf`: Final temperature
 * `U`: Overall heat transfer coefficient (dim.: power/(area·temperature) in SI: W/(m^2·K))
@@ -1257,7 +1257,7 @@ m=1.67262 19259 5e-27_kg  B=0.8_T  q=1.60217 6634e-19_C  v=4.6e7_m/s  θ=3
 The 38 variables in the Motion section are:
 
 * `α`: Angular acceleration (dim.: angle/time^2, in SI: r/s^2)
-* `ω`: Angular velocity ([Circular Motion](#Circular Motion)), or Angular velocity at `t` ([Angular Motion](#Angular Motion)) (dim.: angle/time, in SI: r/s)
+* `ω`: Angular velocity ([Circular Motion](#Uniform Circular Motion)), or Angular velocity at `t` ([Angular Motion](#Angular Motion)) (dim.: angle/time, in SI: r/s)
 * `ω₀`: Initial angular velocity (dim.: angle/time, in SI: r/s)
 * `ρ`: Fluid density (dim.: mass/volume, in SI: kg/m^3)
 * `θ`: Angular position at `t` (dim.: angle)
@@ -1281,7 +1281,7 @@ The 38 variables in the Motion section are:
 * `t`: Time
 * `tf`: Time of flight of a projectile
 * `tfr`: time required to reach the fraction `fr` of the terminal velocity
-* `v`: Velocity at `t` ([linear Motion](#linear Motion)), or Tangential velocity at `r` ([Circular Motion](#Circular Motion)), or Falling velocity at time `t` ([Terminal Velocity](#Terminal Velocity)) & ([Buoyancy & Terminal Velocity](#Buoyancy & Terminal Velocity))
+* `v`: Velocity at `t` ([linear Motion](#linear Motion)), or Tangential velocity at `r` ([Circular Motion](#Uniform Circular Motion)), or Falling velocity at time `t` ([Terminal Velocity](#Terminal Velocity)) & ([Buoyancy & Terminal Velocity](#Buoyancy & Terminal Velocity))
 * `v0`: Initial velocity
 * `ve`: Escape velocity in a gravitational field
 * `vcx`: Horizontal (component x) of velocity at `t`
@@ -1865,8 +1865,8 @@ The 54 variables in the Solid State Devices section are:
 * `λ`: Modulation parameter (dim.: charge/energy, in SI: V^-1)
 * `μn`: Electron mobility (dim.: speed/(electric field), in SI: m^2/(V·s))
 * `φp`: Fermi potential (dim.: energy/charge, in SI: volt, V)
-* `ΔL`: Length adjustment ([PN Step Junctions](#PN Step Junctions)), or Channel encroachment ([NMOS Transistors](#NMOS Transistors)) (dim.: length)
-* `ΔW`: Width adjustment ([PN Step Junctions](#PN Step Junctions)), or Width contraction ([NMOS Transistors](#NMOS Transistors))
+* `ΔL`: Length adjustment ([PN Step Junctions](#PN Step Junctions)), or Channel encroachment ([NMOS Transistors](#NMOS Transistor)) (dim.: length)
+* `ΔW`: Width adjustment ([PN Step Junctions](#PN Step Junctions)), or Width contraction ([NMOS Transistors](#NMOS Transistor))
 * `a`: Channel thickness
 * `Aj`: Effective junction area
 * `BV`: Breakdown voltage (dim.: energy/charge, in SI: volt, V)
@@ -1890,9 +1890,9 @@ The 54 variables in the Solid State Devices section are:
 * `IS`: Transistor saturation current (dim.: charge/time, in SI: ampere, A)
 * `J`: Current density (dim.: current/area, in SI: A/m^2)
 * `Js`: Saturation current density (dim.: current/area, in SI: A/m^2)
-* `L`: Drawn mask length ([PN Step Junctions](#PN Step Junctions)), or Drawn gate length ([NMOS Transistors](#NMOS Transistors)), or Channel length ([JFETs](#JFETs))
+* `L`: Drawn mask length ([PN Step Junctions](#PN Step Junctions)), or Drawn gate length ([NMOS Transistors](#NMOS Transistor)), or Channel length ([JFETs](#JFETs))
 * `Le`: Effectives gate length
-* `NA`: P-side doping ([PN Step Junctions](#PN Step Junctions)), or Substrate doping ([NMOS Transistors](#NMOS Transistors)) (dim.: 1/volume, in SI: m^-3)
+* `NA`: P-side doping ([PN Step Junctions](#PN Step Junctions)), or Substrate doping ([NMOS Transistors](#NMOS Transistor)) (dim.: 1/volume, in SI: m^-3)
 * `ND`: N-side doping ([PN Step Junctions](#PN Step Junctions)), or N-channel doping ([JFETs](#JFETs)) (dim.: 1/volume, in SI: m^-3)
 * `ni`: Silicon density (dim.: 1/volume, in SI: m^-3)
 * `T`: Temperature
@@ -1908,7 +1908,7 @@ The 54 variables in the Solid State Devices section are:
 * `VGS`: Applied gate voltage (dim.: energy/charge, in SI: volt, V)
 * `Vt`: Threshold voltage (dim.: energy/charge, in SI: volt, V)
 * `Vt0`: Threshold voltage (at zero substrate voltage) (dim.: energy/charge, in SI: volt, V)
-* `W`: Drawn mask width ([PN Step Junctions](#PN Step Junctions)), or Drawn width ([NMOS Transistors](#NMOS Transistors)), or Channel width ([JFETs](#JFETs))
+* `W`: Drawn mask width ([PN Step Junctions](#PN Step Junctions)), or Drawn width ([NMOS Transistors](#NMOS Transistor)), or Channel width ([JFETs](#JFETs))
 * `We`: Effective width
 * `xd`: Depletion-region width
 * `xdmax`: Depletion-layer width
@@ -2586,7 +2586,7 @@ The 43 variables in the Modern Physics section are :
 
 * `β`: Relativistic speed ratio
 * `φ`: Work function of the substance([Photoelectric Effect](#Photoelectric Effect))(dim.: charge·voltage, in SI : eV); or Angle of the scattered electron ([Compton Scattering](#Compton Scattering))
-* `θ`: Scattered photon angle of deflection ([Photoelectric Effect](#Photoelectric Effect)) & ([Compton Scattering](#Compton Scattering)), or Angle between incident photon and cristallographic plane ([DeBroglie Wave](#DeBroglie Wave))
+* `θ`: Scattered photon angle of deflection ([Photoelectric Effect](#Photoelectric Effect)) & ([Compton Scattering](#Compton Scattering)), or Angle between incident photon and cristallographic plane ([DeBroglie Wave](#De Broglie Wave))
 * `γ`: Lorentz relativistic factor
 * `%rFr12`: Relative % of change between distribution fractions integrated from `f1` to `f2`
 * `%rFr34`: Relative % of change between distribution fractions integrated from `f3` to `f4`
