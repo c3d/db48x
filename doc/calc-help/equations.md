@@ -20,14 +20,14 @@ The 21 variables in the Columns and Beams section are:
 * `A`: Cross-sectional area
 * `a`: Distance to point load
 * `ε`: Eccentricity (dim.: length)
-* `c`: Distance to edge fiber ([Eccentric Columns](#Eccentric Columns)), or Distance to applied moment ([Beams](#Beams))
+* `c`: Distance to edge fiber ([Eccentric Columns](#Eccentric Columns)), or Distance to applied moment ([Beams](#Columns and Beams))
 * `E`: Modulus of elasticity (dim.: pressure=force/area, in SI: pascal, Pa)
 * `I`: Moment of inertia (dim.: length^4, in SI: m^4)
 * `K`: Effective length factor of column
 * `L`: Length of column or beam
 * `M`: Applied moment (dim.: length·force, in SI: N·m)
 * `Mx`: Internal bending moment at `x` (dim.: length·force, in SI: N·m)
-* `P`: Load ([Eccentric Columns](#Eccentric Columns)), or Point load ([beams](#Beams)) (dim.: force)
+* `P`: Load ([Eccentric Columns](#Eccentric Columns)), or Point load ([beams](#Columns and Beams)) (dim.: force)
 * `Pcr`: Critical load (dim.: force)
 * `r`: Radius of gyration
 * `V`: Shear force at `x`
@@ -173,12 +173,12 @@ The 78 variables in the Electricity section are:
 * `φs`: Series phase angle
 * `θ₁`: First subtended angle relative to the left end of the wire
 * `θ₂`: Second subtended angle relative to the right end of the wire
-* `ρ`: Resistivity (dim.: resistance·length; in SI: ohm·meter, Ω·m), or Volumic charge density ([Drift Speed & Current Density](#Drift Speed & Current Density)) (dim.: charge/volume, in SI: C/m^3)
+* `ρ`: Resistivity (dim.: resistance·length; in SI: ohm·meter, Ω·m), or Volumic charge density ([Drift Speed & Current Density](#Drift Speed & Current Density)) (dim.: charge/volume, in SI: C/m^3)
 * `ρ0`: Resistivity at the reference temperature `T0` (dim.: resistance·length; in SI: ohm·meter, Ω·m)
 * `ΔI`: Current Change (dim.: charge/time; in SI: ampere, A)
 * `Δt`: Time Change
 * `ΔV`: Voltage Change (dim.: energy/charge; in SI: volt, V)
-* `A`: Wire cross-section area ([Wire Resistance](#Wire Resistance)), or Solenoid cross-section area ([Solenoid Inductance](#Solenoid Inductance)), or Plate area ([Plate Capacitor](#Plate Capacitor))
+* `A`: Wire cross-section area ([Wire Resistance](#Wire Resistance)), or Solenoid cross-section area ([Solenoid Inductance](#Solenoid Inductance)), or Plate area ([Plate Capacitor](#Plate Capacitor))
 * `C`: Capacitance (dim.: charge^2/energy; in SI: farad, F)
 * `C1`: First capacitance (dim.: charge^2/energy; in SI: farad, F)
 * `C2`: Second capacitance (dim.: charge^2/energy; in SI: farad, F)
@@ -192,10 +192,10 @@ The 78 variables in the Electricity section are:
 * `F`: Force between charges
 * `f`: Frequency (dim.: time^-1)
 * `f0`: Resonant frequency (dim.: time^-1)
-* `I`: Current, or Total current ([Current Divider](#Current Divider)) (dim.: charge/time; in SI: ampere, A)
+* `I`: Current, or Total current ([Current Divider](#Current Divider)) (dim.: charge/time; in SI: ampere, A)
 * `I1`: Current in `R1` (dim.: charge/time; in SI: ampere, A)
 * `Imax`: Maximum current (dim.: charge/time; in SI: ampere, A)
-* `L`: Inductance (dim.: energy/current^2; in SI: henry, H), or Length ([Wire Resistance](#Wire Resistance)), ([Cylindrical Capacitor](#Cylindrical Capacitor))
+* `L`: Inductance (dim.: energy/current^2; in SI: henry, H), or Length ([Wire Resistance](#Wire Resistance)), ([Cylindrical Capacitor](#Cylindrical Capacitor))
 * `Lp`: Parallel inductance (dim.: energy/current^2; in SI: henry, H)
 * `Ls`: Series inductance (dim.: energy/current^2; in SI: henry, H)
 * `N`: Number of turns
@@ -224,7 +224,7 @@ The 78 variables in the Electricity section are:
 * `Vmax`: Maximum voltage (dim.: energy/charge; in SI: volt, V)
 * `XC`: Reactance of capacitor (dim.: energy·time/charge^2; in SI: ohm, Ω)
 * `XL`: Reactance of inductor (dim.: energy·time/charge^2; in SI: ohm, Ω)
-* `σ`: Conductivity (dim.: (resistance·length)^-1; in SI: siemens/meter, S/m), or Surface charge density ([E field infinite plate](#E field infinite plate)), ([Plate capacitor](#Plate capacitor)) (dim.: charge/area, in SI: C/m^2)
+* `σ`: Conductivity (dim.: (resistance·length)^-1; in SI: siemens/meter, S/m), or Surface charge density ([E field infinite plate](#E field infinite plate)), ([Plate capacitor](#Plate capacitor)) (dim.: charge/area, in SI: C/m^2)
 * `T`: Temperature (in SI: K)
 * `T0`: Fixed reference temperature for the measurement of resistivity (In SI: K)
 * `uE`: Volumic density of electric energy (dim.: energy/volume)
@@ -691,8 +691,8 @@ The 37 variables in the Force and Energy section are:
 * `at`: Tangential acceleration at `r`
 * `Cd`: Drag coefficient
 * `E`: Energy (dim.: force·length, in SI: joule, J)
-* `F`: Force at `r` or `x`, or Spring force ([Hooke’s Law](#Hooke’s Law)), or Attractive
-force ([Law of Gravitation](#Law of Gravitation)), or Drag force ([Drag force](#Drag force))
+* `F`: Force at `r` or `x`, or Spring force ([Hooke’s Law](#Hooke’s Law)), or Attractive
+force ([Law of Gravitation](#Gravitation Law)), or Drag force ([Drag force](#Drag force))
 * `I`: Moment of inertia (dim.: mass·length^2, in SI: kg·m^2)
 * `k`: Spring constant (dim.: force/length, in SI: N/m)
 * `Ki`: Initial kinetic energy (dim.: force·length, in SI: joule, J)
@@ -705,7 +705,7 @@ force ([Law of Gravitation](#Law of Gravitation)), or Drag force ([Drag force](#
 * `Nf`: Final rotational speed (dim.: turn/time, in SI: rpm)
 * `P`: Instantaneous power (dim.: energy/time, in SI: watt, W)
 * `Pavg`: Average power (dim.: energy/time, in SI: watt, W)
-* `r`: Radius from rotation axis, or Separation distance ([Law of Gravitation](#Law of Gravitation))
+* `r`: Radius from rotation axis, or Separation distance ([Law of Gravitation](#Gravitation Law))
 * `t`: Time
 * `v`: Velocity
 * `vf`: Final velocity
@@ -816,8 +816,8 @@ The 38 variables in the Gases section are:
 * `M`: Mach number
 * `m`: Mass
 * `MW`: Molecular weight (dim.: mass/mole, in SI: g/gmol)
-* `n`: Number of moles, or Polytropic constant ([Polytropic Processes](#Polytropic Processes))
-* `P`: Pressure, or Flow pressure ([Isentropic Flow](#Isentropic Flow)) (dim.: force/area, in SI: pascal, Pa)
+* `n`: Number of moles, or Polytropic constant ([Polytropic Processes](#Polytropic Processes))
+* `P`: Pressure, or Flow pressure ([Isentropic Flow](#Isentropic Flow)) (dim.: force/area, in SI: pascal, Pa)
 * `P0`: Stagnation pressure (dim.: force/area, in SI: pascal, Pa)
 * `Pc`: Pseudocritical pressure (dim.: force/area, in SI: pascal, Pa)
 * `Pin`: Initial pressure (dim.: force/area, in SI: pascal, Pa)
@@ -825,7 +825,7 @@ The 38 variables in the Gases section are:
 * `Pr`: Reduced pressure
 * `Pri`: Initial reduced ressure
 * `Prf`: Final reduced pressure
-* `T`: Temperature, or Flow temperature ([Isentropic Flow](#Isentropic Flow))
+* `T`: Temperature, or Flow temperature ([Isentropic Flow](#Isentropic Flow))
 * `T0`: Stagnation temperature
 * `Tc`: Pseudocritical temperature
 * `Tr`: Reduced temperature
@@ -962,7 +962,7 @@ The 31 variables in the Heat Transfer section are:
 * `qr`: Heat transfer rate (dim.: power=energy/time, in SI: watt, W)
 * `T`: Temperature
 * `Tc`: Cold surface temperature ([Conduction^](#Conduction)), or Cold fluid temperature ([Convection](#Convection))
-* `Th`: Hot surface temperature, or Hot fluid temperature ([Conduction + Convection](#Conduction + Convection))
+* `Th`: Hot surface temperature, or Hot fluid temperature ([Conduction + Convection](#Conduction & Convection))
 * `Ti`: Initial temperature
 * `Tf`: Final temperature
 * `U`: Overall heat transfer coefficient (dim.: power/(area·temperature) in SI: W/(m^2·K))
@@ -1091,7 +1091,7 @@ The magnetic field expression differs depending upon whether the point at `r` is
 @ Save B for later
 ```
 
-The code below saves the reference value for comparison with the example 2 in [B Field Finite Wire](#B Field Finite Wire):
+The code below saves the reference value for comparison with the example 2 in [B Field Finite Wire](#Straight Wire Finite):
 ```rpl
 @ Save the reference value for comparison below
 B0=B
@@ -1153,7 +1153,7 @@ The expression for the magnetic field in the center is approximately valid if th
 'ROOT(ⒺB Field In Infinite Solenoid;[B];[1_T])'
 @ Save B for later use
 ```
-The code below saves the reference value for comparison with the example 2 in [B Field Finite Solenoid](#B Field Finite Solenoid):
+The code below saves the reference value for comparison with the example 2 in [B Field Finite Solenoid](#B Field In Finite Solenoid):
 ```rpl
 @ Save the reference value for comparison below
 B0=B
@@ -1257,11 +1257,11 @@ m=1.67262 19259 5e-27_kg  B=0.8_T  q=1.60217 6634e-19_C  v=4.6e7_m/s  θ=3
 The 38 variables in the Motion section are:
 
 * `α`: Angular acceleration (dim.: angle/time^2, in SI: r/s^2)
-* `ω`: Angular velocity ([Circular Motion](#Circular Motion)), or Angular velocity at `t` ([Angular Motion](#Angular Motion)) (dim.: angle/time, in SI: r/s)
+* `ω`: Angular velocity ([Circular Motion](#Uniform Circular Motion)), or Angular velocity at `t` ([Angular Motion](#Angular Motion)) (dim.: angle/time, in SI: r/s)
 * `ω₀`: Initial angular velocity (dim.: angle/time, in SI: r/s)
 * `ρ`: Fluid density (dim.: mass/volume, in SI: kg/m^3)
 * `θ`: Angular position at `t` (dim.: angle)
-* `θ0`: Initial angular position ([Angular Motion](#Angular Motion)), or Initial vertical angle ([Projectile Motion](#Projectile Motion))
+* `θ0`: Initial angular position ([Angular Motion](#Angular Motion)), or Initial vertical angle ([Projectile Motion](#Projectile Motion))
 * `φ`: Latitude (dim.: angle)
 * `a`: Acceleration
 * `Ah`: Projected horizontal area
@@ -1275,13 +1275,13 @@ The 38 variables in the Motion section are:
 * `m`: Mass
 * `Mp`: Planet or star mass
 * `N`: Rotational speed (dim.: time^-1, in SI: hertz, Hz)
-* `R`: Horizontal range ([Projectile Motion](#Projectile Motion)), or Planet or Star radius ([Object in Free Fall](#Object in Free Fall)) & ([Escape and Orbital Velocities](#Escape and Orbital Velocities))
+* `R`: Horizontal range ([Projectile Motion](#Projectile Motion)), or Planet or Star radius ([Object in Free Fall](#Object in Free Fall)) & ([Escape and Orbital Velocities](#Escape and Orbital Velocities))
 * `r`: Radius
 * `rc`: Radius of circular motion
 * `t`: Time
 * `tf`: Time of flight of a projectile
 * `tfr`: time required to reach the fraction `fr` of the terminal velocity
-* `v`: Velocity at `t` ([linear Motion](#linear Motion)), or Tangential velocity at `r` ([Circular Motion](#Circular Motion)), or Falling velocity at time `t` ([Terminal Velocity](#Terminal Velocity)) & ([Buoyancy & Terminal Velocity](#Buoyancy & Terminal Velocity))
+* `v`: Velocity at `t` ([linear Motion](#linear Motion)), or Tangential velocity at `r` ([Circular Motion](#Uniform Circular Motion)), or Falling velocity at time `t` ([Terminal Velocity](#Terminal Velocity)) & ([Buoyancy & Terminal Velocity](#Buoyancy & Terminal Velocity))
 * `v0`: Initial velocity
 * `ve`: Escape velocity in a gravitational field
 * `vcx`: Horizontal (component x) of velocity at `t`
@@ -1405,7 +1405,7 @@ The 40 variables in the Optics section are:
 * `Δyint`: Distance between bright fringes on the interference screen
 * `Δydiff`: Width of the central maximum of diffraction
 * `λ`: Light wavelength
-* `θ`: Angle between initial light polarisation direction and polarizer transmission axis ([Malus Law](#Malus Law)), or Angle subtended by two points separated by y on the screen and the middle of one slit ([2 Slits Young Interference](#2 Slits Young Interference)), or two slits ([One Slit Diffraction](#One Slit Diffraction))
+* `θ`: Angle between initial light polarisation direction and polarizer transmission axis ([Malus Law](#Malus Law)), or Angle subtended by two points separated by y on the screen and the middle of one slit ([2 Slits Young Interference](#2 Slits Young Interference)), or two slits ([One Slit Diffraction](#One Slit Diffraction))
 * `θ0`: Acceptance angle to enter an optical fiber in the outer medium of refraction index `n0f`
 * `θ₁`: Angle of incidence in the medium of refraction index n1
 * `θ₂`: Angle of refraction in the medium of refraction index n2
@@ -1865,8 +1865,8 @@ The 54 variables in the Solid State Devices section are:
 * `λ`: Modulation parameter (dim.: charge/energy, in SI: V^-1)
 * `μn`: Electron mobility (dim.: speed/(electric field), in SI: m^2/(V·s))
 * `φp`: Fermi potential (dim.: energy/charge, in SI: volt, V)
-* `ΔL`: Length adjustment ([PN Step Junctions](#PN Step Junctions)), or Channel encroachment ([NMOS Transistors](#NMOS Transistors)) (dim.: length)
-* `ΔW`: Width adjustment ([PN Step Junctions](#PN Step Junctions)), or Width contraction ([NMOS Transistors](#NMOS Transistors))
+* `ΔL`: Length adjustment ([PN Step Junctions](#PN Step Junctions)), or Channel encroachment ([NMOS Transistors](#NMOS Transistor)) (dim.: length)
+* `ΔW`: Width adjustment ([PN Step Junctions](#PN Step Junctions)), or Width contraction ([NMOS Transistors](#NMOS Transistor))
 * `a`: Channel thickness
 * `Aj`: Effective junction area
 * `BV`: Breakdown voltage (dim.: energy/charge, in SI: volt, V)
@@ -1890,10 +1890,10 @@ The 54 variables in the Solid State Devices section are:
 * `IS`: Transistor saturation current (dim.: charge/time, in SI: ampere, A)
 * `J`: Current density (dim.: current/area, in SI: A/m^2)
 * `Js`: Saturation current density (dim.: current/area, in SI: A/m^2)
-* `L`: Drawn mask length ([PN Step Junctions](#PN Step Junctions)), or Drawn gate length ([NMOS Transistors](#NMOS Transistors)), or Channel length ([JFETs](#JFETs))
+* `L`: Drawn mask length ([PN Step Junctions](#PN Step Junctions)), or Drawn gate length ([NMOS Transistors](#NMOS Transistor)), or Channel length ([JFETs](#JFETs))
 * `Le`: Effectives gate length
-* `NA`: P-side doping ([PN Step Junctions](#PN Step Junctions)), or Substrate doping ([NMOS Transistors](#NMOS Transistors)) (dim.: 1/volume, in SI: m^-3)
-* `ND`: N-side doping ([PN Step Junctions](#PN Step Junctions)), or N-channel doping ([JFETs](#JFETs)) (dim.: 1/volume, in SI: m^-3)
+* `NA`: P-side doping ([PN Step Junctions](#PN Step Junctions)), or Substrate doping ([NMOS Transistors](#NMOS Transistor)) (dim.: 1/volume, in SI: m^-3)
+* `ND`: N-side doping ([PN Step Junctions](#PN Step Junctions)), or N-channel doping ([JFETs](#JFETs)) (dim.: 1/volume, in SI: m^-3)
 * `ni`: Silicon density (dim.: 1/volume, in SI: m^-3)
 * `T`: Temperature
 * `tox`: Gate silicon dioxide thickness
@@ -1908,7 +1908,7 @@ The 54 variables in the Solid State Devices section are:
 * `VGS`: Applied gate voltage (dim.: energy/charge, in SI: volt, V)
 * `Vt`: Threshold voltage (dim.: energy/charge, in SI: volt, V)
 * `Vt0`: Threshold voltage (at zero substrate voltage) (dim.: energy/charge, in SI: volt, V)
-* `W`: Drawn mask width ([PN Step Junctions](#PN Step Junctions)), or Drawn width ([NMOS Transistors](#NMOS Transistors)), or Channel width ([JFETs](#JFETs))
+* `W`: Drawn mask width ([PN Step Junctions](#PN Step Junctions)), or Drawn width ([NMOS Transistors](#NMOS Transistor)), or Channel width ([JFETs](#JFETs))
 * `We`: Effective width
 * `xd`: Depletion-region width
 * `xdmax`: Depletion-layer width
@@ -2061,9 +2061,9 @@ The 39 variables in the Waves section are:
 * `ρ`: Volumic density of medium (dim.: mass/volume, in SI: kg/m^3)
 * `θcone`: Angle at the tip of the cone formed by the supersonic shockwave
 * `μ`: Linear density of a string (dim.: mass/length, in SI: kg/m)
-* `as`: Acceleration at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Acceleration at `x` and `t` of air particles ([Sound Waves](#Sound Waves))
+* `as`: Acceleration at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Acceleration at `x` and `t` of air particles ([Sound Waves](#Sound Waves))
 * `ay`: Acceleration at `x` and `t` of vibrating particles for transversal waves
-* `B`: Bulk modulus of elasticity ([Sound Waves](#Sound Waves)) (dim.: pressure, in SI: Pa), or Magnetic field ([Electromagnetic Waves](#Electromagnetic Waves)) (dim.: mass/(time^2·current), in SI: T)
+* `B`: Bulk modulus of elasticity ([Sound Waves](#Sound Waves)) (dim.: pressure, in SI: Pa), or Magnetic field ([Electromagnetic Waves](#Electromagnetic Waves)) (dim.: mass/(time^2·current), in SI: T)
 * `E`: Electric field at `x` and `t` of an electromagnetic wave (dim.: force/charge, in SI: N/C=V/m)
 * `Em`: Electric Field amplitude (dim.: force/charge, in SI: N/C=V/m)
 * `f`: Frequency (dim.: 1/time; in SI: hertz, Hz)
@@ -2080,15 +2080,15 @@ The 39 variables in the Waves section are:
 * `ninteger`: Harmonics number being an integer number
 * `nodd`: Harmonics number being an odd number
 * `Ps`: Power of the source (dim.: energy/time, in SI: watt, W)
-* `s`: Longitudinal displacement at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Longitudinal displacement at `x` and `t` of air particles ([Sound Waves](#Sound Waves))
-* `sm`: Longitudinal displacement amplitude of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Longitudinal displacement amplitude of air particles ([Sound Waves](#Sound Waves))
+* `s`: Longitudinal displacement at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Longitudinal displacement at `x` and `t` of air particles ([Sound Waves](#Sound Waves))
+* `sm`: Longitudinal displacement amplitude of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Longitudinal displacement amplitude of air particles ([Sound Waves](#Sound Waves))
 * `t`: Time
 * `T`: Tension ([String Standing Waves](#String Standing Waves))
 * `Tair`: Air temperature ([Doppler Effect](#Doppler Effect)), ([Mach Number](#Mach Number)) & ([Sound Wave Harmonics](#Sound Wave Harmonics))
-* `u`: Mass or flow velocity ([Mach Number](#Mach Number))
-* `v`: Velocity of the propagating sound in medium ([Sound Waves](#Sound Waves)), or Wave speed ([Transverse Waves](#Transverse Waves)) & ([Longitudinal Waves](#Longitudinal Waves))
+* `u`: Mass or flow velocity ([Mach Number](#Mach Number))
+* `v`: Velocity of the propagating sound in medium ([Sound Waves](#Sound Waves)), or Wave speed ([Transverse Waves](#Transverse Waves)) & ([Longitudinal Waves](#Longitudinal Waves))
 * `vr`: Speed of the receiver relative to the medium
-* `vs`: Velocity at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Velocity at `x` and `t` of air particles ([Sound Waves](#Sound Waves)), or Speed of the source relative to the medium ([Doppler Effect](#Doppler Effect))
+* `vs`: Velocity at `x` and `t` of vibrating particles ([Longitudinal Waves](#Longitudinal Waves)), or Velocity at `x` and `t` of air particles ([Sound Waves](#Sound Waves)), or Speed of the source relative to the medium ([Doppler Effect](#Doppler Effect))
 * `vsair`: Velocity of the propagating sound in the ait as a function of temperature
 * `vy`: Velocity at `x` and `t` of vibrating particles for transversal waves
 * `x`: Position
@@ -2206,7 +2206,7 @@ The 110 variables in the Relativity section are:
 * `βe`: Escape velocity relativistic speed ratio
 * `βp`: Plane velocity relativistic speed ratio
 * `βg`: Ground velocity relativistic speed ratio
-* `Δt`: Proper time interval ([Time Dilation](#Time Dilation)), or Duration of the circumnavigation trip at latitude `φ` ([Circumnavigating Airplanes](#Circumnavigating Airplanes))
+* `Δt`: Proper time interval ([Time Dilation](#Time Dilation)), or Duration of the circumnavigation trip at latitude `φ` ([Circumnavigating Airplanes](#Circumnavigating Airplanes))
 * `Δtp`: Dilated time interval
 * `ΔtpG`: Gravitationally dilated time interval
 * `Δx`: Proper space interval
@@ -2585,12 +2585,12 @@ M=1000_kg  t=8.40716 15834 7⁳⁻⁸ s
 The 43 variables in the Modern Physics section are :
 
 * `β`: Relativistic speed ratio
-* `φ`: Work function of the substance([Photoelectric Effect](#Photoelectric Effect))(dim.: charge·voltage, in SI : eV); or Angle of the scattered electron ([Compton Scattering](#Compton Scattering))
-* `θ`: Scattered photon angle of deflection ([Photoelectric Effect](#Photoelectric Effect)) & ([Compton Scattering](#Compton Scattering)), or Angle between incident photon and cristallographic plane ([DeBroglie Wave](#DeBroglie Wave))
+* `φ`: Work function of the substance([Photoelectric Effect](#Photoelectric Effect))(dim.: charge·voltage, in SI : eV); or Angle of the scattered electron ([Compton Scattering](#Compton Scattering))
+* `θ`: Scattered photon angle of deflection ([Photoelectric Effect](#Photoelectric Effect)) & ([Compton Scattering](#Compton Scattering)), or Angle between incident photon and cristallographic plane ([DeBroglie Wave](#De Broglie Wave))
 * `γ`: Lorentz relativistic factor
 * `%rFr12`: Relative % of change between distribution fractions integrated from `f1` to `f2`
 * `%rFr34`: Relative % of change between distribution fractions integrated from `f3` to `f4`
-* `λ`: Wavelength of the incident photon ([Compton Scattering](#Compton Scattering))
+* `λ`: Wavelength of the incident photon ([Compton Scattering](#Compton Scattering))
 * `λp`: Wavelength of the diffused photon
 * `A`: Area, or Total activity ([Radioactivity](#Radioactivity)) (dim.: number of decay/time, in SI: becquerel, Bq)
 * `d`: Interatomic distance between cristallographic plane
@@ -2713,7 +2713,7 @@ The 52 variables in the Nuclear Physics section are:
 
 * `λ`: Decay constant (Radioactivity) (dim.: 1/time, in SI: s^-1)
 * `Δm`: Mass default
-* `A`: Total activity at time `t` ([Radioactivity](#Radioactivity)) (dim.: number of decay/time, in SI: becquerel, Bq), or Mass number ([Nuclear Physics](#Nuclear Physics))
+* `A`: Total activity at time `t` ([Radioactivity](#Radioactivity)) (dim.: number of decay/time, in SI: becquerel, Bq), or Mass number ([Nuclear Physics](#Nuclear Physics))
 * `abdaughter`: Abundance of the daughter nuclide
 * `abparent`: Abondance of the parent radionuclide
 * `abtot`: Total abondance of the nuclide
@@ -2740,7 +2740,7 @@ The 52 variables in the Nuclear Physics section are:
 * `mX`: Mass of reactant neutral atom `X` (In SI: u)
 * `mY`: Mass of product neutral atom `X` (In SI: u)
 * `MW`: Mass weight (dim.: mass/mol, in SI: g/mol)
-* `N`: Number of nuclide at time `t` ([Radioactivity](#Radioactivity)), or Number of neutron ([Nuclear Physics](#Nuclear Physics))
+* `N`: Number of nuclide at time `t` ([Radioactivity](#Radioactivity)), or Number of neutron ([Nuclear Physics](#Nuclear Physics))
 * `nn`: Number of neutrons produced in a fission reaction
 * `N0`: Initial number of nuclide
 * `Q`: Reaction energy of a nuclear reaction (dim.: charge·voltage, in SI: MeV)
@@ -4541,7 +4541,7 @@ The 110 variables in the Rocketry section are:
 * `Cfx`: Thrust coefficient (dim.: dimensionless)
 * `It`: Total impulse (dim.: force*time, in SI: N*s)
 * `Vbo`: Burnout velocity (dim.: speed)
-* `n`: Number of rocket stages ([Optimal Staging](#Optimal Staging)), or Solid propellant burn-rate pressure exponent ([Solid Rocket Burn Rate](#Solid Rocket Burn Rate))
+* `n`: Number of rocket stages ([Optimal Staging](#Optimal Staging)), or Solid propellant burn-rate pressure exponent ([Solid Rocket Burn Rate](#Solid Rocket Burn Rate))
 * `MR`: Per-stage mass ratio (dim.: dimensionless)
 * `Rt`: Nozzle throat radius (dim.: length)
 * `Rex`: Nozzle exit radius (dim.: length)

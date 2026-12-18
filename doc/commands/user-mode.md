@@ -61,7 +61,7 @@ then the cursor will automatically be positioned at that location.
 ## AssignKey
 
 The `ASN` command defines the behaviour of a given key in user mode.
-It takes two arguments, an object and a [key position](#key-position).
+It takes two arguments, an object and a [key position](#key-positions).
 The assignment is placed in the `KeyMap` variable for the current directory.
 
 To clear an assignment, assign `StandardKey` to a given key.

@@ -1027,7 +1027,7 @@ These results were checked against an independent computation in double
 precision, and against Monte Carlo runs of 100 000 draws or more: θmax =
 70.0067±σ1.2218° (Monte Carlo: 1.2194°).
 
-See also: [ΔROOT](#Δroot), [DemoPendulum](#dmopendulum).
+See also: [ΔROOT](#Δroot), [DemoPendulum](#DemoPendulum).
 
 
 ## ΔROOT
@@ -2418,7 +2418,7 @@ deviation as the Monte Carlo method, since Treal is almost linear in θmax over
 whose 95 % interval is ±1.65σ, not the ±2σ of a normal law. Only the draws show
 it.
 
-See also: [Simple Pendulum](#Simple Pendulum).
+See also: [Simple Pendulum](#Simple Pendulum).
 
 
 ## LabsLibrary

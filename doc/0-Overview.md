@@ -16,7 +16,7 @@ You can also [try it in your browser](http://48calc.org).
 
 * [Using the on-line help](#help)
 * [Quickstart guide](#quickstart-guide)
-* [Programming examples](#rpl-programming-examples)
+* [Programming examples](#rpl-programming)
 * [State of the project](#state-of-the-project)
 * [Design overview](#design-overview)
 * [Keyboard interaction](#keyboard-interaction)
@@ -309,7 +309,7 @@ Here are a few of the interesting RPL-specific key mappings:
   state can be transferred to another machine, and survives system reset or
   firmware upgrades.
 
-* 🟨 _0_ (_SETUP_) shows the firmware's [SystemMenu](#SystemMenu), for example
+* 🟨 _0_ (_SETUP_) shows the firmware's [system menu](#system-menu), for example
   to load the original DM-42 or DM-32 program, activate USB disk, and to access
   some calculator preferences.
 

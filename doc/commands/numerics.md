@@ -74,8 +74,8 @@ For example, `1/4 →Num` results in `0.25`.
 
 Convert decimal values to fractions. For example `1.25 →Frac` gives `5/4`.
 The precision of the conversion in digits is defined by
-[→FracDigits](#ToFractionDigits), and the maximum number of iterations for the
-conversion is defined by [→FracDigits](#ToFractionIterations)
+`FractionDigits`, and the maximum number of iterations for the
+conversion is defined by `FractionIterations`
 
 ## →Qπ
 

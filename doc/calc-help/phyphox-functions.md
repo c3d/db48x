@@ -133,7 +133,7 @@ a line falls as the power 3/2 of the number of points: a recording four times
 longer would give the period eight times better.
 
 See also: [SensorPeriod](#sensorperiod), [PendulumData](#pendulumdata),
-[Simple Pendulum](#Simple Pendulum), [SciRngText](#scirngtext).
+[Simple Pendulum](#Simple Pendulum), [SciRngText](#scirngtext).
 
 
 ## SensorPeriod

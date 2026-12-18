@@ -405,7 +405,7 @@ Unified atomic mass unit.
 A unit of mass defined as one twelfth of the mass of an unbound neutral atom of
 carbon-12 in its nuclear and electronic ground state and at rest. It is a non-SI
 unit accepted for use with SI. It is identical to the
-[Dalton](#dalton constant). [CODATA](#codata)
+[Dalton](#Da-constant). [CODATA](#codata)
 
 ### uc² constant
 
