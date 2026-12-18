@@ -262,7 +262,7 @@ DEFINES_profile = NDEBUG
 
 # Groups of matrix commands that are built when there is enough flash.
 # The DM42 has the eigenvalues, singular values and least squares, as well
-# as the diagonal and Schur groups, which are cheap (about 1.3K together).
+# as the diagonal, Schur and analysis groups (about 2.3K together).
 # To add another group to the DM42 build, add its name to DEFINES_dm42.
 MATRIX_GROUPS =	CONFIG_MATRIX_DIAGONAL			\
 		CONFIG_MATRIX_SCHUR			\
@@ -273,6 +273,7 @@ MATRIX_GROUPS =	CONFIG_MATRIX_DIAGONAL			\
 DEFINES_dm42 =	DM42					\
 		CONFIG_MATRIX_DIAGONAL			\
 		CONFIG_MATRIX_SCHUR			\
+		CONFIG_MATRIX_ANALYSIS			\
 		MEMORY=100
 DEFINES_dm32 = 	DM32					\
 		LGAMMA_CRASHES				\

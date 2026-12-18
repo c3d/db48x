@@ -4,11 +4,11 @@ Some of the matrix commands are only built into the firmware of calculators
 that have enough flash memory for them. Calculators with 1 MB of flash memory
 only have the commands that existed before and the commands for eigenvalues
 (`EGV`, `EGVL`), singular values (`SVD`, `SVL`), least squares (`LSQ`), the
-Schur decomposition (`Schur`, `SRAD`) and diagonals (`→Diag`, `Diag→`). On
-these calculators, the keys for the following commands in the `MatrixMenu`
-report a "Not yet implemented" error:
+Schur decomposition (`Schur`, `SRAD`), diagonals (`→Diag`, `Diag→`) and matrix
+analysis (`RANK`, `TRACE`, `SNRM`, `RSD`). On these calculators, the keys for
+the following commands in the `MatrixMenu` report a "Not yet implemented"
+error:
 
-* Matrix analysis: `RANK`, `TRACE`, `SNRM`, `RSD`
 * Matrix operations: `HILBERT`, `VANDERMONDE`, `HADAMARD`, `RCI`, `RCIJ`,
   `RDM`, `AXL`, `MAD`, `KER`, `IMAGE`, `BASIS`, `IBASIS`, `PMINI`,
   `SYLVESTER`, `LDUP`
