@@ -461,7 +461,7 @@ Access: [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F6; [ModesMenu](#mo
 
 Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmenu-reference) F5; [VectorMenu](#vectormenu) 🟨 F6
 
-*4 pages · 55 items total*
+*4 pages · 58 items total*
 
 **Page 1**
 
