@@ -33,7 +33,7 @@ The message is incorrect.
 There is a lot there.
 The Android `Files` App is just not allowed to show it.
 
-<img src="images/ANDROID.md/Files.png" width="40%">
+<img src="images_ANDROID.md/Files.png" width="40%">
 
 Note that the screenshots here show a relevant state in the process.
 At the top of the screenshot there are a few lines that show where this is in the file structure.
@@ -49,8 +49,8 @@ Then it can't go further as shown in the first screenshot below.
 But it does provide a way out via `System File Manager`.
 That does give you access to  `.../Android/data/org.db50x/files/` as shown in the second screenshot below..
 
-<img src="images/ANDROID.md/Cx File Explorer.png" width="40%">
-<img src="images/ANDROID.md/System File Manager.png" width="40%">
+<img src="images_ANDROID.md/Cx_File_Explorer.png" width="40%">
+<img src="images_ANDROID.md/System_File_Manager.png" width="40%">
 
 With the `System File Manager` App you can work on or with the DB50X files.
 You can e.g. copy files to or from your Google Drive.
@@ -72,7 +72,7 @@ The partial screenshot below shows the use of the Dolphin file manager on Linux.
 From the root of the Android device, `Pixel 10` here,
 the path to the relevant files, as shown at the top, is followed.
 
-<img src="images/ANDROID.md/Dolphin.png" width="100%">
+<img src="images_ANDROID.md/Dolphin.png" width="100%">
 
 
 ## state or keymap files
@@ -95,7 +95,7 @@ It allows you to specify a name for the state file.
 The default is a_file_name with the extension 48S
 as shown in the screenshot below.
 
-<img src="images/ANDROID.md/Save_State.png" width="40%">
+<img src="images_ANDROID.md/Save_State.png" width="40%">
 
 You tap the SAVE button.
 Android then immediately creates an empty file with that name in the current location.
@@ -108,7 +108,7 @@ but in a file in the appropriate directory.
 A message about the used file is presented
 as shown in the screenshot below.
 
-<img src="images/ANDROID.md/Using_file.png" width="40%">
+<img src="images_ANDROID.md/Using_file.png" width="40%">
 
 
 ### Load State, Merge State or Load keymap
@@ -117,7 +117,7 @@ The `Load State` operation from the system menu calls the `File selector`.
 It allows you to select a file
 as shown in the screenshot below.
 
-<img src="images/ANDROID.md/Load_State.png" width="40%">
+<img src="images_ANDROID.md/Load_State.png" width="40%">
 
 Note that the a_file_name.48S shown in the above screenshot is empty.
 That doesn't matter, only its name is relevant (see below).
@@ -137,6 +137,23 @@ Try to `Merge State` Demo.48S that way.
 
 The `Merge State` and `Load keymap` operations work similarly.
 
+
+## Automatic save of state
+
+If the App is suspended Android may terminate it.
+Android does not take care of the state.
+You could loose important state information (stack, variables ...) that way.
+To prevent that, the App automatically saves the state whenever the App is hidden or suspended.
+This emulates the keeping of the state when you switch off a DM42(n) / DM32.
+
+If the state is large, saving it can take some time.
+Android could then terminate the App before the save is complete.
+An incomplete state may turn out to be a corrupt / unloadable state.
+To mitigate that risc the automatic save is to a temporary file.
+Finally the temporary file will be renamed to the state file.
+If the App doesn't get through the rename, the previous state file will still be there.
+
+If you have a large state, it is advised to purposely save it.
 
 # Install
 
@@ -172,7 +189,7 @@ So your state is safe!
 
 The easiest way might be to clone the github repository and use the Actions in your clone.
 
-This description, to build locally, is based on Fedora 43 with J(ava) D(evelopment) K(it) version 25.
+This description, to build locally, is based on Fedora 45 with J(ava) D(evelopment) K(it) version 25.
 Other versions might work. 
 YMMV.
 
