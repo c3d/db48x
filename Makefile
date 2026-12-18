@@ -260,16 +260,30 @@ DEFINES_fast = NDEBUG
 DEFINES_faster = NDEBUG
 DEFINES_profile = NDEBUG
 
+# Groups of matrix commands that are built when there is enough flash.
+# The DM42 has the eigenvalues, singular values and least squares, as well
+# as the diagonal and Schur groups, which are cheap (about 1.3K together).
+# To add another group to the DM42 build, add its name to DEFINES_dm42.
+MATRIX_GROUPS =	CONFIG_MATRIX_DIAGONAL			\
+		CONFIG_MATRIX_SCHUR			\
+		CONFIG_MATRIX_ANALYSIS			\
+		CONFIG_MATRIX_OPERATIONS		\
+		CONFIG_MATRIX_ISOMETRIES
+
 DEFINES_dm42 =	DM42					\
+		CONFIG_MATRIX_DIAGONAL			\
+		CONFIG_MATRIX_SCHUR			\
 		MEMORY=100
 DEFINES_dm32 = 	DM32					\
 		LGAMMA_CRASHES				\
 		CONFIG_FIXED_BASED_OBJECTS		\
+		$(MATRIX_GROUPS)			\
 		DEOPTIMIZE_CATALOG			\
 		MEMORY=500
 DEFINES_dm42n = DM42N					\
 		LGAMMA_CRASHES				\
 		CONFIG_FIXED_BASED_OBJECTS		\
+		$(MATRIX_GROUPS)			\
 		DEOPTIMIZE_CATALOG			\
 		MEMORY=500
 DEFINES_sim =	SIMULATOR				\

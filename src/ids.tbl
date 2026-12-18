@@ -475,19 +475,28 @@ CMD(QRFactorization)                            ALIAS(QRFactorization, "QRDecomp
 NAMED(LQ,       "LQFactorization")              ALIAS(LQ, "LQDecomposition")
 NAMED(Cholesky, "CholeskyFactorization")        ALIAS(Cholesky, "CholeskyDecomposition")
 NAMED(COND,     "ConditionNumber")              ALIAS(COND, "CondNum")
+#if CONFIG_MATRIX_DIAGONAL
 NAMED(FromDiagonal, "Diag→")
 NAMED(ToDiagonal,   "→Diag")
+#endif // CONFIG_MATRIX_DIAGONAL
 NAMED(EGV,      "Eigenvectors")
 NAMED(EGVL,     "Eigenvalues")
 NAMED(SVD,      "SingularValueDecomposition")
 NAMED(SVL,      "SingularValues")
+#if CONFIG_MATRIX_SCHUR
 NAMED(Schur,    "SchurDecomposition")
 NAMED(SRAD,     "SpectralRadius")              ALIAS(SRAD, "SpecRad")
+#endif // CONFIG_MATRIX_SCHUR
+#if CONFIG_MATRIX_ANALYSIS
 NAMED(SNRM,     "SpectralNorm")
 NAMED(RANK,     "MatrixRank")
 NAMED(TRACE,    "MatrixTrace")
+#endif // CONFIG_MATRIX_ANALYSIS
 NAMED(LSQ,      "LeastSquares")
+#if CONFIG_MATRIX_ANALYSIS
 NAMED(RSD,      "Residual")
+#endif // CONFIG_MATRIX_ANALYSIS
+#if CONFIG_MATRIX_OPERATIONS
 NAMED(HILBERT,  "HilbertMatrix")
 NAMED(VANDERMONDE, "VandermondeMatrix")
 NAMED(HADAMARD, "HadamardProduct")
@@ -503,9 +512,12 @@ NAMED(IBASIS,   "VectorSpaceIntersection")
 NAMED(PMINI,    "MinimalPolynomial")
 NAMED(SYLVESTER, "SylvesterDiagonalization")
 NAMED(LDUP,     "FractionFreeLU")
+#endif // CONFIG_MATRIX_OPERATIONS
+#if CONFIG_MATRIX_ISOMETRIES
 NAMED(GRAMSCHMIDT, "Orthonormalize")
 NAMED(ISOM,     "IsometryElements")
 NAMED(MKISOM,   "MakeIsometry")
+#endif // CONFIG_MATRIX_ISOMETRIES
 
 
 

@@ -2199,6 +2199,7 @@ COMMAND_BODY(COND)
 }
 
 
+#if CONFIG_MATRIX_DIAGONAL
 // ============================================================================
 //
 //   Diagonal of a matrix
@@ -2314,6 +2315,7 @@ COMMAND_BODY(FromDiagonal)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_DIAGONAL
 
 
 // ============================================================================
@@ -3285,6 +3287,7 @@ schur_result array::schur(array_r a, schur_mode mode)
 }
 
 
+#if CONFIG_MATRIX_SCHUR
 COMMAND_BODY(Schur)
 // ----------------------------------------------------------------------------
 //   Schur decomposition (HP50G: A → Q T with A = Q·T·Qᴴ)
@@ -3325,6 +3328,7 @@ COMMAND_BODY(SRAD)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_SCHUR
 
 
 static object_p stack_matrix_item_vector(size_t, size_t,
@@ -3688,6 +3692,7 @@ COMMAND_BODY(SVL)
 }
 
 
+#if CONFIG_MATRIX_ANALYSIS
 COMMAND_BODY(SNRM)
 // ----------------------------------------------------------------------------
 //   Spectral norm, the largest singular value (HP50G: SNRM)
@@ -3735,8 +3740,11 @@ COMMAND_BODY(RANK)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_ANALYSIS
 
 
+#if CONFIG_MATRIX_ANALYSIS || CONFIG_MATRIX_OPERATIONS ||                      \
+    CONFIG_MATRIX_ISOMETRIES
 static algebraic_p matrix_trace(array_r m)
 // ----------------------------------------------------------------------------
 //   Trace of a square matrix, the sum of its diagonal
@@ -3767,8 +3775,10 @@ static algebraic_p matrix_trace(array_r m)
     rt.drop(rt.depth() - depth);
     return sum;
 }
+#endif // CONFIG_MATRIX_ANALYSIS || OPERATIONS || ISOMETRIES
 
 
+#if CONFIG_MATRIX_ANALYSIS
 COMMAND_BODY(TRACE)
 // ----------------------------------------------------------------------------
 //   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
@@ -3782,6 +3792,7 @@ COMMAND_BODY(TRACE)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_ANALYSIS
 
 
 static object_p pseudo_inverse_item(size_t, size_t,
@@ -3858,6 +3869,7 @@ COMMAND_BODY(LSQ)
 }
 
 
+#if CONFIG_MATRIX_ANALYSIS
 COMMAND_BODY(RSD)
 // ----------------------------------------------------------------------------
 //   Residual B - A·Z of a linear system (HP50G: B A Z → B-A·Z)
@@ -3884,9 +3896,11 @@ COMMAND_BODY(RSD)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_ANALYSIS
 
 
 
+#if CONFIG_MATRIX_OPERATIONS
 // ============================================================================
 //
 //   Special matrices, element-wise and row operations, redimension
@@ -4388,6 +4402,10 @@ COMMAND_BODY(MAD)
 }
 
 
+#endif // CONFIG_MATRIX_OPERATIONS
+
+
+#if CONFIG_MATRIX_OPERATIONS || CONFIG_MATRIX_ISOMETRIES
 // ============================================================================
 //
 //   Vector subspaces: KER, IMAGE, BASIS, IBASIS
@@ -4504,6 +4522,10 @@ static list_p subspace(array_r m, bool kernel)
 }
 
 
+#endif // CONFIG_MATRIX_OPERATIONS || CONFIG_MATRIX_ISOMETRIES
+
+
+#if CONFIG_MATRIX_OPERATIONS
 static array_p vectors_argument(uint level)
 // ----------------------------------------------------------------------------
 //   Return a matrix from a matrix or list of vectors on the stack
@@ -4939,6 +4961,10 @@ COMMAND_BODY(LDUP)
 }
 
 
+#endif // CONFIG_MATRIX_OPERATIONS
+
+
+#if CONFIG_MATRIX_ISOMETRIES
 // ============================================================================
 //
 //   Gram-Schmidt orthonormalization and isometries
@@ -5294,6 +5320,7 @@ COMMAND_BODY(ISOM)
         return OK;
     return ERROR;
 }
+#endif // CONFIG_MATRIX_ISOMETRIES
 
 
 array_p array::invert() const

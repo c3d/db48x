@@ -586,6 +586,47 @@ MENU(VectorMenu,
      "Hypot",   ID_hypot,
      "Atan2",   ID_atan2);
 
+// When a group of matrix commands is not built, which is the case on the DM42
+// where flash space is scarce, the corresponding keys are not implemented.
+// The menu itself is not conditional, because it is also the source for the
+// menus documentation.
+#if !CONFIG_MATRIX_DIAGONAL
+#define ID_FromDiagonal     ID_Unimplemented
+#define ID_ToDiagonal       ID_Unimplemented
+#endif // !CONFIG_MATRIX_DIAGONAL
+#if !CONFIG_MATRIX_SCHUR
+#define ID_Schur            ID_Unimplemented
+#define ID_SRAD             ID_Unimplemented
+#endif // !CONFIG_MATRIX_SCHUR
+#if !CONFIG_MATRIX_ANALYSIS
+#define ID_SNRM             ID_Unimplemented
+#define ID_RANK             ID_Unimplemented
+#define ID_TRACE            ID_Unimplemented
+#define ID_RSD              ID_Unimplemented
+#endif // !CONFIG_MATRIX_ANALYSIS
+#if !CONFIG_MATRIX_OPERATIONS
+#define ID_HILBERT          ID_Unimplemented
+#define ID_VANDERMONDE      ID_Unimplemented
+#define ID_HADAMARD         ID_Unimplemented
+#define ID_RCI              ID_Unimplemented
+#define ID_RCIJ             ID_Unimplemented
+#define ID_RDM              ID_Unimplemented
+#define ID_AXL              ID_Unimplemented
+#define ID_MAD              ID_Unimplemented
+#define ID_KER              ID_Unimplemented
+#define ID_IMAGE            ID_Unimplemented
+#define ID_BASIS            ID_Unimplemented
+#define ID_IBASIS           ID_Unimplemented
+#define ID_PMINI            ID_Unimplemented
+#define ID_SYLVESTER        ID_Unimplemented
+#define ID_LDUP             ID_Unimplemented
+#endif // !CONFIG_MATRIX_OPERATIONS
+#if !CONFIG_MATRIX_ISOMETRIES
+#define ID_GRAMSCHMIDT      ID_Unimplemented
+#define ID_ISOM             ID_Unimplemented
+#define ID_MKISOM           ID_Unimplemented
+#endif // !CONFIG_MATRIX_ISOMETRIES
+
 MENU(MatrixMenu,
 // ----------------------------------------------------------------------------
 //   Matrix operations
@@ -659,6 +700,43 @@ MENU(MatrixMenu,
      "GramSch", ID_GRAMSCHMIDT,
      "Isom",    ID_ISOM,
      "MkIsom",  ID_MKISOM);
+
+#if !CONFIG_MATRIX_DIAGONAL
+#undef ID_FromDiagonal
+#undef ID_ToDiagonal
+#endif // !CONFIG_MATRIX_DIAGONAL
+#if !CONFIG_MATRIX_SCHUR
+#undef ID_Schur
+#undef ID_SRAD
+#endif // !CONFIG_MATRIX_SCHUR
+#if !CONFIG_MATRIX_ANALYSIS
+#undef ID_SNRM
+#undef ID_RANK
+#undef ID_TRACE
+#undef ID_RSD
+#endif // !CONFIG_MATRIX_ANALYSIS
+#if !CONFIG_MATRIX_OPERATIONS
+#undef ID_HILBERT
+#undef ID_VANDERMONDE
+#undef ID_HADAMARD
+#undef ID_RCI
+#undef ID_RCIJ
+#undef ID_RDM
+#undef ID_AXL
+#undef ID_MAD
+#undef ID_KER
+#undef ID_IMAGE
+#undef ID_BASIS
+#undef ID_IBASIS
+#undef ID_PMINI
+#undef ID_SYLVESTER
+#undef ID_LDUP
+#endif // !CONFIG_MATRIX_OPERATIONS
+#if !CONFIG_MATRIX_ISOMETRIES
+#undef ID_GRAMSCHMIDT
+#undef ID_ISOM
+#undef ID_MKISOM
+#endif // !CONFIG_MATRIX_ISOMETRIES
 
 
 MENU(PolynomialsMenu,

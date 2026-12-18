@@ -14,6 +14,10 @@ HP48 implementation.
 The following is an extensive list of implemented commands, some with multiple
 spellings.
 
+Some matrix commands in this list are not built into the firmware for
+calculators with 1 MB of flash memory. They are listed at the beginning of the
+section about matrices and vectors.
+
 <!--- DMNONE --->
 * `!` (`fact`, `factorial`, `x!`)
 * `%` (`Percent`)
