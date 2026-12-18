@@ -1766,7 +1766,8 @@ struct stack_line
 
     algebraic_p get(size_t i) const
     {
-        return row ? matrix.get(index, first + i) : matrix.get(first + i, index);
+        return row ? matrix.get(index, first + i)
+                   : matrix.get(first + i, index);
     }
     bool set(size_t i, algebraic_r value) const
     {
@@ -3143,7 +3144,8 @@ schur_result array::schur(array_r a, schur_mode mode)
         {
             rt.dimension_error();
         }
-        else if (push_integers(n * n, n + 1) && push_integers(2 * n * n + 2 * n))
+        else if (push_integers(n * n, n + 1) &&
+                 push_integers(2 * n * n + 2 * n))
         {
             // Stack matrices: H, Q, rotations, Y (triangular eigenvectors), V
             size_t       nn  = n * n;
