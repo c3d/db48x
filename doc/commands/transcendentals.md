@@ -52,7 +52,7 @@ angular units are specified. If the argument for `tan` is a unit object, then
 the specified angular unit overrides the angle mode to determine the result.
 
 For a real argument that is an odd-integer multiple of 90 degrees, an
-[infinite result](#infinite-result) is generated.
+[infinite result](#infinite-results) is generated.
 
 `z` ▶ *tan* `z`
 
@@ -67,7 +67,7 @@ For a real argument that is an odd-integer multiple of 90 degrees, an
 
 For real arguments, the current angle mode determines the number's units, unless
 angular units are specified. At odd-integer multiples of 90° in the current angle
-units, an [infinite result](#infinite-result) is generated.
+units, an [infinite result](#infinite-results) is generated.
 
 `z` ▶ *sec* `z`
 
@@ -80,7 +80,7 @@ units, an [infinite result](#infinite-result) is generated.
 
 For real arguments, the current angle mode determines the number's units, unless
 angular units are specified. At integer multiples of 180° in the current angle
-units, an [infinite result](#infinite-result) is generated.
+units, an [infinite result](#infinite-results) is generated.
 
 `z` ▶ *csc* `z`
 
@@ -93,7 +93,7 @@ units, an [infinite result](#infinite-result) is generated.
 
 For real arguments, the current angle mode determines the number's units, unless
 angular units are specified. At integer multiples of 180° in the current angle
-units, an [infinite result](#infinite-result) is generated.
+units, an [infinite result](#infinite-results) is generated.
 
 `z` ▶ *cot* `z`
 

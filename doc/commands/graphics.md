@@ -244,7 +244,7 @@ coordinates. For example `"Hello" { 0 0 } disp` will draw `Hello` starting in
 the center of the screen.
 
 Text is drawn using the stack font by default, using the
-[foreground](#foreground) and [background](#background) patterns.
+`Foreground` and `Background` patterns.
 
 If level 1 contains a list with more than 2 elements, additional elements
 provide:
@@ -289,7 +289,7 @@ a small font, a font size of 2 displays with a regular font.
 In addition to this HP50G-compatible usage, `DispXY` will also accept:
 
 * A smaller font size, 0, for the help size, and other font sizes above 2, which
-  are compatible with the values given to [StackFont](#stackfont).
+  are compatible with the values given to `StackFont`.
 
 * The position can accept the same values as [DrawText](#drawtext), including a
   single integer value indicating a line number, a fractional line position, or
@@ -317,8 +317,8 @@ The maximum size of the graphic object is defined by the
 
 Draw a line between two points specified by level 1 and level 2 of the stack.
 
-The width of the line is specified by [LineWidth](#linewidth). The line is drawn
-using the [foreground](#foreground) pattern.
+The width of the line is specified by `LineWidth`. The line is drawn
+using the `Foreground` pattern.
 
 
 ## Pict

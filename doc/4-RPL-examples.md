@@ -58,7 +58,7 @@ defined organization. Two basic kinds of structure are available:
   [local variables](#local-variables), followed by an algebraic or
   program object that’s evaluated using those variables.
 * *Branching structures*. Structure words (like `DO`…`UNTIL`…`END`) define
-  [conditional](#conditionals) or [loop](#loops) structures to control the order
+  [conditional](#tests-and-conditional-structures) or [loop](#LoopsMenu) structures to control the order
   of execution within a program.
 
 
@@ -399,7 +399,7 @@ cost very similar to a stack access, and they generally require use less memory.
 
 ### Creating Local Variables
 
-In a program, a [local variable structure](#local-variable) creates local
+In a program, a [local variable structure](#local-variables) creates local
 variables.  To enter a local variable structure in a program, the fastest method
 is to use the `ProgramMenu` (🟨 _3_), and then the `→  «»` data entry key
 (_F4_). To enter a local variable structure for an algebraic expression, use the
@@ -766,7 +766,7 @@ To use algebraic syntax, enter the test expression between single quotes:
 
 You often use test results in conditional structures to determine which clause
 of the structure to execute.  Conditional structures are described under
-[Using Conditional Structures and Commands](#using-conditional-structures-and-commands).
+[Using Conditional Structures and Commands](#conditional-structures-&-commands).
 
 
 ### Comparison Functions

@@ -20,14 +20,14 @@ The 21 variables in the Columns and Beams section are:
 * `A`: Cross-sectional area
 * `a`: Distance to point load
 * `ε`: Eccentricity (dim.: length)
-* `c`: Distance to edge fiber ([Eccentric Columns](#Eccentric Columns)), or Distance to applied moment ([Beams](#Beams))
+* `c`: Distance to edge fiber ([Eccentric Columns](#Eccentric Columns)), or Distance to applied moment ([Beams](#Columns and Beams))
 * `E`: Modulus of elasticity (dim.: pressure=force/area, in SI: pascal, Pa)
 * `I`: Moment of inertia (dim.: length^4, in SI: m^4)
 * `K`: Effective length factor of column
 * `L`: Length of column or beam
 * `M`: Applied moment (dim.: length·force, in SI: N·m)
 * `Mx`: Internal bending moment at `x` (dim.: length·force, in SI: N·m)
-* `P`: Load ([Eccentric Columns](#Eccentric Columns)), or Point load ([beams](#Beams)) (dim.: force)
+* `P`: Load ([Eccentric Columns](#Eccentric Columns)), or Point load ([beams](#Columns and Beams)) (dim.: force)
 * `Pcr`: Critical load (dim.: force)
 * `r`: Radius of gyration
 * `V`: Shear force at `x`
@@ -1091,7 +1091,7 @@ The magnetic field expression differs depending upon whether the point at `r` is
 @ Save B for later
 ```
 
-The code below saves the reference value for comparison with the example 2 in [B Field Finite Wire](#B Field Finite Wire):
+The code below saves the reference value for comparison with the example 2 in [B Field Finite Wire](#Straight Wire Finite):
 ```rpl
 @ Save the reference value for comparison below
 B0=B
@@ -1153,7 +1153,7 @@ The expression for the magnetic field in the center is approximately valid if th
 'ROOT(ⒺB Field In Infinite Solenoid;[B];[1_T])'
 @ Save B for later use
 ```
-The code below saves the reference value for comparison with the example 2 in [B Field Finite Solenoid](#B Field Finite Solenoid):
+The code below saves the reference value for comparison with the example 2 in [B Field Finite Solenoid](#B Field In Finite Solenoid):
 ```rpl
 @ Save the reference value for comparison below
 B0=B

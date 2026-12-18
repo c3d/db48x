@@ -5,11 +5,11 @@ The calculator has a number of user-configurable settings:
 * [Display](#display-settings)
 * [Angles](#angle-settings)
 * [Command display](#command-display)
-* [Decimal separator](#decimal-separator-settings)
+* [Decimal separator](#changing-the-decimal-separator)
 * [Precision](#precision-settings)
 * [Base](#base-settings)
 * [User interface](#user-interface)
-* [Compatibility](#compatibility)
+* [Compatibility](#compatibility-settings)
 
 The current preferences can be retrieved and saved using the `Modes` command.
 
@@ -595,7 +595,7 @@ See also `IntegrationIterations` and [Polynomial settings](#polynomial-settings)
 
 Defines the maximum number of rewrites in an equation.
 
-[Equations rewrites](#rewrite) can go into infinite loops, e.g. `'X+Y' 'A+B'
+[Equations rewrites](#expression-rewrite) can go into infinite loops, e.g. `'X+Y' 'A+B'
 'B+A' rewrite` can never end, since it keeps rewriting terms. This setting
 indicates how many attempts at rewriting will be done before erroring out.
 
@@ -612,7 +612,7 @@ fraction. For example, `2 →FracDigits 3.1415926 →Frac` will give `355/113`.
 
 ## →QπMaxPrime
 
-Define the largest prime used when extracting square factors during [→Qπ](#toqπ)
+Define the largest prime used when extracting square factors during `→Qπ`
 conversion. When converting a decimal to a rational form with π, √*n*, ln, or *e*
 factors, the algorithm squares the value, converts to a fraction, then factors out
 perfect squares from the numerator and denominator. This setting limits which
@@ -918,7 +918,7 @@ This is the opposite of [CompatibleTypes](#compatibletypes).
 
 The `Type` command returns values as close to possible to the values documented
 on page 3-262 of the HP50G advanced reference manual. This is the opposite of
-[NativeTypes](#nativetypes).
+`DetailedTypes`.
 
 ## CompatibleGROBs
 

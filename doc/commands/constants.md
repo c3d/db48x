@@ -159,7 +159,7 @@ unit; for a value with a unit, use `Cycling` or remove the unit first.
 # Precision control
 
 Scientific calculations lead to the numerical evaluation of expressions whose
-result is given in the form of a [decimal number](#Decimal-number) for which
+result is given in the form of a [decimal number](#decimal-numbers) for which
 [scientific notation](#Entering-a-number-in-scientific-notation-with-_×10ⁿ_) is
 often used.
 

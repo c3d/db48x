@@ -16,8 +16,8 @@ by cathegory. It includes the following submenus:
 * [Math](#MathMenu): Mathematical operations
 * [Symb](#SymbolicMenu): Symbolic operations
 * [Units](#UnitsMenu): Unit conversions
-* [System](#SystemMenu): System configuration
-* [Prog](#ProggramMenu): Programming
+* [System](#SystemSetup): System configuration
+* [Prog](#ProgramMenu): Programming
 * [Vars](#VariablesMenu): User variables
 
 
@@ -27,10 +27,10 @@ The *Math menu* gives access to mathematical functions like [SIN](#sin) in your
 calculator. It includes the following submenus:
 
 * [Arith](#ArithmeticMenu): Arithmetic functions
-* [Base](#BaseMenu): Based numbers
-* [Trans](#TranscendentalMenu): Transcendental functions
+* [Base](#BasesMenu): Based numbers
+* [Trans](#transcendental-functions): Transcendental functions
 * [Stats](#StatisticsMenu): Statistics
-* [Lists](#ListsMenu): List operations
+* [Lists](#ListMenu): List operations
 * [Matrix](#MatrixMenu): Matrices and vectors
 * [Solve](#SolverMenu): Numerical solver
 

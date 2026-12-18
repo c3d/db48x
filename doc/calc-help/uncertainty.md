@@ -1027,7 +1027,7 @@ These results were checked against an independent computation in double
 precision, and against Monte Carlo runs of 100 000 draws or more: θmax =
 70.0067±σ1.2218° (Monte Carlo: 1.2194°).
 
-See also: [ΔROOT](#Δroot), [DemoPendulum](#dmopendulum).
+See also: [ΔROOT](#Δroot), [DemoPendulum](#DemoPendulum).
 
 
 ## ΔROOT
