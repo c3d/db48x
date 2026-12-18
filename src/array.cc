@@ -1499,6 +1499,15 @@ COMMAND_BODY(LU)
 //   Cholesky, QR and LQ factorizations, condition number
 //
 // ============================================================================
+//   Numerical matrix algorithms work on matrices stored on the RPL stack, so
+//   that intermediate values survive garbage collection without allocating
+//   arrays. The methods favor small code and stability at variable precision:
+//   Householder reflections for QR, LQ and real Hessenberg reduction, Givens
+//   rotations for complex matrices, Francis double-shift QR iterations as in
+//   EISPACK hqr2 for real Schur forms, and the one-sided Jacobi method for SVD.
+//   Reference: G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed.
+//   The user-visible rationale is in the "Matrix algorithms" section of
+//   doc/commands/matrix.md.
 
 struct stack_matrix
 // ----------------------------------------------------------------------------

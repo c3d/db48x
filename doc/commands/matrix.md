@@ -1409,3 +1409,62 @@ matrices.
 See also: `Map`.
 
 
+
+
+## Matrix algorithms
+
+This section describes the methods used by the matrix commands, and the
+reasons for these choices. They work at the current `Precision`, which is 24
+digits by default, and they need little code, which matters on calculators with
+limited flash memory. The standard reference for most of them is Golub and Van
+Loan, "Matrix Computations", Johns Hopkins University Press, 4th edition, 2013.
+
+Commands that only need additions, multiplications and exact divisions keep
+integer, fraction and symbolic values exact. This is the case of `MAD` and
+`PMINI`, which use the Faddeev-LeVerrier algorithm, of `LDUP`, which uses the
+fraction-free Bareiss elimination, and of `KER`, `IMAGE`, `BASIS`, `IBASIS` and
+`SYLVESTER`, which use row reduction. `COND` is exact as well, since it uses
+the exact inverse computed by `INV`.
+
+Commands that need square roots or iterations convert their input to decimal
+values, and may return complex results. A value is considered negligible when
+it is smaller than the Frobenius norm of the matrix multiplied by `10↑(2-P)`,
+where `P` is the number of digits in the current `Precision`. Negligible
+eigenvalues and singular values are returned as zero, which is why `RANK`,
+`LSQ` and `EGVL` can give exact answers for singular matrices where an HP50G
+returns small rounding residues.
+
+`Cholesky` uses the classical algorithm computing `U` one row at a time. It
+first checks that the matrix is symmetric, or Hermitian if it is complex, and
+reports an error if a diagonal element is not positive.
+
+`QRFactorization` and `LQ` use Householder reflections, which are numerically
+more stable than the Gram-Schmidt process. Like on the HP50G, the column (or
+row) with the largest remaining norm is selected at each step, which makes the
+rank of the matrix visible on the diagonal of `R` (or `L`). For complex
+matrices, the reflections follow the conventions of LAPACK, so that the
+diagonal is real.
+
+`Schur`, `EGV`, `EGVL` and `SRAD` first move isolated eigenvalues out of the
+way, like the HP50G does, then reduce the matrix to Hessenberg form. A real
+matrix is reduced with Householder reflections, followed by Francis
+double-shift QR iterations, as in the `hqr2` routine of EISPACK. This keeps all
+computations real, and gives the real Schur form with 2×2 blocks for complex
+conjugate eigenvalues. A complex matrix is reduced with Givens rotations,
+followed by single-shift QR iterations using the Wilkinson shift. The
+eigenvectors are obtained by back-substitution in the triangular matrix `T`,
+then multiplied by `Q`. If an eigenvalue does not converge in 40 iterations,
+the command reports an `Argument outside domain` error.
+
+`SVD` and `SVL` use the one-sided Jacobi method of Hestenes, which applies
+plane rotations to pairs of columns until they are orthogonal. It is slower
+than the Golub-Kahan algorithm, but it needs less code, and it computes small
+singular values with a high relative accuracy. `SNRM` and `RANK` use the
+singular values. `LSQ` multiplies `B` by the pseudo-inverse of `A` built from
+the singular value decomposition, ignoring the singular values that are zero.
+This gives the least squares solution with the smallest norm in all cases,
+including for matrices that are not full rank.
+
+The results of these commands were compared with an HP50G (ROM 2.15) and with
+the `BigFloat` type of the Julia language at 256 bits. With the default
+precision, they typically have 20 to 23 correct digits.
