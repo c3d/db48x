@@ -249,18 +249,16 @@ def parse_menu_cc(path):
 
 # ──────────────────── doc anchor index ──────────────────────────────────────
 
-def _gh_anchor(heading):
+def _help_anchor(heading):
     """
-    Approximate GitHub Markdown anchor from a heading string.
-    Rules: lowercase; keep ASCII letters, digits, spaces, hyphens;
-    strip everything else; replace spaces with '-'.
+    Link target for a heading, as the calculator's help looks it up.
+    The help finds the heading whose text is the link target, ignoring
+    ASCII case, with '-' standing for a space. So only ASCII letters are
+    lowercased, and other characters are kept: the target for "ΣX" is
+    "Σx", for "→Array" it is "→array".
     """
-    s = heading.lower()
-    # keep alphanumeric, space, hyphen; strip rest
-    s = re.sub(r'[^\w\s-]', '', s, flags=re.ASCII)
-    s = re.sub(r'\s+', '-', s.strip())
-    s = re.sub(r'-+', '-', s)
-    return s
+    s = re.sub(r'[A-Z]+', lambda m: m.group().lower(), heading.strip())
+    return re.sub(r'\s+', '-', s)
 
 
 def build_conflicts(doc_root, menu_names):
@@ -277,7 +275,7 @@ def build_conflicts(doc_root, menu_names):
                              re.MULTILINE):
             h = m.group(1).strip()
             if h in menu_names and h not in conflicts:
-                conflicts[h] = _gh_anchor(h)
+                conflicts[h] = _help_anchor(h)
     return conflicts
 
 
@@ -285,7 +283,6 @@ def build_doc_index(doc_dir):
     """
     Scan doc/commands/*.md; return dict  key → (rel_path, anchor).
     Keys: heading text (as-is and lowercased), plus common aliases.
-    Handles duplicate anchors per file the same way GitHub does (append -N).
     """
     idx = {}
 
@@ -294,22 +291,21 @@ def build_doc_index(doc_dir):
         if k and k not in idx:
             idx[k] = (path, anchor)
 
+    headings = []
     for md in sorted(doc_dir.glob('*.md')):
         rel    = f'commands/{md.name}'
-        seen   = {}   # base_anchor → count, for deduplication within this file
         for m in re.finditer(r'^#{1,3} (.+)$',
                              md.read_text(encoding=TEXT_ENCODING),
                              re.MULTILINE):
-            h        = m.group(1).strip()
-            base_anc = _gh_anchor(h)
-            # GitHub dedup: first occurrence is plain, then -1, -2, ...
-            cnt = seen.get(base_anc, 0)
-            seen[base_anc] = cnt + 1
-            anc = base_anc if cnt == 0 else f'{base_anc}-{cnt}'
+            h = m.group(1).strip()
+            headings.append((h, rel, _help_anchor(h)))
 
-            add(h,  rel, anc)
-            # Also index without leading arrow characters (→ ← ↑ ↓ ▶ ◀)
-            add(re.sub(r'^[→←↑↓▶◀]+\s*', '', h), rel, anc)
+    for h, rel, anc in headings:
+        add(h, rel, anc)
+    # Then without leading arrow characters (→ ← ↑ ↓ ▶ ◀), so that
+    # "PiRadians" is the heading PiRadians, not →PiRadians
+    for h, rel, anc in headings:
+        add(re.sub(r'^[→←↑↓▶◀]+\s*', '', h), rel, anc)
 
     return idx
 
@@ -356,7 +352,10 @@ def resolve(label, id_name, name_map, doc_index, menu_names, conflicts=None):
     if id_name == 'SelfInsert':
         return display, None, 'selfinsert'
 
-    # Menu reference
+    # A menu without a table here: its section elsewhere in doc/, if any
+    if is_menu and id_name not in menu_names and id_name not in EXTERNAL_MENUS:
+        found = doc_index.get(id_name.lower())
+        return display, f'#{found[1]}' if found else None, 'menu'
     if is_menu:
         if conflicts and id_name in conflicts:
             anchor = id_name.lower() + '-reference'
@@ -612,6 +611,10 @@ def main():
     print(f'Indexing {DOC_CMDS.relative_to(ROOT)}/ …', file=sys.stderr)
     doc_index  = build_doc_index(DOC_CMDS)
     conflicts  = build_conflicts(ROOT / 'doc', menu_names)
+    # Menus without a table here may have a section elsewhere in doc/
+    others     = {n for n in name_map if n.endswith('Menu')} - menu_names
+    for name, anchor in build_conflicts(ROOT / 'doc', others).items():
+        doc_index.setdefault(name.lower(), ('', anchor))
 
     # ── file header ──────────────────────────────────────────────────────────
     out = []
