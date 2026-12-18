@@ -1476,6 +1476,584 @@ COMMAND_BODY(LU)
 }
 
 
+// ============================================================================
+//
+//   Cholesky, QR and LQ factorizations, condition number
+//
+// ============================================================================
+
+struct stack_matrix
+// ----------------------------------------------------------------------------
+//   A matrix stored on the RPL stack, in row-major order
+// ----------------------------------------------------------------------------
+//   The base is the distance from the top of stack to the first element, plus
+//   one, like for the echelon_element function
+{
+    size_t rows;
+    size_t cols;
+    size_t base;
+
+    algebraic_p get(size_t r, size_t c) const
+    {
+        if (object_p obj = rt.stack(base + ~echelon_index(r, c, cols)))
+            return obj->as_algebraic();
+        return nullptr;
+    }
+    bool set(size_t r, size_t c, algebraic_r value) const
+    {
+        return value && rt.stack(base + ~echelon_index(r, c, cols), +value);
+    }
+};
+
+
+static bool push_integers(size_t count, size_t ones_every = 0)
+// ----------------------------------------------------------------------------
+//   Push zeroes on the stack, with ones every N items (identity matrix)
+// ----------------------------------------------------------------------------
+{
+    for (size_t i = 0; i < count; i++)
+    {
+        uint value = ones_every && i % ones_every == 0;
+        if (!rt.push(+integer::make(value)))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p cholesky_element(const stack_matrix &w, size_t i, size_t j)
+// ----------------------------------------------------------------------------
+//   Compute one coefficient of the Cholesky factor
+// ----------------------------------------------------------------------------
+//   We compute the upper triangular U so that A = Uᴴ·U, in place:
+//     U[i,i] = sqrt(A[i,i] - Σ(k<i) conj(U[k,i])·U[k,i])
+//     U[i,j] = (A[i,j] - Σ(k<i) conj(U[k,i])·U[k,j]) / U[i,i]
+{
+    cleaner     purge;
+    algebraic_g sum = w.get(i, j);
+    for (size_t k = 0; k < i && sum; k++)
+    {
+        algebraic_g uki = w.get(k, i);
+        algebraic_g ukj = w.get(k, j);
+        if (!uki || !ukj)
+            return nullptr;
+        if (uki->is_complex())
+            uki = conj::run(uki);
+        sum = sum - uki * ukj;
+    }
+    if (!sum)
+        return nullptr;
+    if (i == j)
+    {
+        // Diagonal must be strictly positive for positive-definite matrices
+        if (sum->is_real())
+        {
+            if (sum->is_zero(false) || sum->is_negative(false))
+            {
+                rt.domain_error();
+                return nullptr;
+            }
+        }
+        sum = sqrt::run(sum);
+    }
+    else
+    {
+        algebraic_g uii = w.get(i, i);
+        sum = sum / uii;
+    }
+    return purge(sum);
+}
+
+
+static object_p upper_triangular_item(size_t, size_t,
+                                      size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a stack matrix, zeroing below the diagonal
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    if (c < r)
+        return +integer::make(0);
+    return w->get(r, c);
+}
+
+
+static object_p stack_matrix_item(size_t, size_t,
+                                  size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a stack matrix
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(r, c);
+}
+
+
+array_p array::cholesky() const
+// ----------------------------------------------------------------------------
+//   Cholesky factorization of a positive-definite matrix, A = Uᴴ·U
+// ----------------------------------------------------------------------------
+//   Like on HP calculators, this returns the upper-triangular factor,
+//   and only the upper triangle of the input matrix is used
+{
+    size_t  n     = 0;
+    size_t  cols  = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+
+    if (!is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w  = { n, n, n * n };
+        bool         ok = true;
+        for (size_t i = 0; ok && i < n; i++)
+        {
+            for (size_t j = i; ok && j < n; j++)
+            {
+                algebraic_g uij = cholesky_element(w, i, j);
+                ok = !program::interrupted() && w.set(i, j, uij);
+            }
+        }
+        if (ok)
+            result = build(n, n, upper_triangular_item, &w);
+    }
+
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+COMMAND_BODY(Cholesky)
+// ----------------------------------------------------------------------------
+//   Cholesky factorization (HP50G: A = Uᵀ·U, returns U)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_p m = obj->as<array>())
+        {
+            array_g u = m->cholesky();
+            if (u && rt.top(+u))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+static algebraic_p column_dot(const stack_matrix &a, size_t ca,
+                              const stack_matrix &b, size_t cb,
+                              size_t first)
+// ----------------------------------------------------------------------------
+//   Dot product of two columns of stack matrices, starting at a given row
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g sum;
+    for (size_t i = first; i < a.rows; i++)
+    {
+        algebraic_g x = a.get(i, ca);
+        algebraic_g y = b.get(i - first, cb);
+        if (!x || !y)
+            return nullptr;
+        x = x * y;
+        sum = sum ? sum + x : x;
+        if (!sum)
+            return nullptr;
+    }
+    return purge(sum);
+}
+
+
+static algebraic_p row_dot(const stack_matrix &q, size_t row,
+                           const stack_matrix &v, size_t first)
+// ----------------------------------------------------------------------------
+//   Dot product of a row of Q (from a given column) with the vector v
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g sum;
+    for (size_t l = first; l < q.cols; l++)
+    {
+        algebraic_g x = q.get(row, l);
+        algebraic_g y = v.get(l - first, 0);
+        if (!x || !y)
+            return nullptr;
+        x = x * y;
+        sum = sum ? sum + x : x;
+        if (!sum)
+            return nullptr;
+    }
+    return purge(sum);
+}
+
+
+static bool subtract_scaled(const stack_matrix &m, size_t r, size_t c,
+                            algebraic_r scale, algebraic_r value)
+// ----------------------------------------------------------------------------
+//   Compute m[r,c] -= scale * value
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g x = m.get(r, c);
+    x = x - scale * value;
+    x = purge(x);
+    return m.set(r, c, x);
+}
+
+
+static bool householder_step(const stack_matrix &r,
+                             const stack_matrix &q,
+                             const stack_matrix &v,
+                             size_t k)
+// ----------------------------------------------------------------------------
+//   Apply one Householder reflection to zero column k below the diagonal
+// ----------------------------------------------------------------------------
+//   With x the column k of R from row k down, we build v = x - α·e1,
+//   where α = -sign(x1)·‖x‖, and apply H = I - 2·v·vᵀ/(vᵀ·v) to get
+//   R ← H·R and Q ← Q·H
+{
+    size_t      m     = r.rows;
+    size_t      n     = r.cols;
+    algebraic_g zero  = +integer::make(0);
+    algebraic_g two   = +integer::make(2);
+
+    // Copy column k of R in v
+    for (size_t i = k; i < m; i++)
+    {
+        algebraic_g x = r.get(i, k);
+        if (!x)
+            return false;
+        if (!x->is_real())
+        {
+            rt.type_error();
+            return false;
+        }
+        if (!v.set(i - k, 0, x))
+            return false;
+    }
+
+    // Compute the norm of x, nothing to do if the column is already zero
+    algebraic_g norm2 = column_dot(r, k, v, 0, k);
+    if (!norm2)
+        return false;
+    if (norm2->is_zero(false))
+        return true;
+    algebraic_g alpha = sqrt::run(norm2);
+    algebraic_g xk    = v.get(0, 0);
+    if (!alpha || !xk)
+        return false;
+    if (!xk->is_negative(false))
+        alpha = zero - alpha;
+
+    // Compute v = x - α·e1 and vᵀ·v
+    xk = xk - alpha;
+    if (!v.set(0, 0, xk))
+        return false;
+    algebraic_g vnorm2;
+    {
+        cleaner purge;
+        for (size_t i = k; i < m; i++)
+        {
+            algebraic_g vi = v.get(i - k, 0);
+            vi = vi * vi;
+            vnorm2 = vnorm2 ? vnorm2 + vi : vi;
+            if (!vnorm2)
+                return false;
+        }
+        vnorm2 = purge(vnorm2);
+    }
+    if (vnorm2->is_zero(false))
+        return true;
+
+    // Update the remaining columns of R
+    for (size_t j = k + 1; j < n; j++)
+    {
+        algebraic_g scale = column_dot(r, j, v, 0, k);
+        scale = two * scale / vnorm2;
+        if (!scale || program::interrupted())
+            return false;
+        for (size_t i = k; i < m; i++)
+        {
+            algebraic_g vi = v.get(i - k, 0);
+            if (!subtract_scaled(r, i, j, scale, vi))
+                return false;
+        }
+    }
+
+    // Column k of R is now α followed by zeroes
+    if (!r.set(k, k, alpha))
+        return false;
+    for (size_t i = k + 1; i < m; i++)
+        if (!r.set(i, k, zero))
+            return false;
+
+    // Accumulate the reflection in Q
+    for (size_t i = 0; i < m; i++)
+    {
+        algebraic_g scale = row_dot(q, i, v, k);
+        scale = two * scale / vnorm2;
+        if (!scale || program::interrupted())
+            return false;
+        for (size_t l = k; l < m; l++)
+        {
+            algebraic_g vl = v.get(l - k, 0);
+            if (!subtract_scaled(q, i, l, scale, vl))
+                return false;
+        }
+    }
+    return true;
+}
+
+
+static algebraic_p partial_norm_square(const stack_matrix &w,
+                                       size_t col, size_t first)
+// ----------------------------------------------------------------------------
+//   Square of the norm of a column of a real matrix, starting at a given row
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g sum = +integer::make(0);
+    for (size_t i = first; i < w.rows; i++)
+    {
+        algebraic_g x = w.get(i, col);
+        if (!x || !x->is_real())
+        {
+            rt.type_error();
+            return nullptr;
+        }
+        sum = sum + x * x;
+        if (!sum)
+            return nullptr;
+    }
+    return purge(sum);
+}
+
+
+static bool swap_columns(const stack_matrix &w, size_t a, size_t b)
+// ----------------------------------------------------------------------------
+//   Swap two columns in a stack matrix
+// ----------------------------------------------------------------------------
+{
+    for (size_t r = 0; r < w.rows; r++)
+        if (!rt.swap(w.base + ~echelon_index(r, a, w.cols),
+                     w.base + ~echelon_index(r, b, w.cols)))
+            return false;
+    return true;
+}
+
+
+static bool pivot_column(const stack_matrix &r, size_t k, size_t *perm)
+// ----------------------------------------------------------------------------
+//   Bring the remaining column with the largest norm in position k
+// ----------------------------------------------------------------------------
+{
+    size_t      best = k;
+    algebraic_g top  = partial_norm_square(r, k, k);
+    for (size_t j = k + 1; top && j < r.cols; j++)
+    {
+        algebraic_g norm = partial_norm_square(r, j, k);
+        if (!norm)
+            return false;
+        if (algebraic::compare(top, norm) < 0)
+        {
+            best = j;
+            top  = norm;
+        }
+    }
+    if (!top)
+        return false;
+    if (best != k)
+    {
+        std::swap(perm[k], perm[best]);
+        return swap_columns(r, k, best);
+    }
+    return true;
+}
+
+
+struct permutation_context
+// ----------------------------------------------------------------------------
+//   Context for building a permutation matrix
+// ----------------------------------------------------------------------------
+{
+    size_t *perm;
+    bool    transpose;
+};
+
+
+static object_p permutation_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of the matrix moving column perm[c] to column c
+// ----------------------------------------------------------------------------
+{
+    permutation_context *ctx = (permutation_context *) data;
+    if (ctx->transpose)
+        std::swap(r, c);
+    return +integer::make(uint(ctx->perm[c] == r));
+}
+
+
+qr_result array::qr_factorization(array_r a, bool lq)
+// ----------------------------------------------------------------------------
+//   QR factorization using Householder reflections with column pivoting
+// ----------------------------------------------------------------------------
+//   For QR, we return Q, R and P such that A·P = Q·R, where Q is an m×m
+//   orthogonal matrix and R is an m×n upper-triangular (trapezoidal) matrix.
+//   For LQ, we return L, Q and P such that P·A = L·Q, which is obtained by
+//   transposing the QR factorization of the transpose of A.
+//   Like on the HP50G, at each step, we select the remaining column with the
+//   largest norm, so that the diagonal of R has decreasing magnitude, and
+//   we also apply a reflection to the last diagonal element.
+{
+    qr_result result;
+    size_t    m     = 0;
+    size_t    n     = 0;
+    size_t    depth = rt.depth();
+    array_g   src   = lq ? a->transpose() : +a;
+
+    if (!src)
+        return result;
+    if (!src->is_matrix(&m, &n, true) || m == 0 || n == 0)
+    {
+        rt.type_error();
+        rt.drop(rt.depth() - depth);
+        return result;
+    }
+
+    // Workspace on the stack: R (m×n), then Q (m×m), then v (m)
+    if (push_integers(m * m, m + 1) && push_integers(m))
+    {
+        stack_matrix v     = { m, 1, m };
+        stack_matrix q     = { m, m, m + m * m };
+        stack_matrix r     = { m, n, m + m * m + m * n };
+        size_t       steps = m < n ? m : n;
+        bool         ok    = true;
+        size_t       perm[n];
+
+        for (size_t k = 0; k < n; k++)
+            perm[k] = k;
+        for (size_t k = 0; ok && k < steps; k++)
+            ok = pivot_column(r, k, perm) && householder_step(r, q, v, k);
+
+        if (ok)
+        {
+            array_g Q = build(m, m, stack_matrix_item, &q);
+            array_g R = build(m, n, upper_triangular_item, &r);
+            permutation_context ctx = { perm, lq };
+            array_g P = build(n, n, permutation_item, &ctx);
+            if (lq && Q && R)
+            {
+                Q = Q->transpose();
+                R = R->transpose();
+            }
+            if (Q && R && P)
+            {
+                result.Q = Q;
+                result.R = R;
+                result.P = P;
+            }
+        }
+    }
+
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+static object::result qr_command(bool lq)
+// ----------------------------------------------------------------------------
+//   Shared code for the QR and LQ commands
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            qr_result qr = array::qr_factorization(m, lq);
+            if (!qr.Q || !qr.R || !qr.P)
+                return object::ERROR;
+            rt.drop(1);
+            array_g first  = lq ? qr.R : qr.Q;
+            array_g second = lq ? qr.Q : qr.R;
+            if (rt.push(+first) && rt.push(+second) && rt.push(+qr.P))
+                return object::OK;
+            return object::ERROR;
+        }
+        rt.type_error();
+    }
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(QRFactorization)
+// ----------------------------------------------------------------------------
+//   QR factorization (HP50G: A·P = Q·R, stack order Q R P)
+// ----------------------------------------------------------------------------
+//   This cannot be spelled QR like on the HP50G, because `qr` is the name of
+//   a variable in the heat transfer equations of the equation library
+// ----------------------------------------------------------------------------
+{
+    return qr_command(false);
+}
+
+
+COMMAND_BODY(LQ)
+// ----------------------------------------------------------------------------
+//   LQ factorization (HP50G: P·A = L·Q, stack order L Q P)
+// ----------------------------------------------------------------------------
+{
+    return qr_command(true);
+}
+
+
+COMMAND_BODY(COND)
+// ----------------------------------------------------------------------------
+//   Condition number (HP50G: column norm of A times column norm of A⁻¹)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            size_t rows = 0, cols = 0;
+            if (!m->is_matrix(&rows, &cols, false))
+            {
+                rt.type_error();
+                return ERROR;
+            }
+            if (rows != cols)
+            {
+                rt.dimension_error();
+                return ERROR;
+            }
+            array_g     inv   = m->invert();
+            algebraic_g ma    = +m;
+            algebraic_g mi    = +inv;
+            if (!inv)
+                return ERROR;
+            algebraic_g norm  = array::one_norm(ma, true);
+            algebraic_g inorm = array::one_norm(mi, true);
+            norm = norm * inorm;
+            if (norm && rt.top(+norm))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
 array_p array::invert() const
 // ----------------------------------------------------------------------------
 //   Compute the inverse of a square matrix

@@ -147,6 +147,7 @@ TESTS(vectors,          "Vectors");
 TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
+TESTS(factor,           "Cholesky, QR, LQ, condition number");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -279,6 +280,7 @@ int tests::run(uint onlyCurrent)
         matrix_functions();
         row_echelon();
         lu_decomposition();
+        matrix_factorizations();
         solver_testing();
         constants_parsing();
         eqnlib_parsing();
@@ -9247,6 +9249,153 @@ void tests::lu_decomposition()
 
     step("Restore fraction display default")
         .test(CLEAR, "SmallFractions MixedFractions", ENTER).noerror();
+}
+
+
+void tests::matrix_factorizations()
+// ----------------------------------------------------------------------------
+//   Cholesky, QR and LQ factorizations, condition number
+// ----------------------------------------------------------------------------
+{
+    BEGIN(factor);
+
+    step("Cholesky returns upper-triangular factor")
+        .test(CLEAR, "[[4 12 -16][12 37 -43][-16 -43 98]] Cholesky", ENTER)
+        .want("[[ 2. 6. -8. ] [ 0 1. 5. ] [ 0 0 3. ]]", 1000);
+    step("Cholesky Uᵀ·U equals A")
+        .test(CLEAR,
+              "[[4 12 -16][12 37 -43][-16 -43 98]] DUP "
+              "CholeskyFactorization DUP TRN SWAP * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Cholesky on complex hermitian matrix")
+        .test(CLEAR,
+              "[[2 ⅈ][-ⅈ 2]] DUP Cholesky DUP TRN SWAP * - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Cholesky on symbolic matrix")
+        .test(CLEAR, "[[a b][b d]] Cholesky", ENTER)
+        .want("[[ '√ a' 'b÷√ a' ] [ 0 '√(d-(b÷√ a)²)' ]]", 1000);
+    step("Cholesky rejects matrix that is not positive definite")
+        .test(CLEAR, "[[1 2][2 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky rejects non-square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] Cholesky", ENTER)
+        .error("Invalid dimension");
+    step("Cholesky rejects vectors")
+        .test(CLEAR, "[1 2 3] Cholesky", ENTER)
+        .error("Bad argument type");
+
+    step("QR returns P on level 1, pivoting columns like HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization", ENTER)
+        .want("[[ 0 0 1 ] [ 1 0 0 ] [ 0 1 0 ]]", 1000);
+    step("QR returns R on level 2, same values as HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization DROP NIP "
+              "[[176.255496368 -71.1694117827 1.66803308866]"
+              "[0 35.4388886183 -2.1808546842]"
+              "[0 0 13.7281294597]] - NORM 1E-9 <", ENTER)
+        .expect("True");
+    step("QR returns Q on level 3, same values as HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization DROP2 "
+              "[[-.289352678645 -.468216148527 .834894403874]"
+              "[.947488183013 -1.60226058431E-2 .319389134368]"
+              "[.136165966421 -.883468683294 -.448265451744]] - NORM 1E-11 <",
+              ENTER)
+        .expect("True");
+    step("QR A·P equals Q·R")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR tall matrix, same values as HP50G")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRDecomposition", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRFactorization DROP NIP "
+              "[[-7.48331477355 -5.87974732207][0 -.654653670708][0 0]] "
+              "- NORM 1E-11 <", ENTER)
+        .expect("True");
+    step("QR tall matrix A·P equals Q·R")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR tall matrix has orthogonal square Q")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRFactorization "
+              "DROP2 DUP TRN * 3 IDN - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("QR wide matrix")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR on zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] QRFactorization DROP2", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000);
+    step("QR rejects symbolic and complex matrices")
+        .test(CLEAR, "[[a b][c d]] QRFactorization", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 ⅈ]] QRFactorization", ENTER)
+        .error("Bad argument type");
+    step("QR rejects vectors")
+        .test(CLEAR, "[1 2 3] QRFactorization", ENTER)
+        .error("Bad argument type");
+
+    step("LQ returns P on level 1, pivoting rows like HP50G")
+        .test(CLEAR, "[[12 6 -4][-51 167 24][4 -68 -41]] LQ", ENTER)
+        .want("[[ 0 1 0 ] [ 0 0 1 ] [ 1 0 0 ]]", 1000);
+    step("LQ returns L on level 3, same values as HP50G")
+        .test(CLEAR,
+              "[[12 6 -4][-51 167 24][4 -68 -41]] LQ DROP2 "
+              "[[176.255496368 0 0]"
+              "[-71.1694117827 35.4388886183 0]"
+              "[1.66803308866 -2.1808546842 13.7281294597]] - NORM 1E-9 <",
+              ENTER)
+        .expect("True");
+    step("LQ wide matrix, same values as HP50G")
+        .test(CLEAR, "[[1 2 3][4 5 6]] LQDecomposition", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] LQ DROP2 "
+              "[[-8.77496438739 0 0][-3.64673844671 -.837435789359 0]] "
+              "- NORM 1E-11 <", ENTER)
+        .expect("True");
+    step("LQ P·A equals L·Q on wide matrix")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP LQFactorization "
+              "→ A L Q P « P A * L Q * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("LQ P·A equals L·Q on tall matrix")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP LQ "
+              "→ A L Q P « P A * L Q * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("LQ wide matrix has orthogonal square Q")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] LQ DROP NIP DUP TRN * 3 IDN - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+
+    step("Condition number, exact")
+        .test(CLEAR, "[[1 2][3 4]] COND", ENTER)
+        .expect("21");
+    step("Condition number, decimal")
+        .test(CLEAR, "[[1. 2.][3. 4.]] ConditionNumber", ENTER)
+        .expect("21.");
+    step("Condition number of identity")
+        .test(CLEAR, "3 IDN CondNum", ENTER)
+        .expect("1");
+    step("Condition number rejects singular matrix")
+        .test(CLEAR, "[[1 2][2 4]] COND", ENTER)
+        .error("Divide by zero");
+    step("Condition number rejects non-square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] COND", ENTER)
+        .error("Invalid dimension");
 }
 
 

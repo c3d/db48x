@@ -346,12 +346,46 @@ Convert a matrix to list and vice versa
 Find vectors forming a basis of the subspace represented by the matrix
 
 
-## CHOLESKY
-Perform Cholesky decomposition on a matrix
+## Cholesky
+
+Cholesky factorization of a square positive-definite matrix `A`.
+
+Returns the upper-triangular matrix `U` such that `A = Uᵀ·U`. For a complex
+hermitian matrix, the result is such that `A = Uᴴ·U`. Only the upper triangle
+of `A` is used. If the matrix is not positive definite, the command reports
+an `Argument outside domain` error.
+
+`A` → `U`
+
+```rpl
+[[4 12 -16][12 37 -43][-16 -43 98]] Cholesky
+@ Expecting [[ 2. 6. -8. ] [ 0 1. 5. ] [ 0 0 3. ]]
+```
+
+See also: `LU`, `QRFactorization`, `LQ`, `DET`, `INV`.
 
 
 ## ColumnNorm
 Column norm (one norm) of a matrix
+
+
+## COND
+
+Column-norm condition number of a square matrix `A`.
+
+The result is the product of the column norm of `A` by the column norm of its
+inverse. A large condition number indicates that the matrix is close to being
+singular, and that solving linear systems with it loses precision. With exact
+input, the result is exact.
+
+`A` → `ColumnNorm(A)·ColumnNorm(A⁻¹)`
+
+```rpl
+[[1 2][3 4]] COND
+@ Expecting 21
+```
+
+See also: `ColumnNorm`, `RowNorm`, `INV`, `DET`.
 
 
 ## RowNorm
@@ -521,6 +555,24 @@ Find a basis for the kernel of a linear application
 
 ## LQ
 
+LQ factorization of an `m×n` matrix `A`.
+
+Returns `L`, `Q`, and a permutation matrix `P` such that `P·A = L·Q`.
+`L` is an `m×n` lower-trapezoidal matrix and `Q` is an `n×n` orthogonal
+matrix. The implementation uses Householder reflections with row pivoting:
+like on the HP50G, at each step, the remaining row with the largest norm is
+selected, so that the diagonal of `L` has decreasing magnitude.
+The matrix must be real and numerical.
+
+`A` → `L` `Q` `P`
+
+```rpl
+[[1 2 3][4 5 6]] LQ NIP NIP
+@ Expecting [[ 0 1 ] [ 1 0 ]]
+```
+
+See also: `QRFactorization`, `LU`, `Cholesky`.
+
 
 ## LSQ
 
@@ -540,7 +592,7 @@ and `P` records the row exchanges performed during pivoting.
 @ Expecting { [[ 7 0 0 ] [ -1 2 ⁶/₇ 0 ] [ 3 -1 ⁴/₇ -1 ]] [[ 1 ⁶/₇ ⁵/₇ ] [ 0 1 2 ] [ 0 0 1 ]] [[ 0 0 1 ] [ 1 0 0 ] [ 0 1 0 ]] }
 ```
 
-See also: `REF`, `RREF`, `QR`, `DET`, `INV`, `LSQ`.
+See also: `REF`, `RREF`, `QRFactorization`, `DET`, `INV`, `LSQ`.
 
 
 ## MAD
@@ -553,8 +605,29 @@ See also: `REF`, `RREF`, `QR`, `DET`, `INV`, `LSQ`.
 Minimal polynomial of a matrix
 
 
-## QR
-QR Decomposition of a matrix
+## QRFactorization
+
+QR factorization of an `m×n` matrix `A`.
+
+Returns `Q`, `R`, and a permutation matrix `P` such that `A·P = Q·R`.
+`Q` is an `m×m` orthogonal matrix and `R` is an `m×n` upper-trapezoidal
+matrix. The implementation uses Householder reflections with column pivoting:
+like on the HP50G, at each step, the remaining column with the largest norm is
+selected, so that the diagonal of `R` has decreasing magnitude.
+The matrix must be real and numerical.
+
+Unlike on the HP50G, this command cannot be spelled `QR`, because `qr` is the
+name of a variable in the heat transfer equations of the equation library.
+The `QR` key in the matrix menu invokes it.
+
+`A` → `Q` `R` `P`
+
+```rpl
+[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization NIP NIP
+@ Expecting [[ 0 0 1 ] [ 1 0 0 ] [ 0 1 0 ]]
+```
+
+See also: `LQ`, `LU`, `Cholesky`, `LSQ`.
 
 
 ## RANK

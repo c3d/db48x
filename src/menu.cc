@@ -626,7 +626,7 @@ MENU(MatrixMenu,
 
      "RowNrm",  ID_RowNorm,
      "ColNrm",  ID_ColumnNorm,
-     "CondNum", ID_Unimplemented,
+     "CondNum", ID_COND,
      "Size",    ID_Size,
      "Vector",  ID_VectorMenu,
 
@@ -637,10 +637,10 @@ MENU(MatrixMenu,
      "ColSwp",  ID_ColumnSwap,
 
      "LU",      ID_LU,
-     "LQ",      ID_Unimplemented,
-     "QR",      ID_Unimplemented,
+     "LQ",      ID_LQ,
+     "QR",      ID_QRFactorization,
      "Schur",   ID_Unimplemented,
-     "Cholesky",ID_Unimplemented,
+     "Cholesky",ID_Cholesky,
 
      "SVD",     ID_Unimplemented,
      "SVL",     ID_Unimplemented,
