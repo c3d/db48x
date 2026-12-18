@@ -407,7 +407,7 @@ PARSE_BODY(integer)
                     {
                         if (v == 0xE) // Exponent, switch to decimal
                         {
-                            err = WARN;
+                            return SKIP;
                         }
                         else
                         {

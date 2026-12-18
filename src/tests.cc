@@ -1127,6 +1127,22 @@ void tests::data_types()
     test(CLEAR, "'ABC*3' typename", ENTER)
         .type(ID_text)
         .expect("\"expression\"");
+
+    step("Decimal with exponent and mantissa above 2⁶⁴");
+    // Test number clearly over 2⁶⁴
+    test(CLEAR, "100000000000000000000.E-20", ENTER)
+        .type(ID_decimal)
+        .expect("1.");
+    test(CLEAR, "100000000000000000000E-20", ENTER)
+        .type(ID_decimal)
+        .expect("1.");
+    // Test the boundary also
+    test(CLEAR, "18446744073709551615E0", ENTER)
+        .type(ID_decimal)
+        .expect("1.84467 44073 7\u2073¹⁹");
+    test(CLEAR, "18446744073709551616E0", ENTER)
+        .type(ID_decimal)
+        .expect("1.84467 44073 7\u2073¹⁹");
 }
 
 
