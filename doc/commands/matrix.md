@@ -575,7 +575,7 @@ given by an HP50G, which computes with 12 digits.
 
 ```rpl
 [[4 3][2 1]] EGV DROP 1 COL- NIP
-@ Expecting [ 1 0.45742 71077 56 ]
+@ Expecting [ 1 0.45742 71077 56 ]
 ```
 
 See also: `EGVL`, `Schur`, `SRAD`, `SVD`, `FromDiagonal`.
@@ -1312,7 +1312,7 @@ corresponding value in `D` is the inverse of its pivot.
 
 ```rpl
 [[2 1 0][1 3 1][0 1 4]] SYLVESTER DROP
-@ Expecting [ ¹/₂ ²/₅ 3 ³/₅ ]
+@ Expecting [ ¹/₂ ²/₅ 3 ³/₅ ]
 ```
 
 ```rpl
