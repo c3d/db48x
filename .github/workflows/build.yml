@@ -673,7 +673,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -720,7 +720,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -766,7 +766,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -810,7 +810,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -854,7 +854,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -907,7 +907,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -961,7 +961,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -1033,7 +1033,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -1105,7 +1105,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
@@ -1176,7 +1176,7 @@ jobs:
           - { name: ui-control,           flags: "-Tdefaults -Tshifts -Tkeyboard -Teditor -Tstack -Tistack -Tglobals -Tlocals -Tfor_loops -Tconditionals -Tlogical -Tarithmetic" }
           - { name: numerics-trig,        flags: "-Tstyles -Tiformat -Tdformat -Tifunctions -Tdfunctions -Tdfc -Tfloat -Tdouble -Thighp -Tround -Ttrigoptim -Ttrigunits -Tsectrig -Thyprecip -Tdfrac" }
           - { name: complex-ranges-units, flags: "-Tctypes -Tcarith -Tcfunctions -Tautocplx -Tranges -Tuncertain -Tunits -Tsorting" }
-          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tsolver -Tintegrate -Tsyminteg" }
+          - { name: linalg-integration,   flags: "-Tlists -Tvectors -Tmatrices -Trref -Tlu -Tfactor -Tsolver -Tintegrate -Tsyminteg" }
           - { name: symbolic-poly,        flags: "-Tsimplify -Trewrites -Tsymbolic -Tderivative -Tprimitive -Tprootzeros -Tpoly -Tpartfrac -Tquorem -Tprimes -Txq -Texpr" }
           - { name: constants-equations,  flags: "-Tcstlib -Tequations -Tcolnbeams -Tconstops -Tconstants -Tcharacters -Tautoconst" }
           - { name: flags-infrastructure, flags: "-Tsysflags -Tflags -Tsettings -Trotate -Ttagged -Tcycle -Ttext -Thms -Tdate -Tinfinity -Toverflow -Thelp -Tgstack" }
