@@ -10524,7 +10524,9 @@ void tests::matrix_operations()
         .test(CLEAR, "'t' Storeⓧ [[1 2][3 4]] MAD", ENTER)
         .expect("'t↑2-5·t-2'")
         .test(CLEAR, "'x' Storeⓧ [[1 2][3 4]] MAD", ENTER)
-        .expect("'x↑2-5·x-2'");
+        .expect("'x↑2-5·x-2'")
+        .test(CLEAR, "'Ⓓ' PGDIR", ENTER)
+        .noerror();
     step("MAD with symbolic values")
         .test(CLEAR,
               "[[ka kb][kc kd]] MAD 4 ROLLD 3 DROPN "
@@ -10699,7 +10701,9 @@ void tests::matrix_operations()
         .test(CLEAR, "'t' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
         .expect("'t-2'")
         .test(CLEAR, "'x' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
-        .expect("'x-2'");
+        .expect("'x-2'")
+        .test(CLEAR, "'Ⓓ' PGDIR", ENTER)
+        .noerror();
     step("PMINI errors")
         .test(CLEAR, "[[1 2 3][4 5 6]] PMINI", ENTER)
         .error("Invalid dimension")
