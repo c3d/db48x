@@ -1053,14 +1053,32 @@ echelon_result array::row_echelon(array_r m, echelon_options opt)
         if (program::interrupted())
             goto err;
 
-        object_p pivot_obj = echelon_element(row, col, cols, base);
-        if (!pivot_obj)
-            goto err;
-        if (pivot_obj->is_zero(false))
+        // Find a row with a non-zero pivot in this column, and exchange rows
+        object_p pivot_obj = nullptr;
+        size_t   pivot_row = row;
+        while (pivot_row < rows)
+        {
+            pivot_obj = echelon_element(pivot_row, col, cols, base);
+            if (!pivot_obj)
+                goto err;
+            if (!pivot_obj->is_zero(false))
+                break;
+            pivot_row++;
+        }
+        if (pivot_row >= rows)
         {
             record(echelon, "skip zero pivot at row=%zu col=%zu", row, col);
             col++;
             continue;
+        }
+        if (pivot_row != row)
+        {
+            record(echelon, "exchange rows %zu and %zu", row, pivot_row);
+            if (!echelon_swap_rows(row, pivot_row, cols, base))
+                goto err;
+            pivot_obj = echelon_element(row, col, cols, base);
+            if (!pivot_obj)
+                goto err;
         }
 
         algebraic_p pivot = pivot_obj->as_algebraic();
@@ -1474,6 +1492,3843 @@ COMMAND_BODY(LU)
     }
     return ERROR;
 }
+
+
+// ============================================================================
+//
+//   Cholesky, QR and LQ factorizations, condition number
+//
+// ============================================================================
+//   Numerical matrix algorithms work on matrices stored on the RPL stack, so
+//   that intermediate values survive garbage collection without allocating
+//   arrays. The methods favor small code and stability at variable precision:
+//   Householder reflections for QR, LQ and real Hessenberg reduction, Givens
+//   rotations for complex matrices, Francis double-shift QR iterations as in
+//   EISPACK hqr2 for real Schur forms, and the one-sided Jacobi method for SVD.
+//   Reference: G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed.
+//   The user-visible rationale is in the "Matrix algorithms" section of
+//   doc/commands/matrix.md.
+
+struct stack_matrix
+// ----------------------------------------------------------------------------
+//   A matrix stored on the RPL stack, in row-major order
+// ----------------------------------------------------------------------------
+//   The base is the distance from the top of stack to the first element, plus
+//   one, like for the echelon_element function
+{
+    size_t rows;
+    size_t cols;
+    size_t base;
+
+    algebraic_p get(size_t r, size_t c) const
+    {
+        if (object_p obj = rt.stack(base + ~echelon_index(r, c, cols)))
+            return obj->as_algebraic();
+        return nullptr;
+    }
+    bool set(size_t r, size_t c, algebraic_r value) const
+    {
+        return value && rt.stack(base + ~echelon_index(r, c, cols), +value);
+    }
+};
+
+
+static bool push_integers(size_t count, size_t ones_every = 0)
+// ----------------------------------------------------------------------------
+//   Push zeroes on the stack, with ones every N items (identity matrix)
+// ----------------------------------------------------------------------------
+{
+    for (size_t i = 0; i < count; i++)
+    {
+        uint value = ones_every && i % ones_every == 0;
+        if (!rt.push(+integer::make(value)))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p cholesky_element(const stack_matrix &w, size_t i, size_t j)
+// ----------------------------------------------------------------------------
+//   Compute one coefficient of the Cholesky factor
+// ----------------------------------------------------------------------------
+//   We compute the upper triangular U so that A = Uᴴ·U, in place:
+//     U[i,i] = sqrt(A[i,i] - Σ(k<i) conj(U[k,i])·U[k,i])
+//     U[i,j] = (A[i,j] - Σ(k<i) conj(U[k,i])·U[k,j]) / U[i,i]
+{
+    cleaner     purge;
+    algebraic_g sum = w.get(i, j);
+    for (size_t k = 0; k < i && sum; k++)
+    {
+        algebraic_g uki = w.get(k, i);
+        algebraic_g ukj = w.get(k, j);
+        if (!uki || !ukj)
+            return nullptr;
+        if (uki->is_complex())
+            uki = conj::run(uki);
+        sum = sum - uki * ukj;
+    }
+    if (!sum)
+        return nullptr;
+    if (i == j)
+    {
+        // Diagonal must be strictly positive for positive-definite matrices
+        if (sum->is_real())
+        {
+            if (sum->is_zero(false) || sum->is_negative(false))
+            {
+                rt.domain_error();
+                return nullptr;
+            }
+        }
+        sum = sqrt::run(sum);
+    }
+    else
+    {
+        algebraic_g uii = w.get(i, i);
+        sum = sum / uii;
+    }
+    return purge(sum);
+}
+
+
+static object_p upper_triangular_item(size_t, size_t,
+                                      size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a stack matrix, zeroing below the diagonal
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    if (c < r)
+        return +integer::make(0);
+    return w->get(r, c);
+}
+
+
+static object_p stack_matrix_item(size_t, size_t,
+                                  size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a stack matrix
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(r, c);
+}
+
+
+static bool is_approximate(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Check if a value contains floating-point data
+// ----------------------------------------------------------------------------
+{
+    if (complex_p z = x->as_complex())
+    {
+        algebraic_g re = z->re();
+        algebraic_g im = z->im();
+        return (re && re->is_fp()) || (im && im->is_fp());
+    }
+    return x->is_fp();
+}
+
+
+static bool is_hermitian(const stack_matrix &w)
+// ----------------------------------------------------------------------------
+//   Check if a square matrix is symmetric, or Hermitian if it is complex
+// ----------------------------------------------------------------------------
+//   The diagonal is checked too, since it must be real in a Hermitian matrix.
+//   Integer, fraction and symbolic values must match exactly.
+//   Floating-point values may differ by rounding errors, the tolerance being
+//   relative to the magnitude of the two values being compared.
+{
+    algebraic_g eps = +decimal::make(1, 3 - large(Settings.Precision()));
+    for (size_t i = 0; i < w.rows; i++)
+    {
+        for (size_t j = i; j < w.cols; j++)
+        {
+            cleaner     purge;
+            algebraic_g x = w.get(i, j);
+            algebraic_g y = w.get(j, i);
+            if (!x || !y)
+                return false;
+            if (y->is_complex())
+                y = conj::run(y);
+            if (!y)
+                return false;
+            if (x->is_same_as(+y))
+                continue;
+            bool        approx = is_approximate(x) || is_approximate(y);
+            algebraic_g diff   = x - y;
+            if (!diff)
+                return false;
+            if (diff->is_zero(false))
+                continue;
+            if (approx)
+            {
+                algebraic_g scale = abs::run(x) + abs::run(y);
+                scale = scale * eps;
+                if (scale && !smaller_magnitude(scale, diff))
+                    continue;
+            }
+            if (!rt.error())
+                rt.domain_error();
+            return false;
+        }
+    }
+    return true;
+}
+
+
+array_p array::cholesky() const
+// ----------------------------------------------------------------------------
+//   Cholesky factorization of a positive-definite matrix, A = Uᴴ·U
+// ----------------------------------------------------------------------------
+//   Like on HP calculators, this returns the upper-triangular factor.
+//   The matrix must be symmetric, or Hermitian if it is complex.
+{
+    size_t  n     = 0;
+    size_t  cols  = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+
+    if (!is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w  = { n, n, n * n };
+        bool         ok = is_hermitian(w);
+        for (size_t i = 0; ok && i < n; i++)
+        {
+            for (size_t j = i; ok && j < n; j++)
+            {
+                algebraic_g uij = cholesky_element(w, i, j);
+                ok = !program::interrupted() && w.set(i, j, uij);
+            }
+        }
+        if (ok)
+            result = build(n, n, upper_triangular_item, &w);
+    }
+
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+static array_p array_argument()
+// ----------------------------------------------------------------------------
+//   Return the array on the first level of the stack, or emit a type error
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_p m = obj->as<array>())
+            return m;
+        rt.type_error();
+    }
+    return nullptr;
+}
+
+
+COMMAND_BODY(Cholesky)
+// ----------------------------------------------------------------------------
+//   Cholesky factorization (HP50G: A = Uᵀ·U, returns U)
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_p m = obj->as<array>())
+        {
+            array_g u = m->cholesky();
+            if (u && rt.top(+u))
+                return OK;
+            return ERROR;
+        }
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+struct stack_line
+// ----------------------------------------------------------------------------
+//   Part of a row or column of a stack matrix, starting at a given position
+// ----------------------------------------------------------------------------
+{
+    const stack_matrix &matrix;
+    bool                row;
+    size_t              index;
+    size_t              first;
+
+    algebraic_p get(size_t i) const
+    {
+        return row ? matrix.get(index, first + i)
+                   : matrix.get(first + i, index);
+    }
+    bool set(size_t i, algebraic_r value) const
+    {
+        return row ? matrix.set(index, first + i, value)
+                   : matrix.set(first + i, index, value);
+    }
+};
+
+
+static algebraic_p line_dot(const stack_line &a, const stack_line &b,
+                            size_t count, bool hermitian = false)
+// ----------------------------------------------------------------------------
+//   Dot product of the first elements of two lines
+// ----------------------------------------------------------------------------
+//   This is shared by all algorithms that need a norm or a projection.
+//   When `hermitian` is set, this is the Hermitian product, where the values
+//   of the first line are conjugated, and we emit a type error for values
+//   that are neither real nor complex.
+{
+    cleaner     purge;
+    algebraic_g sum;
+    for (size_t i = 0; i < count; i++)
+    {
+        algebraic_g x = a.get(i);
+        algebraic_g y = b.get(i);
+        if (!x || !y)
+            return nullptr;
+        if (hermitian)
+        {
+            if (x->is_complex())
+            {
+                x = conj::run(x);
+            }
+            else if (!x->is_real())
+            {
+                rt.type_error();
+                return nullptr;
+            }
+        }
+        x = x * y;
+        sum = sum ? sum + x : x;
+        if (!sum)
+            return nullptr;
+    }
+    if (!sum)
+        return integer::make(0);
+    return purge(sum);
+}
+
+
+static bool line_subtract(const stack_line &x, algebraic_r scale,
+                          const stack_line &u, size_t count,
+                          bool hermitian = false)
+// ----------------------------------------------------------------------------
+//   Compute x = x - scale·u for the first elements of two lines
+// ----------------------------------------------------------------------------
+//   This is shared by all Householder reflections.
+//   When `hermitian` is set, the values of u are conjugated.
+{
+    for (size_t i = 0; i < count; i++)
+    {
+        cleaner     purge;
+        algebraic_g xi = x.get(i);
+        algebraic_g ui = u.get(i);
+        if (hermitian && ui && ui->is_complex())
+            ui = conj::run(ui);
+        xi = xi - scale * ui;
+        xi = purge(xi);
+        if (!x.set(i, xi))
+            return false;
+    }
+    return true;
+}
+
+
+static bool reflect(const stack_matrix &w, bool rows,
+                    size_t pos, size_t count,
+                    const stack_line &a, const stack_line &b,
+                    algebraic_r divisor, bool twice,
+                    size_t first, size_t last, bool hermitian = false)
+// ----------------------------------------------------------------------------
+//   Apply the reflector I - b·aᵀ·factor to `count` rows or columns of w
+// ----------------------------------------------------------------------------
+//   When `hermitian` is set, the reflector is I - b·aᴴ·factor for columns
+//   and I - bᴴ·a·factor for rows, as required for complex matrices.
+//   For each line x across rows or columns pos..pos+count-1, computes
+//   p = factor·(a·x) and then x = x - p·b. The factor is 2/divisor if `twice`
+//   is set, 1/divisor if there is a divisor, and 1 otherwise.
+//   This is used for the QR and LQ factorizations, for the reduction to
+//   Hessenberg form and for the QR iterations of the Schur decomposition.
+{
+    for (size_t j = first; j < last; j++)
+    {
+        stack_line  x = { w, !rows, j, pos };
+        algebraic_g p = line_dot(a, x, count, hermitian && rows);
+        if (twice)
+        {
+            algebraic_g two = +integer::make(2);
+            p = two * p;
+        }
+        if (divisor)
+            p = p / divisor;
+        if (!p || !line_subtract(x, p, b, count, hermitian && !rows))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p real_part(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Real part of the result of a Hermitian product
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_complex())
+        return re::run(x);
+    return x;
+}
+
+
+static bool householder_step(const stack_matrix &r,
+                             const stack_matrix &q,
+                             const stack_matrix &v,
+                             size_t k)
+// ----------------------------------------------------------------------------
+//   Apply one Householder reflection to zero column k below the diagonal
+// ----------------------------------------------------------------------------
+//   With x the column k of R from row k down, we build v = x - α·e1,
+//   where α = -sign(Re(x1))·‖x‖, and apply H = I - 2·v·vᵀ/(vᵀ·v) to get
+//   R ← Hᴴ·R and Q ← Q·H. When x1 is complex, H is not Hermitian.
+{
+    size_t      m     = r.rows;
+    size_t      n     = r.cols;
+    algebraic_g zero  = +integer::make(0);
+
+    // Copy column k of R in v
+    for (size_t i = k; i < m; i++)
+    {
+        algebraic_g x = r.get(i, k);
+        if (!x || !v.set(i - k, 0, x))
+            return false;
+    }
+
+    // Compute the norm of x, nothing to do if the column is already zero
+    size_t      count = m - k;
+    stack_line  vl    = { v, false, 0, 0 };
+    stack_line  rk    = { r, false, k, k };
+    algebraic_g norm2 = real_part(line_dot(rk, vl, count, true));
+    if (!norm2)
+        return false;
+    if (norm2->is_zero(false))
+        return true;
+    algebraic_g alpha = sqrt::run(norm2);
+    algebraic_g xk    = v.get(0, 0);
+    if (!alpha || !xk)
+        return false;
+    bool        cplx  = xk->is_complex();
+    algebraic_g xre   = real_part(xk);
+    if (!xre)
+        return false;
+    if (!xre->is_negative(false))
+        alpha = zero - alpha;
+
+    // Compute v = x - α·e1
+    xk = xk - alpha;
+    if (!v.set(0, 0, xk))
+        return false;
+
+    // Update the remaining columns of R and accumulate the reflection in Q
+    if (cplx)
+    {
+        // Like LAPACK and the HP50G, use Hᴴ = I - v·vᴴ/(α·(α-x1)) so that
+        // the diagonal of R is real, which makes H unitary but not Hermitian
+        algebraic_g dr = (zero - alpha) * xk;
+        algebraic_g dq = conj::run(dr);
+        if (!dr || !dq)
+            return false;
+        if (dr->is_zero(false))
+            return true;
+        if (!reflect(r, true, k, count, vl, vl, dr, false, k + 1, n, true) ||
+            !reflect(q, false, k, count, vl, vl, dq, false, 0, m, true)    ||
+            program::interrupted())
+            return false;
+    }
+    else
+    {
+        algebraic_g vnorm2 = real_part(line_dot(vl, vl, count, true));
+        if (!vnorm2)
+            return false;
+        if (vnorm2->is_zero(false))
+            return true;
+        if (!reflect(r, true, k, count, vl, vl, vnorm2, true, k + 1, n, true) ||
+            !reflect(q, false, k, count, vl, vl, vnorm2, true, 0, m, true)    ||
+            program::interrupted())
+            return false;
+    }
+
+    // Column k of R is now α followed by zeroes
+    if (!r.set(k, k, alpha))
+        return false;
+    for (size_t i = k + 1; i < m; i++)
+        if (!r.set(i, k, zero))
+            return false;
+    return true;
+}
+
+
+static bool swap_columns(const stack_matrix &w, size_t a, size_t b)
+// ----------------------------------------------------------------------------
+//   Swap two columns in a stack matrix
+// ----------------------------------------------------------------------------
+{
+    for (size_t r = 0; r < w.rows; r++)
+        if (!rt.swap(w.base + ~echelon_index(r, a, w.cols),
+                     w.base + ~echelon_index(r, b, w.cols)))
+            return false;
+    return true;
+}
+
+
+static bool pivot_column(const stack_matrix &r, size_t k, size_t *perm)
+// ----------------------------------------------------------------------------
+//   Bring the remaining column with the largest norm in position k
+// ----------------------------------------------------------------------------
+{
+    size_t      best = k;
+    size_t      rows = r.rows - k;
+    stack_line  lk   = { r, false, k, k };
+    algebraic_g top  = real_part(line_dot(lk, lk, rows, true));
+    for (size_t j = k + 1; top && j < r.cols; j++)
+    {
+        stack_line  lj   = { r, false, j, k };
+        algebraic_g norm = real_part(line_dot(lj, lj, rows, true));
+        if (!norm)
+            return false;
+        if (algebraic::compare(top, norm) < 0)
+        {
+            best = j;
+            top  = norm;
+        }
+    }
+    if (!top)
+        return false;
+    if (best != k)
+    {
+        std::swap(perm[k], perm[best]);
+        return swap_columns(r, k, best);
+    }
+    return true;
+}
+
+
+struct permutation_context
+// ----------------------------------------------------------------------------
+//   Context for building a permutation matrix
+// ----------------------------------------------------------------------------
+{
+    size_t *perm;
+    bool    transpose;
+};
+
+
+static object_p permutation_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of the matrix moving column perm[c] to column c
+// ----------------------------------------------------------------------------
+{
+    permutation_context *ctx = (permutation_context *) data;
+    if (ctx->transpose)
+        std::swap(r, c);
+    return +integer::make(uint(ctx->perm[c] == r));
+}
+
+
+static array_p conjugate_transpose(array_r a)
+// ----------------------------------------------------------------------------
+//   Transpose a matrix, conjugating its elements
+// ----------------------------------------------------------------------------
+{
+    algebraic_g t = +a->transpose();
+    return array_p(conj::evaluate(t));
+}
+
+
+qr_result array::qr_factorization(array_r a, bool lq)
+// ----------------------------------------------------------------------------
+//   QR factorization using Householder reflections with column pivoting
+// ----------------------------------------------------------------------------
+//   For QR, we return Q, R and P such that A·P = Q·R, where Q is an m×m
+//   orthogonal (unitary) matrix and R is an m×n upper-triangular matrix.
+//   For LQ, we return L, Q and P such that P·A = L·Q, which is obtained by
+//   transposing the QR factorization of the conjugate transpose of A.
+//   For complex matrices, the reflections are those of LAPACK, so that the
+//   diagonal of R is real like on the HP50G.
+//   Like on the HP50G, at each step, we select the remaining column with the
+//   largest norm, so that the diagonal of R has decreasing magnitude, and
+//   we also apply a reflection to the last diagonal element.
+{
+    qr_result result;
+    size_t    m     = 0;
+    size_t    n     = 0;
+    size_t    depth = rt.depth();
+    array_g   src   = lq ? conjugate_transpose(a) : +a;
+
+    if (!src)
+        return result;
+    if (!src->is_matrix(&m, &n, true) || m == 0 || n == 0)
+    {
+        rt.type_error();
+        rt.drop(rt.depth() - depth);
+        return result;
+    }
+
+    // Workspace on the stack: R (m×n), then Q (m×m), then v (m)
+    if (push_integers(m * m, m + 1) && push_integers(m))
+    {
+        stack_matrix v     = { m, 1, m };
+        stack_matrix q     = { m, m, m + m * m };
+        stack_matrix r     = { m, n, m + m * m + m * n };
+        size_t       steps = m < n ? m : n;
+        bool         ok    = true;
+        size_t       perm[n];
+
+        for (size_t k = 0; k < n; k++)
+            perm[k] = k;
+        for (size_t k = 0; ok && k < steps; k++)
+            ok = pivot_column(r, k, perm) && householder_step(r, q, v, k);
+
+        if (ok)
+        {
+            array_g Q = build(m, m, stack_matrix_item, &q);
+            array_g R = build(m, n, upper_triangular_item, &r);
+            permutation_context ctx = { perm, lq };
+            array_g P = build(n, n, permutation_item, &ctx);
+            if (lq && Q && R)
+            {
+                Q = conjugate_transpose(Q);
+                R = conjugate_transpose(R);
+            }
+            if (Q && R && P)
+            {
+                result.Q = Q;
+                result.R = R;
+                result.P = P;
+            }
+        }
+    }
+
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+static object::result qr_command(bool lq)
+// ----------------------------------------------------------------------------
+//   Shared code for the QR and LQ commands
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.top())
+    {
+        if (array_g m = obj->as<array>())
+        {
+            qr_result qr = array::qr_factorization(m, lq);
+            if (!qr.Q || !qr.R || !qr.P)
+                return object::ERROR;
+            rt.drop(1);
+            array_g first  = lq ? qr.R : qr.Q;
+            array_g second = lq ? qr.Q : qr.R;
+            if (rt.push(+first) && rt.push(+second) && rt.push(+qr.P))
+                return object::OK;
+            return object::ERROR;
+        }
+        rt.type_error();
+    }
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(QRFactorization)
+// ----------------------------------------------------------------------------
+//   QR factorization (HP50G: A·P = Q·R, stack order Q R P)
+// ----------------------------------------------------------------------------
+//   This cannot be spelled QR like on the HP50G, because `qr` is the name of
+//   a variable in the heat transfer equations of the equation library
+// ----------------------------------------------------------------------------
+{
+    return qr_command(false);
+}
+
+
+COMMAND_BODY(LQ)
+// ----------------------------------------------------------------------------
+//   LQ factorization (HP50G: P·A = L·Q, stack order L Q P)
+// ----------------------------------------------------------------------------
+{
+    return qr_command(true);
+}
+
+
+COMMAND_BODY(COND)
+// ----------------------------------------------------------------------------
+//   Condition number (HP50G: column norm of A times column norm of A⁻¹)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    size_t rows = 0, cols = 0;
+    if (!m->is_matrix(&rows, &cols, false))
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (rows != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+    array_g     inv   = m->invert();
+    algebraic_g ma    = +m;
+    algebraic_g mi    = +inv;
+    if (!inv)
+        return ERROR;
+    algebraic_g norm  = array::one_norm(ma, true);
+    algebraic_g inorm = array::one_norm(mi, true);
+    norm = norm * inorm;
+    if (norm && rt.top(+norm))
+        return OK;
+    return ERROR;
+}
+
+
+#if CONFIG_MATRIX_DIAGONAL
+// ============================================================================
+//
+//   Diagonal of a matrix
+//
+// ============================================================================
+
+struct diagonal_context
+// ----------------------------------------------------------------------------
+//   Context for building a matrix from its diagonal, or the reverse
+// ----------------------------------------------------------------------------
+{
+    stack_matrix source;
+    size_t       count;
+};
+
+
+static object_p diagonal_matrix_item(size_t, size_t,
+                                     size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of a diagonal matrix built from a vector on the stack
+// ----------------------------------------------------------------------------
+{
+    diagonal_context *ctx = (diagonal_context *) data;
+    if (r != c || r >= ctx->count)
+        return +integer::make(0);
+    return ctx->source.get(0, r);
+}
+
+
+static object_p diagonal_vector_item(size_t, size_t,
+                                     size_t r, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item on the diagonal of a matrix on the stack
+// ----------------------------------------------------------------------------
+{
+    diagonal_context *ctx = (diagonal_context *) data;
+    return ctx->source.get(r, r);
+}
+
+
+COMMAND_BODY(ToDiagonal)
+// ----------------------------------------------------------------------------
+//   Extract the main diagonal of a matrix as a vector (HP50G: →DIAG)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    size_t  rows = 0, cols = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+    if (m->is_matrix(&rows, &cols, true))
+    {
+        size_t           count = rows < cols ? rows : cols;
+        diagonal_context ctx   = { { rows, cols, rows * cols }, count };
+        result = array::build(count, 0, diagonal_vector_item, &ctx);
+    }
+    else
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(FromDiagonal)
+// ----------------------------------------------------------------------------
+//   Build a matrix with the given vector on its diagonal (HP50G: DIAG→)
+// ----------------------------------------------------------------------------
+//   The dimensions are given either as a single number for a square matrix,
+//   or as a list containing the number of rows and columns.
+//   Extra elements in the vector are ignored, missing ones are set to zero.
+{
+    object_g dims = rt.stack(0);
+    object_g obj  = rt.stack(1);
+    if (!dims || !obj)
+        return ERROR;
+    array_g vec = obj->as<array>();
+    if (!vec)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t rows = 0, cols = 0;
+    if (!array::size_from_object(&rows, &cols, dims))
+        return ERROR;
+    if (!cols)
+        cols = rows;
+    if (!rows)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    size_t  count = 0;
+    size_t  depth = rt.depth();
+    array_g result;
+    if (vec->is_vector(&count, true))
+    {
+        diagonal_context ctx = { { 1, count, count }, count };
+        result = array::build(rows, cols, diagonal_matrix_item, &ctx);
+    }
+    else
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_DIAGONAL
+
+
+// ============================================================================
+//
+//   Jacobi rotations: symmetric eigenvalues and singular value decomposition
+//
+// ============================================================================
+
+static bool load_real_matrix(array_r a, size_t &rows, size_t &cols)
+// ----------------------------------------------------------------------------
+//   Push a matrix on the stack, converting all elements to decimal
+// ----------------------------------------------------------------------------
+{
+    if (!a->is_matrix(&rows, &cols, true) || !rows || !cols)
+    {
+        rt.type_error();
+        return false;
+    }
+    size_t count = rows * cols;
+    for (size_t i = 0; i < count; i++)
+    {
+        object_p obj = rt.stack(i);
+        algebraic_g x = obj ? obj->as_algebraic() : nullptr;
+        if (!x || !(x->is_real() || x->is_complex()))
+        {
+            rt.type_error();
+            return false;
+        }
+        if (!algebraic::to_decimal(x) || !rt.stack(i, +x))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p matrix_tolerance(const stack_matrix &w)
+// ----------------------------------------------------------------------------
+//   Value under which a coefficient is negligible for the current precision
+// ----------------------------------------------------------------------------
+{
+    stack_line  all = { w, true, 0, 0 };
+    algebraic_g sum = real_part(line_dot(all, all, w.rows * w.cols, true));
+    algebraic_g eps = +decimal::make(1, 2 - large(Settings.Precision()));
+    sum = sqrt::run(sum) * eps;
+    return sum;
+}
+
+
+static algebraic_p rotated(algebraic_r c, algebraic_r x,
+                           algebraic_r s, algebraic_r y)
+// ----------------------------------------------------------------------------
+//   Compute c·x + s·y
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g r = c * x + s * y;
+    return purge(r);
+}
+
+
+static bool jacobi_rotation(algebraic_r zeta, algebraic_g &c, algebraic_g &s)
+// ----------------------------------------------------------------------------
+//   Compute cosine and sine of the Jacobi rotation for cot(2θ) = zeta
+// ----------------------------------------------------------------------------
+{
+    algebraic_g one = +integer::make(1);
+    c = +integer::make(0);
+    algebraic_g t   = abs::run(zeta) + sqrt::run(zeta * zeta + one);
+    t = one / t;
+    if (zeta->is_negative(false))
+        t = c - t;
+    c = one / sqrt::run(t * t + one);
+    s = t * c;
+    return c && s;
+}
+
+
+static const uint JACOBI_MAX_SWEEPS = 60;
+
+
+// ============================================================================
+//
+//   Schur decomposition and eigenvalues of general matrices
+//
+// ============================================================================
+
+static bool load_complex_matrix(array_r a, size_t &rows, size_t &cols,
+                                bool &real)
+// ----------------------------------------------------------------------------
+//   Push a matrix on the stack, converting all elements to decimal
+// ----------------------------------------------------------------------------
+{
+    if (!a->is_matrix(&rows, &cols, true) || !rows || !cols)
+    {
+        rt.type_error();
+        return false;
+    }
+    size_t count = rows * cols;
+    real = true;
+    for (size_t i = 0; i < count; i++)
+    {
+        object_p obj = rt.stack(i);
+        algebraic_g x = obj ? obj->as_algebraic() : nullptr;
+        if (x && x->is_complex())
+        {
+            real = false;
+            algebraic_g re = re::run(x);
+            algebraic_g im = im::run(x);
+            if (!re || !im || !re->is_real() || !im->is_real())
+            {
+                rt.type_error();
+                return false;
+            }
+            if (!algebraic::to_decimal(re) || !algebraic::to_decimal(im))
+                return false;
+            x = +rectangular::make(re, im);
+        }
+        else if (!x || !x->is_real())
+        {
+            rt.type_error();
+            return false;
+        }
+        else if (!algebraic::to_decimal(x))
+        {
+            return false;
+        }
+        if (!x || !rt.stack(i, +x))
+            return false;
+    }
+    return true;
+}
+
+
+static algebraic_p conjugate(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Complex conjugate, leaving real values alone
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_complex())
+        return conj::run(x);
+    return x;
+}
+
+
+static algebraic_p complex_sqrt(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Square root giving complex results irrespective of settings
+// ----------------------------------------------------------------------------
+{
+    if (x && x->is_real() && x->is_negative(false))
+    {
+        algebraic_g zero = +integer::make(0);
+        algebraic_g im   = sqrt::run(zero - x);
+        return rectangular::make(zero, im);
+    }
+    return sqrt::run(x);
+}
+
+
+static bool combine(const stack_matrix &w, size_t p, size_t q,
+                    algebraic_r xx, algebraic_r xy,
+                    algebraic_r yx, algebraic_r yy,
+                    bool rows, size_t first, size_t last)
+// ----------------------------------------------------------------------------
+//   Linear combination of two columns (or rows) p and q of a stack matrix
+// ----------------------------------------------------------------------------
+//   Computes x' = xx·x + xy·y and y' = yx·x + yy·y, where x and y are the
+//   elements of columns (or rows) p and q in rows (or columns) first..last-1
+{
+    for (size_t k = first; k < last; k++)
+    {
+        algebraic_g x  = rows ? w.get(p, k) : w.get(k, p);
+        algebraic_g y  = rows ? w.get(q, k) : w.get(k, q);
+        algebraic_g xr = rotated(xx, x, xy, y);
+        algebraic_g yr = rotated(yx, x, yy, y);
+        if (!(rows ? w.set(p, k, xr) : w.set(k, p, xr)) ||
+            !(rows ? w.set(q, k, yr) : w.set(k, q, yr)))
+            return false;
+    }
+    return true;
+}
+
+
+struct givens
+// ----------------------------------------------------------------------------
+//   Complex Givens rotation G = [[conj(a) conj(b)][-b a]] zeroing (x,y)
+// ----------------------------------------------------------------------------
+//   With r = sqrt(|x|²+|y|²), a = x/r and b = y/r, we have G·[x;y] = [r;0]
+{
+    algebraic_g a, b, ca, cb, mb, mcb;
+
+    bool set(algebraic_r sa, algebraic_r sb)
+    {
+        algebraic_g zero = +integer::make(0);
+        a   = sa;
+        b   = sb;
+        ca  = conjugate(a);
+        cb  = conjugate(b);
+        mb  = zero - b;
+        mcb = zero - cb;
+        return a && b && ca && cb && mb && mcb;
+    }
+    bool compute(algebraic_r x, algebraic_r y)
+    {
+        algebraic_g ax = abs::run(x);
+        algebraic_g ay = abs::run(y);
+        algebraic_g r  = sqrt::run(ax * ax + ay * ay);
+        algebraic_g sa = x / r;
+        algebraic_g sb = y / r;
+        return set(sa, sb);
+    }
+    bool left(const stack_matrix &w, size_t p, size_t q,
+              size_t first, size_t last) const
+    {
+        // Compute G·W on rows p and q
+        return combine(w, p, q, ca, cb, mb, a, true, first, last);
+    }
+    bool right(const stack_matrix &w, size_t p, size_t q,
+               size_t first, size_t last) const
+    {
+        // Compute W·Gᴴ on columns p and q
+        return combine(w, p, q, a, b, mcb, ca, false, first, last);
+    }
+};
+
+
+static bool hessenberg(const stack_matrix &h, const stack_matrix &q)
+// ----------------------------------------------------------------------------
+//   Reduce a matrix to upper Hessenberg form H, with A = Q·H·Qᴴ
+// ----------------------------------------------------------------------------
+{
+    size_t      n    = h.rows;
+    algebraic_g zero = +integer::make(0);
+    for (size_t k = 0; k + 2 < n; k++)
+    {
+        for (size_t i = k + 2; i < n; i++)
+        {
+            algebraic_g x = h.get(k + 1, k);
+            algebraic_g y = h.get(i, k);
+            if (!x || !y || program::interrupted())
+                return false;
+            if (y->is_zero(false))
+                continue;
+            givens g;
+            if (!g.compute(x, y)                ||
+                !g.left(h, k + 1, i, k, n)      ||
+                !g.right(h, k + 1, i, 0, n)     ||
+                !g.right(q, k + 1, i, 0, n)     ||
+                !h.set(i, k, zero))
+                return false;
+        }
+    }
+    return true;
+}
+
+
+static algebraic_p wilkinson_shift(const stack_matrix &h, size_t hi)
+// ----------------------------------------------------------------------------
+//   Eigenvalue of the trailing 2x2 block that is closest to the last element
+// ----------------------------------------------------------------------------
+{
+    cleaner     purge;
+    algebraic_g a    = h.get(hi - 1, hi - 1);
+    algebraic_g b    = h.get(hi - 1, hi);
+    algebraic_g c    = h.get(hi, hi - 1);
+    algebraic_g d    = h.get(hi, hi);
+    algebraic_g two  = +integer::make(2);
+    algebraic_g half = (a - d) / two;
+    algebraic_g root = complex_sqrt(half * half + b * c);
+    algebraic_g plus = half + root;
+    algebraic_g minus = half - root;
+    if (!plus || !minus)
+        return nullptr;
+    d = d + (smaller_magnitude(plus, minus) ? plus : minus);
+    return purge(d);
+}
+
+
+static bool shift_diagonal(const stack_matrix &h, size_t lo, size_t hi,
+                           algebraic_r shift, bool add)
+// ----------------------------------------------------------------------------
+//   Add or subtract the shift on the diagonal of the active window
+// ----------------------------------------------------------------------------
+{
+    for (size_t k = lo; k <= hi; k++)
+    {
+        cleaner     purge;
+        algebraic_g d = h.get(k, k);
+        d = add ? d + shift : d - shift;
+        d = purge(d);
+        if (!h.set(k, k, d))
+            return false;
+    }
+    return true;
+}
+
+
+static const uint SCHUR_MAX_ITERATIONS = 40;
+
+
+static bool schur_iterations(const stack_matrix &h,
+                             const stack_matrix &q,
+                             const stack_matrix &rot)
+// ----------------------------------------------------------------------------
+//   Shifted QR iterations turning a Hessenberg matrix into a triangular one
+// ----------------------------------------------------------------------------
+//   On exit, h contains the upper-triangular T, and q contains the unitary
+//   matrix Q such that A = Q·T·Qᴴ. This is the complex Schur form, including
+//   for real matrices that have complex eigenvalues.
+{
+    size_t      n    = h.rows;
+    algebraic_g zero = +integer::make(0);
+    algebraic_g one  = +integer::make(1);
+    algebraic_g tol  = matrix_tolerance(h);
+    size_t      hi   = n - 1;
+    uint        iter = 0;
+    if (!tol)
+        return false;
+
+    while (hi > 0)
+    {
+        // Look for a negligible subdiagonal element to split the problem
+        size_t lo = hi;
+        while (lo > 0)
+        {
+            algebraic_g sub = h.get(lo, lo - 1);
+            if (!sub)
+                return false;
+            if (!smaller_magnitude(tol, sub))
+            {
+                if (!h.set(lo, lo - 1, zero))
+                    return false;
+                break;
+            }
+            lo--;
+        }
+        if (lo == hi)
+        {
+            hi--;
+            iter = 0;
+            continue;
+        }
+        if (++iter > SCHUR_MAX_ITERATIONS || program::interrupted())
+        {
+            if (!rt.error())
+                rt.domain_error();
+            return false;
+        }
+
+        // Compute the shift, with an exceptional shift if we stagnate
+        algebraic_g shift = wilkinson_shift(h, hi);
+        if (iter % 10 == 0)
+        {
+            algebraic_g sub = h.get(hi, hi - 1);
+            shift = shift + abs::run(sub);
+        }
+        if (!shift || !shift_diagonal(h, lo, hi, shift, false))
+            return false;
+
+        // QR factorization of the active window using Givens rotations
+        for (size_t k = lo; k < hi; k++)
+        {
+            algebraic_g x = h.get(k, k);
+            algebraic_g y = h.get(k + 1, k);
+            givens g;
+            if (!x || !y)
+                return false;
+            if (y->is_zero(false))
+            {
+                if (!rot.set(k, 0, one) || !rot.set(k, 1, zero))
+                    return false;
+                continue;
+            }
+            if (!g.compute(x, y)                        ||
+                !g.left(h, k, k + 1, k, n)              ||
+                !h.set(k + 1, k, zero)                  ||
+                !rot.set(k, 0, g.a) || !rot.set(k, 1, g.b))
+                return false;
+        }
+
+        // Compute R·Q and accumulate the rotations in Q
+        for (size_t k = lo; k < hi; k++)
+        {
+            algebraic_g a = rot.get(k, 0);
+            algebraic_g b = rot.get(k, 1);
+            givens g;
+            if (!a || !b)
+                return false;
+            if (b->is_zero(false))
+                continue;
+            if (!g.set(a, b)                            ||
+                !g.right(h, k, k + 1, 0, k + 2)         ||
+                !g.right(q, k, k + 1, 0, n))
+                return false;
+        }
+
+        if (!shift_diagonal(h, lo, hi, shift, true))
+            return false;
+    }
+    return true;
+}
+
+
+static bool isolate_eigenvalues(const stack_matrix &h,
+                                const stack_matrix &q,
+                                size_t &lo, size_t &hi)
+// ----------------------------------------------------------------------------
+//   Permute a matrix to move isolated eigenvalues out of rows lo..hi
+// ----------------------------------------------------------------------------
+//   A row or column that is zero outside of the diagonal gives an eigenvalue.
+//   Like on the HP50G and in the LAPACK balancing step, such rows are moved
+//   to the bottom of the matrix, and such columns are moved to the left.
+//   The permutations are recorded in q.
+{
+    size_t n = h.rows;
+    lo = 0;
+    hi = n - 1;
+    for (uint columns = 0; columns < 2; columns++)
+    {
+        bool found = true;
+        while (found && lo < hi)
+        {
+            found = false;
+            for (size_t k = 0; !found && k <= hi - lo; k++)
+            {
+                size_t j = columns ? lo + k : hi - k;
+                found = true;
+                for (size_t i = lo; found && i <= hi; i++)
+                {
+                    algebraic_g x = columns ? h.get(i, j) : h.get(j, i);
+                    if (!x)
+                        return false;
+                    found = i == j || x->is_zero(false);
+                }
+                if (found)
+                {
+                    size_t t = columns ? lo++ : hi--;
+                    if (j != t)
+                    {
+                        for (size_t c = 0; c < n; c++)
+                            if (!rt.swap(h.base + ~echelon_index(j, c, n),
+                                         h.base + ~echelon_index(t, c, n)))
+                                return false;
+                        if (!swap_columns(h, j, t) || !swap_columns(q, j, t))
+                            return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+
+static bool real_hessenberg(const stack_matrix &h,
+                            const stack_matrix &q,
+                            const stack_matrix &u,
+                            size_t lo, size_t hi)
+// ----------------------------------------------------------------------------
+//   Reduce a real matrix to upper Hessenberg form H, with A = Q·H·Qᵀ
+// ----------------------------------------------------------------------------
+//   This uses Householder reflectors with the same sign conventions as the
+//   EISPACK `orthes` routine, which gives the same results as the HP50G.
+//   Only rows and columns lo..hi need to be reduced.
+{
+    size_t      n    = h.rows;
+    size_t      end  = hi + 1;
+    algebraic_g zero = +integer::make(0);
+    for (size_t m = lo + 1; m + 1 < end; m++)
+    {
+        algebraic_g scale = zero;
+        for (size_t i = m; i < end; i++)
+        {
+            algebraic_g x = h.get(i, m - 1);
+            scale = scale + x * x;
+            if (!u.set(i, 0, x))
+                return false;
+        }
+        if (!scale || program::interrupted())
+            return false;
+        if (scale->is_zero(false))
+            continue;
+        algebraic_g g = sqrt::run(scale);
+        algebraic_g x = u.get(m, 0);
+        if (!g || !x)
+            return false;
+        if (!x->is_negative(false) && !x->is_zero(false))
+            g = zero - g;
+        scale = scale - x * g;
+        x = x - g;
+        stack_line ul = { u, false, 0, m };
+        if (!scale || !u.set(m, 0, x)                           ||
+            !reflect(h, true, m, end - m, ul, ul, scale, false, m, n)    ||
+            !reflect(h, false, m, end - m, ul, ul, scale, false, 0, end) ||
+            !reflect(q, false, m, end - m, ul, ul, scale, false, 0, n)   ||
+            !h.set(m, m - 1, g))
+            return false;
+        for (size_t i = m + 1; i < end; i++)
+            if (!h.set(i, m - 1, zero))
+                return false;
+    }
+    return true;
+}
+
+
+static bool real_schur_iterations(const stack_matrix &h, const stack_matrix &v,
+                                  const stack_matrix &u, size_t lo, size_t hi)
+// ----------------------------------------------------------------------------
+//   Francis double-shift QR iterations on a real Hessenberg matrix
+// ----------------------------------------------------------------------------
+//   On exit, h contains the real Schur form T, which is upper triangular
+//   except for 2x2 diagonal blocks holding complex conjugate eigenvalues,
+//   and v contains the orthogonal matrix Q such that A = Q·T·Qᵀ.
+//   This follows the classical EISPACK `hqr2` algorithm, except that pairs of
+//   real eigenvalues are ordered like on the HP50G.
+//   The iterations only apply to rows and columns low..hi.
+{
+    int         nn      = int(h.rows);
+    int         low     = int(lo);
+    int         n       = int(hi);
+    uint        iter    = 0;
+    algebraic_g zero    = +integer::make(0);
+    algebraic_g one     = +integer::make(1);
+    algebraic_g two     = +integer::make(2);
+    algebraic_g eps     = +decimal::make(1, -large(Settings.Precision()));
+    algebraic_g tol     = matrix_tolerance(h);
+    algebraic_g exshift = zero;
+    algebraic_g p, q, r, s, w, x, y, z;
+
+    while (n >= low)
+    {
+        if (rt.error() || program::interrupted())
+            return false;
+
+        // Look for a negligible subdiagonal element to split the problem
+        int l = n;
+        while (l > low)
+        {
+            x = h.get(l - 1, l - 1);
+            y = h.get(l, l);
+            s = abs::run(x) + abs::run(y);
+            if (!s)
+                return false;
+            if (s->is_zero(false))
+                s = tol;
+            else
+                s = s * eps;
+            x = h.get(l, l - 1);
+            if (!s || !x)
+                return false;
+            if (x->is_zero(false) || smaller_magnitude(x, s))
+            {
+                if (!h.set(l, l - 1, zero))
+                    return false;
+                break;
+            }
+            l--;
+        }
+
+        if (l == n)
+        {
+            // One real eigenvalue found
+            x = h.get(n, n);
+            x = x + exshift;
+            if (!h.set(n, n, x))
+                return false;
+            n--;
+            iter = 0;
+            continue;
+        }
+
+        x = h.get(n, n);
+        y = h.get(n - 1, n - 1);
+        w = h.get(n, n - 1);
+        z = h.get(n - 1, n);
+        w = w * z;
+
+        if (l == n - 1)
+        {
+            // Two eigenvalues found, check if real or complex conjugate
+            algebraic_g a = y + exshift;
+            algebraic_g d = x + exshift;
+            p = (y - x) / two;
+            q = p * p + w;
+            x = h.get(n, n - 1);
+            if (!q || !x || !h.set(n, n, d) || !h.set(n - 1, n - 1, a))
+                return false;
+            bool real = !q->is_negative(false);
+            bool neg  = x->is_negative(false);
+            if (real)
+            {
+                // Real pair: rotate to make the block upper triangular.
+                // Like the HP50G, pick the root from the sign of the lower
+                // element, where EISPACK and LAPACK use the sign of p
+                z = sqrt::run(q);
+                if (neg)
+                    z = zero - z;
+                if (p->is_zero(false) || p->is_negative(false) == neg)
+                    z = p + z;
+                else
+                    z = (zero - w) / (p - z);
+                r = sqrt::run(x * x + z * z);
+                if (neg)
+                    r = zero - r;
+                p = x / r;
+                q = z / r;
+            }
+            else if (!p->is_zero(false))
+            {
+                // Complex pair: rotate to make the diagonal elements equal,
+                // which is the standard form used by LAPACK and the HP50G
+                z = h.get(n - 1, n);
+                s = z + x;
+                r = sqrt::run(s * s + two * two * p * p);
+                q = sqrt::run((one + abs::run(s) / r) / two);
+                p = p / (r * q);
+                if (!s->is_negative(false))
+                    p = zero - p;
+            }
+            else
+            {
+                p = nullptr;
+            }
+            if (p)
+            {
+                r = zero - p;
+                if (!q || !r ||
+                    !combine(h, n - 1, n, q, p, r, q, true, n - 1, nn)   ||
+                    !combine(h, n - 1, n, q, p, r, q, false, 0, n + 1)   ||
+                    !combine(v, n - 1, n, q, p, r, q, false, 0, nn))
+                    return false;
+                if (real)
+                {
+                    if (!h.set(n, n - 1, zero))
+                        return false;
+                }
+                else
+                {
+                    a = (a + d) / two;
+                    if (!h.set(n, n, a) || !h.set(n - 1, n - 1, a))
+                        return false;
+                }
+            }
+            if (rt.error())
+                return false;
+            n -= 2;
+            iter = 0;
+            continue;
+        }
+
+        if (++iter > SCHUR_MAX_ITERATIONS)
+        {
+            rt.domain_error();
+            return false;
+        }
+        if (iter % 10 == 0)
+        {
+            // Exceptional shift when we stagnate
+            exshift = exshift + x;
+            if (!shift_diagonal(h, low, n, x, false))
+                return false;
+            x = h.get(n, n - 1);
+            y = h.get(n - 1, n - 2);
+            s = abs::run(x) + abs::run(y);
+            x = s * +decimal::make(75, -2);
+            y = x;
+            w = s * s * +decimal::make(-4375, -4);
+        }
+
+        // Look for two consecutive small sub-diagonal elements
+        int m = n - 2;
+        while (m >= l)
+        {
+            algebraic_g hmm = h.get(m, m);
+            algebraic_g h10 = h.get(m + 1, m);
+            algebraic_g h01 = h.get(m, m + 1);
+            algebraic_g h11 = h.get(m + 1, m + 1);
+            r = x - hmm;
+            s = y - hmm;
+            p = (r * s - w) / h10 + h01;
+            q = h11 - hmm - r - s;
+            r = h.get(m + 2, m + 1);
+            s = abs::run(p) + abs::run(q) + abs::run(r);
+            if (!s)
+                return false;
+            if (!s->is_zero(false))
+            {
+                p = p / s;
+                q = q / s;
+                r = r / s;
+            }
+            if (m == l)
+                break;
+            algebraic_g sub = h.get(m, m - 1);
+            algebraic_g up  = h.get(m - 1, m - 1);
+            sub = abs::run(sub) * (abs::run(q) + abs::run(r));
+            up  = eps * abs::run(p)
+                * (abs::run(up) + abs::run(hmm) + abs::run(h11));
+            if (!sub || !up)
+                return false;
+            if (smaller_magnitude(sub, up))
+                break;
+            m--;
+        }
+        for (int i = m + 2; i <= n; i++)
+            if (!h.set(i, i - 2, zero) || (i > m + 2 && !h.set(i, i - 3, zero)))
+                return false;
+
+        // Double QR step involving rows l:n and columns m:n
+        for (int k = m; k < n; k++)
+        {
+            bool three = k != n - 1;
+            if (k != m)
+            {
+                p = h.get(k, k - 1);
+                q = h.get(k + 1, k - 1);
+                r = three ? h.get(k + 2, k - 1) : +zero;
+                x = abs::run(p) + abs::run(q) + abs::run(r);
+                if (!x)
+                    return false;
+                if (x->is_zero(false))
+                    continue;
+                p = p / x;
+                q = q / x;
+                r = r / x;
+            }
+            s = sqrt::run(p * p + q * q + r * r);
+            if (!s)
+                return false;
+            if (s->is_zero(false))
+                continue;
+            if (p->is_negative(false))
+                s = zero - s;
+            if (k != m)
+            {
+                z = zero - s * x;
+                if (!h.set(k, k - 1, z) || !h.set(k + 1, k - 1, zero) ||
+                    (three && !h.set(k + 2, k - 1, zero)))
+                    return false;
+            }
+            else if (l != m)
+            {
+                z = h.get(k, k - 1);
+                z = zero - z;
+                if (!h.set(k, k - 1, z))
+                    return false;
+            }
+            p = p + s;
+            algebraic_g a[3] = { one, q / p, r / p };
+            algebraic_g b[3] = { p / s, q / s, r / s };
+            size_t      last  = size_t(n < k + 3 ? n : k + 3) + 1;
+            size_t      count = three ? 3 : 2;
+            stack_line  al    = { u, false, 0, 0 };
+            stack_line  bl    = { u, false, 1, 0 };
+            for (size_t i = 0; i < 3; i++)
+                if (!al.set(i, a[i]) || !bl.set(i, b[i]))
+                    return false;
+            if (!reflect(h, true, k, count, al, bl, nullptr, false, k, nn)  ||
+                !reflect(h, false, k, count, bl, al, nullptr, false, 0, last) ||
+                !reflect(v, false, k, count, bl, al, nullptr, false, 0, nn))
+                return false;
+        }
+    }
+    return true;
+}
+
+
+static object_p diagonal_item(size_t, size_t, size_t r, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item on the diagonal of a stack matrix
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(r, r);
+}
+
+
+static algebraic_p chop(algebraic_r x, algebraic_r tol)
+// ----------------------------------------------------------------------------
+//   Replace negligible real and imaginary parts of a value with zero
+// ----------------------------------------------------------------------------
+{
+    if (!x || !tol)
+        return nullptr;
+    algebraic_g zero = +decimal::make(0);
+    if (x->is_complex())
+    {
+        algebraic_g re = re::run(x);
+        algebraic_g im = im::run(x);
+        if (!re || !im)
+            return nullptr;
+        if (smaller_magnitude(im, tol))
+            return smaller_magnitude(re, tol) ? +zero : +re;
+        if (smaller_magnitude(re, tol))
+            return rectangular::make(zero, im);
+    }
+    else if (smaller_magnitude(x, tol))
+    {
+        return zero;
+    }
+    return x;
+}
+
+
+schur_result array::schur(array_r a, schur_mode mode)
+// ----------------------------------------------------------------------------
+//   Schur decomposition of a square matrix, eigenvalues and eigenvectors
+// ----------------------------------------------------------------------------
+//   In SCHUR mode, return Q and T such that A = Q·T·Qᴴ.
+//   In VALUES mode, return the eigenvalues in T as a vector.
+//   In VECTORS mode, return the eigenvectors in Q and the eigenvalues in T.
+//   Real matrices give the real Schur form, where T has 2x2 diagonal blocks
+//   for complex conjugate eigenvalues, like on the HP50G. Eigenvalues are
+//   given in the order in which they appear on the diagonal of T.
+{
+    schur_result result;
+    size_t       n     = 0;
+    size_t       cols  = 0;
+    size_t       depth = rt.depth();
+    bool         real  = true;
+
+    if (load_complex_matrix(a, n, cols, real))
+    {
+        if (n != cols)
+        {
+            rt.dimension_error();
+        }
+        else if (push_integers(n * n, n + 1) &&
+                 push_integers(2 * n * n + 2 * n))
+        {
+            // Stack matrices: H, Q, rotations, Y (triangular eigenvectors), V
+            size_t       nn  = n * n;
+            stack_matrix v   = { n, n, nn };
+            stack_matrix y   = { n, n, 2 * nn };
+            stack_matrix rot = { n, 2, 2 * nn + 2 * n };
+            stack_matrix q   = { n, n, 3 * nn + 2 * n };
+            stack_matrix h   = { n, n, 4 * nn + 2 * n };
+            algebraic_g  tol = matrix_tolerance(h);
+            size_t       lo  = 0;
+            size_t       hi  = n - 1;
+            if (tol && tol->is_zero(false))
+                tol = +decimal::make(1, -large(Settings.Precision()));
+            bool         ok  = tol &&
+                (real
+                 ? (isolate_eigenvalues(h, q, lo, hi) &&
+                    real_hessenberg(h, q, rot, lo, hi) &&
+                    real_schur_iterations(h, q, rot, lo, hi))
+                 : hessenberg(h, q) && schur_iterations(h, q, rot));
+
+            if (ok && mode == schur_mode::SCHUR)
+            {
+                array_g Q = build(n, n, stack_matrix_item, &q);
+                array_g T = build(n, n, stack_matrix_item, &h);
+                if (Q && T)
+                {
+                    result.Q = Q;
+                    result.T = T;
+                }
+                ok = false;
+            }
+
+            // Turn 2x2 blocks of the real Schur form into complex eigenvalues
+            for (size_t k = 0; ok && real && k + 1 < n; k++)
+            {
+                algebraic_g c = h.get(k + 1, k);
+                if (c && !c->is_zero(false))
+                {
+                    algebraic_g a    = h.get(k, k);
+                    algebraic_g b    = h.get(k, k + 1);
+                    algebraic_g d    = h.get(k + 1, k + 1);
+                    algebraic_g two  = +integer::make(2);
+                    algebraic_g zero = +integer::make(0);
+                    algebraic_g half = (a - d) / two;
+                    algebraic_g x    = complex_sqrt(half * half + b * c);
+                    x = half + x;
+                    givens      g;
+                    ok = g.compute(x, c)                    &&
+                         g.left(h, k, k + 1, k, n)          &&
+                         g.right(h, k, k + 1, 0, k + 2)     &&
+                         g.right(q, k, k + 1, 0, n)         &&
+                         h.set(k + 1, k, zero);
+                }
+            }
+
+            // Replace negligible real and imaginary parts with zero
+            for (size_t k = 0; ok && k < n; k++)
+            {
+                algebraic_g d = h.get(k, k);
+                d = chop(d, tol);
+                ok = h.set(k, k, d);
+            }
+
+            if (ok && mode == schur_mode::VECTORS)
+            {
+                // Eigenvectors of T by back-substitution, in columns of Y
+                algebraic_g one = +integer::make(1);
+                for (size_t k = 0; ok && k < n; k++)
+                {
+                    algebraic_g lambda = h.get(k, k);
+                    ok = y.set(k, k, one);
+                    for (size_t i = k; ok && i-- > 0; )
+                    {
+                        cleaner     purge;
+                        algebraic_g sum = +integer::make(0);
+                        for (size_t j = i + 1; j <= k; j++)
+                        {
+                            algebraic_g t  = h.get(i, j);
+                            algebraic_g yj = y.get(j, k);
+                            sum = sum - t * yj;
+                        }
+                        algebraic_g den = h.get(i, i);
+                        den = den - lambda;
+                        if (den && !smaller_magnitude(tol, den))
+                            den = tol;
+                        sum = sum / den;
+                        sum = purge(sum);
+                        ok = y.set(i, k, sum) && !program::interrupted();
+                    }
+                }
+
+                // Compute V = Q·Y, scaled so that the largest component is 1
+                large prec = Settings.Precision();
+                for (size_t c = 0; ok && c < n; c++)
+                {
+                    algebraic_g largest;
+                    algebraic_g eps = +decimal::make(1, 2 - prec);
+                    for (size_t r = 0; ok && r < n; r++)
+                    {
+                        cleaner     purge;
+                        algebraic_g sum = +integer::make(0);
+                        for (size_t j = 0; j <= c; j++)
+                        {
+                            algebraic_g qrj = q.get(r, j);
+                            algebraic_g yjc = y.get(j, c);
+                            sum = sum + qrj * yjc;
+                        }
+                        sum = purge(sum);
+                        ok = v.set(r, c, sum);
+                        if (ok && (!largest || smaller_magnitude(largest, sum)))
+                            largest = sum;
+                    }
+                    for (size_t r = 0; ok && r < n; r++)
+                    {
+                        cleaner     purge;
+                        algebraic_g x = v.get(r, c);
+                        x = x / largest;
+                        x = chop(x, eps);
+                        x = purge(x);
+                        ok = v.set(r, c, x);
+                    }
+                }
+            }
+
+            if (ok)
+            {
+                array_g values = build(n, 0, diagonal_item, &h);
+                array_g vecs   = values;
+                if (mode == schur_mode::VECTORS)
+                    vecs = build(n, n, stack_matrix_item, &v);
+                if (values && vecs)
+                {
+                    result.T = values;
+                    result.Q = vecs;
+                }
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+#if CONFIG_MATRIX_SCHUR
+COMMAND_BODY(Schur)
+// ----------------------------------------------------------------------------
+//   Schur decomposition (HP50G: A → Q T with A = Q·T·Qᴴ)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    schur_result r = array::schur(m, schur_mode::SCHUR);
+    if (r.Q && r.T && rt.top(+r.Q) && rt.push(+r.T))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(SRAD)
+// ----------------------------------------------------------------------------
+//   Spectral radius, the largest magnitude of the eigenvalues
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    schur_result r = array::schur(m, schur_mode::VALUES);
+    if (!r.T)
+        return ERROR;
+    algebraic_g radius;
+    for (object_p item : *r.T)
+    {
+        algebraic_g x = item->as_algebraic();
+        x = abs::run(x);
+        if (!x)
+            return ERROR;
+        if (!radius || algebraic::compare(radius, x) < 0)
+            radius = x;
+    }
+    if (radius && rt.top(+radius))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_SCHUR
+
+
+static object_p stack_matrix_item_vector(size_t, size_t,
+                                         size_t r, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from a stack matrix containing a single row
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(0, r);
+}
+
+
+static object_p transposed_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item from the transpose of a stack matrix
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    return w->get(c, r);
+}
+
+
+eigen_result array::eigen(array_r m, bool vectors)
+// ----------------------------------------------------------------------------
+//   Compute eigenvalues and eigenvectors of a matrix
+// ----------------------------------------------------------------------------
+{
+    eigen_result result;
+    schur_mode   mode = vectors ? schur_mode::VECTORS : schur_mode::VALUES;
+    schur_result sr   = schur(m, mode);
+    result.values  = sr.T;
+    result.vectors = sr.Q;
+    return result;
+}
+
+
+COMMAND_BODY(EGV)
+// ----------------------------------------------------------------------------
+//   Eigenvectors and eigenvalues (HP50G: A → EVec EVal)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    eigen_result eig = array::eigen(m, true);
+    if (eig.values && eig.vectors &&
+        rt.top(+eig.vectors) && rt.push(+eig.values))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(EGVL)
+// ----------------------------------------------------------------------------
+//   Eigenvalues of a matrix
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    eigen_result eig = array::eigen(m, false);
+    if (eig.values && rt.top(+eig.values))
+        return OK;
+    return ERROR;
+}
+
+
+static bool one_sided_jacobi(const stack_matrix &g, const stack_matrix &v)
+// ----------------------------------------------------------------------------
+//   One-sided Jacobi (Hestenes) method, making columns of g orthogonal
+// ----------------------------------------------------------------------------
+//   On exit, g contains U·Σ and v contains V such that A·V = U·Σ
+//   Two columns are orthogonal when their product is below what rounding
+//   gives for it, i.e. half a unit in the last place for each of the rows.
+//   A tighter bound would keep rotating on noise until the last sweep.
+{
+    size_t      n   = g.cols;
+    algebraic_g two = +integer::make(2);
+    large       exp = 1 - large(Settings.Precision());
+    algebraic_g eps = +decimal::make(large(g.rows), exp);
+    eps = eps * eps;
+
+    for (uint sweep = 0; sweep < JACOBI_MAX_SWEEPS; sweep++)
+    {
+        bool rotations = false;
+        for (size_t p = 0; p + 1 < n; p++)
+        {
+            for (size_t q = p + 1; q < n; q++)
+            {
+                stack_line  gp    = { g, false, p, 0 };
+                stack_line  gq    = { g, false, q, 0 };
+                algebraic_g alpha = real_part(line_dot(gp, gp, g.rows, true));
+                algebraic_g beta  = real_part(line_dot(gq, gq, g.rows, true));
+                algebraic_g gamma = line_dot(gp, gq, g.rows, true);
+                if (!alpha || !beta || !gamma || program::interrupted())
+                    return false;
+                algebraic_g limit = alpha * beta * eps;
+                algebraic_g gsq   = real_part(gamma * conjugate(gamma));
+                if (!limit || !gsq)
+                    return false;
+                if (algebraic::compare(gsq, limit) <= 0)
+                    continue;
+                rotations = true;
+
+                // For a complex matrix, rotate column q by the phase of
+                // the Hermitian product to get back to a real rotation
+                algebraic_g phase;
+                if (gamma->is_complex())
+                {
+                    phase = abs::run(gamma);
+                    algebraic_g tmp = conjugate(gamma) / phase;
+                    gamma = phase;
+                    phase = tmp;
+                }
+                algebraic_g zeta = (beta - alpha) / (two * gamma);
+                algebraic_g c, s;
+                if (!zeta || !jacobi_rotation(zeta, c, s))
+                    return false;
+                algebraic_g ms = +integer::make(0);
+                algebraic_g cq = c;
+                ms = ms - s;
+                if (phase)
+                {
+                    ms = ms * phase;
+                    cq = cq * phase;
+                }
+                if (!combine(g, p, q, c, ms, s, cq, false, 0, g.rows) ||
+                    !combine(v, p, q, c, ms, s, cq, false, 0, v.rows))
+                    return false;
+            }
+        }
+        if (!rotations)
+            break;
+    }
+    return true;
+}
+
+
+struct completion_context
+// ----------------------------------------------------------------------------
+//   Context for completing a set of orthonormal columns using QR
+// ----------------------------------------------------------------------------
+{
+    stack_matrix q;
+    stack_matrix r;
+    stack_matrix p;
+};
+
+
+static object_p completion_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of Q, with the sign of the diagonal of R
+// ----------------------------------------------------------------------------
+//   Since U1·P = Q·R, where R is diagonal with values 1 or -1 for the
+//   columns of U1 that are not null, we need to undo the column pivoting
+{
+    completion_context *ctx = (completion_context *) data;
+    size_t              n   = ctx->r.cols;
+    if (c < n)
+    {
+        for (size_t j = 0; j < n; j++)
+        {
+            algebraic_g pcj = ctx->p.get(c, j);
+            if (pcj && !pcj->is_zero(false))
+            {
+                c = j;
+                break;
+            }
+        }
+    }
+    algebraic_g x = ctx->q.get(r, c);
+    if (x && c < n)
+    {
+        algebraic_g d = ctx->r.get(c, c);
+        if (d && d->is_complex() && !d->is_zero(false))
+        {
+            x = x * d;
+        }
+        else if (d && d->is_negative(false))
+        {
+            d = +integer::make(0);
+            x = d - x;
+        }
+    }
+    return +x;
+}
+
+
+static array_p complete_orthonormal(array_r u1)
+// ----------------------------------------------------------------------------
+//   Complete the m×n matrix u1 into an m×m orthogonal matrix
+// ----------------------------------------------------------------------------
+{
+    qr_result qr = array::qr_factorization(u1, false);
+    if (!qr.Q || !qr.R || !qr.P)
+        return nullptr;
+    size_t  depth = rt.depth();
+    size_t  m     = 0, n = 0, mq = 0;
+    array_g result;
+    if (qr.Q->is_matrix(&m, &mq, true) &&
+        qr.R->is_matrix(&m, &n, true)  &&
+        qr.P->is_matrix(&n, &n, true))
+    {
+        completion_context ctx =
+        {
+            { m, m, m * m + m * n + n * n },
+            { m, n, m * n + n * n },
+            { n, n, n * n }
+        };
+        result = array::build(m, m, completion_item, &ctx);
+    }
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+svd_result array::svd(array_r a, bool vectors)
+// ----------------------------------------------------------------------------
+//   Singular value decomposition of a real matrix
+// ----------------------------------------------------------------------------
+//   Returns U, V and S such that A = U·diag(S)·V, like on the HP50G.
+//   Note that V is what is often noted Vᵀ in the litterature.
+//   U is m×m, V is n×n, S has min(m,n) elements in decreasing order.
+{
+    svd_result result;
+    size_t     m       = 0;
+    size_t     n       = 0;
+    size_t     depth   = rt.depth();
+    size_t     rows    = 0, cols = 0;
+    bool       wide    = a->is_matrix(&rows, &cols, false) && rows < cols;
+    array_g    src     = wide ? a->transpose() : +a;
+    array_g    u1, vt, sv;
+    bool       complete = false;
+
+    if (src && load_real_matrix(src, m, n) &&
+        push_integers(n * n, n + 1) && push_integers(n))
+    {
+        stack_matrix s = { 1, n, n };
+        stack_matrix v = { n, n, n + n * n };
+        stack_matrix g = { m, n, n + n * n + m * n };
+        algebraic_g  tol = matrix_tolerance(g);
+        bool         ok  = tol && one_sided_jacobi(g, v);
+
+        // Compute singular values
+        for (size_t j = 0; ok && j < n; j++)
+        {
+            stack_line  gj    = { g, false, j, 0 };
+            algebraic_g sigma = real_part(line_dot(gj, gj, g.rows, true));
+            sigma = sqrt::run(sigma);
+            ok = s.set(0, j, sigma);
+        }
+
+        // Sort them in decreasing order
+        for (size_t i = 0; ok && i + 1 < n; i++)
+        {
+            size_t      best = i;
+            algebraic_g top  = s.get(0, i);
+            for (size_t j = i + 1; j < n; j++)
+            {
+                algebraic_g x = s.get(0, j);
+                if (algebraic::compare(top, x) < 0)
+                {
+                    best = j;
+                    top  = x;
+                }
+            }
+            if (best != i)
+                ok = swap_columns(s, i, best) &&
+                     swap_columns(g, i, best) &&
+                     swap_columns(v, i, best);
+        }
+
+        // Normalize the columns of U, zero negligible singular values
+        complete = m > n;
+        for (size_t j = 0; ok && j < n; j++)
+        {
+            algebraic_g sigma = s.get(0, j);
+            if (!smaller_magnitude(tol, sigma))
+            {
+                complete = true;
+                sigma = +decimal::make(0);
+                ok = s.set(0, j, sigma);
+                for (size_t i = 0; ok && i < m; i++)
+                    ok = g.set(i, j, sigma);
+            }
+            else if (vectors)
+            {
+                for (size_t i = 0; ok && i < m; i++)
+                {
+                    cleaner     purge;
+                    algebraic_g x = g.get(i, j);
+                    x = x / sigma;
+                    x = purge(x);
+                    ok = g.set(i, j, x);
+                }
+            }
+        }
+
+        if (ok)
+        {
+            sv = build(n, 0, stack_matrix_item_vector, &s);
+            if (vectors)
+            {
+                u1 = build(m, n, stack_matrix_item, &g);
+                vt = build(n, n, transposed_item, &v);
+                if (vt)
+                    vt = array_p(conj::evaluate(+vt));
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+
+    if (sv && !vectors)
+    {
+        result.S = sv;
+    }
+    else if (sv && u1 && vt)
+    {
+        if (complete)
+            u1 = complete_orthonormal(u1);
+        if (wide && u1)
+        {
+            array_g tmp = u1->transpose();
+            u1 = vt->transpose();
+            vt = tmp;
+        }
+        if (u1 && vt)
+        {
+            result.U = u1;
+            result.V = vt;
+            result.S = sv;
+        }
+    }
+    return result;
+}
+
+
+COMMAND_BODY(SVD)
+// ----------------------------------------------------------------------------
+//   Singular value decomposition (HP50G: A → U V S with A = U·diag(S)·V)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, true);
+    if (r.U && r.V && r.S &&
+        rt.top(+r.U) && rt.push(+r.V) && rt.push(+r.S))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(SVL)
+// ----------------------------------------------------------------------------
+//   Singular values of a matrix
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, false);
+    if (r.S && rt.top(+r.S))
+        return OK;
+    return ERROR;
+}
+
+
+#if CONFIG_MATRIX_ANALYSIS
+COMMAND_BODY(SNRM)
+// ----------------------------------------------------------------------------
+//   Spectral norm, the largest singular value (HP50G: SNRM)
+// ----------------------------------------------------------------------------
+//   For a vector, this is the Euclidean norm
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    algebraic_g result;
+    if (m->is_vector())
+    {
+        result = m->norm();
+    }
+    else
+    {
+        svd_result r = array::svd(m, false);
+        if (r.S)
+            for (object_p item : *r.S)
+                if (!result)
+                    result = item->as_algebraic();
+    }
+    if (result && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(RANK)
+// ----------------------------------------------------------------------------
+//   Rank of a matrix, the number of non-zero singular values (HP50G: RANK)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    svd_result r = array::svd(m, false);
+    if (!r.S)
+        return ERROR;
+    uint rank = 0;
+    for (object_p item : *r.S)
+        if (!item->is_zero(false))
+            rank++;
+    if (rt.top(integer::make(rank)))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_ANALYSIS
+
+
+#if CONFIG_MATRIX_ANALYSIS || CONFIG_MATRIX_OPERATIONS ||                      \
+    CONFIG_MATRIX_ISOMETRIES
+static algebraic_p matrix_trace(array_r m)
+// ----------------------------------------------------------------------------
+//   Trace of a square matrix, the sum of its diagonal
+// ----------------------------------------------------------------------------
+{
+    size_t      rows  = 0;
+    size_t      cols  = 0;
+    size_t      depth = rt.depth();
+    algebraic_g sum;
+    if (!m->is_matrix(&rows, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (rows != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w = { rows, cols, rows * cols };
+        sum = w.get(0, 0);
+        for (size_t i = 1; sum && i < rows; i++)
+        {
+            algebraic_g x = w.get(i, i);
+            sum = sum + x;
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    return sum;
+}
+#endif // CONFIG_MATRIX_ANALYSIS || OPERATIONS || ISOMETRIES
+
+
+#if CONFIG_MATRIX_ANALYSIS
+COMMAND_BODY(TRACE)
+// ----------------------------------------------------------------------------
+//   Trace of a square matrix, the sum of its diagonal (HP50G: TRACE)
+// ----------------------------------------------------------------------------
+{
+    array_g m = array_argument();
+    if (!m)
+        return ERROR;
+    algebraic_g sum = matrix_trace(m);
+    if (sum && rt.top(+sum))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_ANALYSIS
+
+
+static object_p pseudo_inverse_item(size_t, size_t,
+                                    size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Return an item of the pseudo-inverse of a diagonal matrix
+// ----------------------------------------------------------------------------
+{
+    if (r == c)
+    {
+        array_g *values = (array_g *) data;
+        size_t   index  = 0;
+        for (object_p item : **values)
+        {
+            if (index++ == r)
+            {
+                algebraic_g x = item->as_algebraic();
+                if (x && !x->is_zero(false))
+                {
+                    algebraic_g one = +integer::make(1);
+                    x = one / x;
+                    return +x;
+                }
+                break;
+            }
+        }
+    }
+    return integer::make(0);
+}
+
+
+COMMAND_BODY(LSQ)
+// ----------------------------------------------------------------------------
+//   Minimum norm least squares solution of A·X = B (HP50G: B A → X)
+// ----------------------------------------------------------------------------
+//   We use the singular value decomposition A = U·diag(S)·V to compute the
+//   pseudo-inverse, so that X = Vᵀ·diag(S)⁺·Uᵀ·B
+{
+    object_p bo = rt.stack(1);
+    object_p ao = rt.top();
+    if (!ao || !bo)
+        return ERROR;
+    array_g a = ao->as<array>();
+    array_g b = bo->as<array>();
+    if (!a || !b)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    size_t m = 0, n = 0, bm = 0, bn = 0;
+    if (!a->is_matrix(&m, &n, false) ||
+        !b->is_matrix_or_vector(&bm, &bn, false) || bm != m)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    svd_result r = array::svd(a, true);
+    if (!r.U || !r.V || !r.S)
+        return ERROR;
+    array_g     ut = conjugate_transpose(r.U);
+    array_g     vt = conjugate_transpose(r.V);
+    array_g     sp = array::build(n, m, pseudo_inverse_item, &r.S);
+    algebraic_g x  = +b;
+    algebraic_g f  = +ut;
+    x = f * x;
+    f = +sp;
+    x = f * x;
+    f = +vt;
+    x = f * x;
+    if (ut && vt && sp && x && rt.drop() && rt.top(+x))
+        return OK;
+    return ERROR;
+}
+
+
+#if CONFIG_MATRIX_ANALYSIS
+COMMAND_BODY(RSD)
+// ----------------------------------------------------------------------------
+//   Residual B - A·Z of a linear system (HP50G: B A Z → B-A·Z)
+// ----------------------------------------------------------------------------
+{
+    object_p bo = rt.stack(2);
+    object_p ao = rt.stack(1);
+    object_p zo = rt.top();
+    if (!ao || !bo || !zo)
+        return ERROR;
+    array_g ba = bo->as<array>();
+    array_g aa = ao->as<array>();
+    array_g za = zo->as<array>();
+    if (!aa || !ba || !za)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    algebraic_g b = +ba;
+    algebraic_g a = +aa;
+    algebraic_g z = +za;
+    b = b - a * z;
+    if (b && rt.drop(2) && rt.top(+b))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_ANALYSIS
+
+
+
+#if CONFIG_MATRIX_OPERATIONS
+// ============================================================================
+//
+//   Special matrices, element-wise and row operations, redimension
+//
+// ============================================================================
+
+static object_p hilbert_item(size_t, size_t, size_t r, size_t c, void *)
+// ----------------------------------------------------------------------------
+//   Coefficient of the Hilbert matrix, 1/(i+j-1) with indices starting at 1
+// ----------------------------------------------------------------------------
+{
+    return fraction::make(1, r + c + 1);
+}
+
+
+COMMAND_BODY(HILBERT)
+// ----------------------------------------------------------------------------
+//   Build the Hilbert matrix of the given order
+// ----------------------------------------------------------------------------
+{
+    if (object_p arg = rt.top())
+    {
+        size_t n = arg->as_uint32(0, true);
+        if (!rt.error())
+        {
+            if (!n)
+                rt.domain_error();
+            else if (array_p h = array::build(n, n, hilbert_item))
+                if (rt.top(h))
+                    return OK;
+        }
+    }
+    return ERROR;
+}
+
+
+struct row_operation
+// ----------------------------------------------------------------------------
+//   Data for commands building an array from one or two arrays on the stack
+// ----------------------------------------------------------------------------
+{
+    stack_matrix a;             // First array
+    stack_matrix b;             // Second array for element-wise operations
+    size_t       source;        // Row being added in RCIJ, ~0 for RCI
+    size_t       target;        // Row being modified
+    algebraic_g  factor;        // Multiplication factor
+};
+
+
+static list_p list_as(list_r src, object::id ty);
+
+
+static object_p vandermonde_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of the Vandermonde matrix, x[i]^(j-1)
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w = (stack_matrix *) data;
+    if (!c)
+        return integer::make(1);
+    algebraic_g x = w->get(0, r);
+    x = pow(x, ularge(c));
+    return x;
+}
+
+
+COMMAND_BODY(VANDERMONDE)
+// ----------------------------------------------------------------------------
+//   Build the Vandermonde matrix from a vector or list of values
+// ----------------------------------------------------------------------------
+{
+    object_p arg = rt.top();
+    if (!arg)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n     = 0;
+    array_g result;
+    list_g  values = arg->as_array_or_list();
+    if (values && values->type() == ID_list)
+        values = list_as(values, ID_array);
+    if (values && array_p(+values)->is_vector(&n, true) && n)
+    {
+        stack_matrix w = { 1, n, n };
+        result = array::build(n, n, vandermonde_item, &w);
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p hadamard_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Product of the coefficients of two arrays
+// ----------------------------------------------------------------------------
+{
+    row_operation *op = (row_operation *) data;
+    algebraic_g    x  = op->a.get(r, c);
+    algebraic_g    y  = op->b.get(r, c);
+    x = x * y;
+    return x;
+}
+
+
+COMMAND_BODY(HADAMARD)
+// ----------------------------------------------------------------------------
+//   Element by element product of two arrays with the same dimensions
+// ----------------------------------------------------------------------------
+{
+    array_g b = array_argument();
+    if (!b)
+        return ERROR;
+    array_g a = rt.stack(1)->as<array>();
+    if (!a)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  ar = 0, ac = 0, br = 0, bc = 0;
+    array_g result;
+    if (a->is_matrix_or_vector(&ar, &ac, true) &&
+        b->is_matrix_or_vector(&br, &bc, true))
+    {
+        if (ar != br || ac != bc)
+        {
+            rt.dimension_error();
+        }
+        else
+        {
+            // Vectors are accessed as a single column
+            size_t        cols  = ac ? ac : 1;
+            size_t        count = ar * cols;
+            row_operation op    =
+            {
+                { ar, cols, 2 * count }, { ar, cols, count }, 0, 0, nullptr
+            };
+            result = array::build(ar, ac, hadamard_item, &op);
+        }
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p row_operation_item(size_t, size_t,
+                                   size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficients for RCI (multiply a row) and RCIJ (add a multiple of a row)
+// ----------------------------------------------------------------------------
+{
+    row_operation *op = (row_operation *) data;
+    algebraic_g    x  = op->a.get(r, c);
+    if (r == op->target)
+    {
+        if (~op->source)
+        {
+            algebraic_g y = op->a.get(op->source, c);
+            x = x + op->factor * y;
+        }
+        else
+        {
+            x = x * op->factor;
+        }
+    }
+    return x;
+}
+
+
+static object::result row_operation_command(bool add)
+// ----------------------------------------------------------------------------
+//   Shared code for RCI and RCIJ
+// ----------------------------------------------------------------------------
+//   RCI:  Matrix Factor Row            → Matrix
+//   RCIJ: Matrix Factor Source Target  → Matrix
+{
+    uint     args   = add ? 4 : 3;
+    object_p tgtobj = rt.stack(0);
+    object_p srcobj = rt.stack(args - 3);
+    object_p facobj = rt.stack(args - 2);
+    object_p mobj   = rt.stack(args - 1);
+    if (!tgtobj || !srcobj || !facobj || !mobj)
+        return object::ERROR;
+
+    array_g     m      = mobj->as<array>();
+    algebraic_g factor = facobj->as_algebraic();
+    size_t      target = tgtobj->as_uint32(0, true);
+    size_t      source = srcobj->as_uint32(0, true);
+    if (rt.error())
+        return object::ERROR;
+    if (!m || !factor)
+    {
+        rt.type_error();
+        return object::ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  rows = 0, cols = 0;
+    array_g result;
+    if (m->is_matrix_or_vector(&rows, &cols, true))
+    {
+        // Like on the HP50G, the components of a vector are its rows
+        size_t width = cols ? cols : 1;
+        if (!target || target > rows || !source || source > rows)
+        {
+            rt.value_error();
+        }
+        else
+        {
+            row_operation op =
+            {
+                { rows, width, rows * width }, { 0, 0, 0 },
+                add ? source - 1 : ~size_t(0), target - 1, factor
+            };
+            result = array::build(rows, cols, row_operation_item, &op);
+        }
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop(args - 1) && rt.top(+result))
+        return object::OK;
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(RCI)
+// ----------------------------------------------------------------------------
+//   Multiply a row of a matrix by a constant
+// ----------------------------------------------------------------------------
+{
+    return row_operation_command(false);
+}
+
+
+COMMAND_BODY(RCIJ)
+// ----------------------------------------------------------------------------
+//   Multiply a row of a matrix by a constant and add it to another row
+// ----------------------------------------------------------------------------
+{
+    return row_operation_command(true);
+}
+
+
+static object_p redimension_item(size_t, size_t columns,
+                                 size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Take coefficients in row order, adding zeroes if there are not enough
+// ----------------------------------------------------------------------------
+{
+    stack_matrix *w     = (stack_matrix *) data;
+    size_t        index = columns ? r * columns + c : r;
+    if (index < w->cols)
+        return w->get(0, index);
+    return integer::make(0);
+}
+
+
+COMMAND_BODY(RDM)
+// ----------------------------------------------------------------------------
+//   Change the dimensions of an array
+// ----------------------------------------------------------------------------
+{
+    object_g dims = rt.stack(0);
+    object_p aobj = rt.stack(1);
+    if (!dims || !aobj)
+        return ERROR;
+    array_g a = aobj->as<array>();
+    if (!a)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    // Like on the HP50G, the dimensions must be given as a list
+    size_t rows = 0, cols = 0;
+    if (!dims->is_array_or_list())
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (!array::size_from_object(&rows, &cols, dims))
+        return ERROR;
+    if (!rows)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    size_t  depth = rt.depth();
+    size_t  ar = 0, ac = 0;
+    array_g result;
+    if (a->is_matrix_or_vector(&ar, &ac, true))
+    {
+        size_t       count = ac ? ar * ac : ar;
+        stack_matrix w     = { 1, count, count };
+        result = array::build(rows, cols, redimension_item, &w);
+    }
+    else if (!rt.error())
+    {
+        rt.type_error();
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+static list_p list_as(list_r src, object::id ty)
+// ----------------------------------------------------------------------------
+//   Convert a list or array to the given type, including items inside it
+// ----------------------------------------------------------------------------
+{
+    scribble scr;
+    for (object_p obj : *src)
+    {
+        object_g item = obj;
+        if (item->is_array_or_list())
+        {
+            size_t  size  = 0;
+            gcbytes bytes = byte_p(list_p(+item)->objects(&size));
+            item = list::make(ty, bytes, size);
+        }
+        if (!item || !scr.append(item))
+            return nullptr;
+    }
+    return list::make(ty, scr.scratch(), scr.growth());
+}
+
+
+COMMAND_BODY(AXL)
+// ----------------------------------------------------------------------------
+//   Convert an array to a list of lists, or a list to an array
+// ----------------------------------------------------------------------------
+{
+    object_p arg = rt.top();
+    if (!arg)
+        return ERROR;
+    id ty = arg->type();
+    if (ty == ID_array || ty == ID_list)
+    {
+        list_g src    = list_p(arg);
+        list_g result = list_as(src, ty == ID_array ? ID_list : ID_array);
+        if (result && ty == ID_list &&
+            !array_p(+result)->is_matrix_or_vector(nullptr, nullptr, false))
+        {
+            rt.dimension_error();
+            return ERROR;
+        }
+        if (result && rt.top(+result))
+            return OK;
+    }
+    else
+    {
+        rt.type_error();
+    }
+    return ERROR;
+}
+
+
+static algebraic_p monomial(algebraic_r x, size_t exponent)
+// ----------------------------------------------------------------------------
+//   Build a power of the variable for a polynomial expression
+// ----------------------------------------------------------------------------
+{
+    if (exponent == 1)
+        return x;
+    algebraic_g e = integer::make(exponent);
+    return pow(x, e);
+}
+
+
+static void add_term(algebraic_g &poly,
+                     algebraic_r c, algebraic_r x, size_t exponent)
+// ----------------------------------------------------------------------------
+//   Add c·xⁿ to a polynomial expression, subtracting for negative values
+// ----------------------------------------------------------------------------
+{
+    if (c && !c->is_zero(false))
+    {
+        bool        neg  = c->is_real() && c->is_negative(false);
+        algebraic_g term = neg ? -c : c;
+        if (exponent)
+        {
+            if (term->is_one(false))
+                term = monomial(x, exponent);
+            else
+                term = term * monomial(x, exponent);
+        }
+        if (poly)
+            poly = neg ? poly - term : poly + term;
+        else
+            poly = neg ? -term : term;
+    }
+}
+
+
+static object_p fill_item(size_t, size_t, size_t, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Fill an array with the same value
+// ----------------------------------------------------------------------------
+{
+    algebraic_g *value = (algebraic_g *) data;
+    return +*value;
+}
+
+
+COMMAND_BODY(MAD)
+// ----------------------------------------------------------------------------
+//   Determinant, inverse, adjoint coefficients and characteristic polynomial
+// ----------------------------------------------------------------------------
+//   This uses the Faddeev-LeVerrier algorithm, which only needs a division by
+//   an integer at each step, and is therefore exact for exact matrices:
+//     M[1] = I
+//     c[k] = -trace(A·M[k]) / k
+//     M[k+1] = A·M[k] + c[k]·I
+//   The characteristic polynomial is xⁿ + c[1]·xⁿ⁻¹ + ... + c[n],
+//   the determinant is (-1)ⁿ·c[n] and the inverse is -M[n] / c[n].
+//   The matrices M[k] are the coefficients of the adjoint of x·I - A.
+//   Like on the HP50G, a singular matrix is not an error: the determinant is
+//   zero and the inverse is filled with infinities.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t n = 0, cols = 0;
+    if (!a->is_matrix(&n, &cols, false))
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (n != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    algebraic_g A    = +a;
+    algebraic_g I    = +array::identity(n);
+    algebraic_g M    = I;
+    algebraic_g x    = +polynomial::main_variable();
+    algebraic_g poly = monomial(x, n);
+    algebraic_g c, det, inv;
+    list_g      mats = list::make(ID_list, nullptr, 0);
+    for (size_t k = 1; k <= n && M && mats && poly; k++)
+    {
+        mats = mats->append(+M);
+        algebraic_g AM = A * M;
+        if (!AM)
+            return ERROR;
+        array_g     am = AM->as<array>();
+        algebraic_g kk = integer::make(k);
+        c = matrix_trace(am);
+        c = -c / kk;
+        if (!c)
+            return ERROR;
+
+        add_term(poly, c, x, n - k);
+
+        if (k < n)
+        {
+            M = AM + I * c;
+        }
+        else
+        {
+            det = (n & 1) ? -c : c;
+            if (c->is_zero(false))
+            {
+                algebraic_g inf = rt.infinity(false);
+                inv = +array::build(n, n, fill_item, &inf);
+            }
+            else
+            {
+                inv = M / -c;
+            }
+        }
+        if (program::interrupted())
+            return ERROR;
+    }
+    if (det && inv && mats && poly &&
+        rt.top(+det) && rt.push(+inv) && rt.push(+mats) && rt.push(+poly))
+        return OK;
+    return ERROR;
+}
+
+
+#endif // CONFIG_MATRIX_OPERATIONS
+
+
+#if CONFIG_MATRIX_OPERATIONS || CONFIG_MATRIX_ISOMETRIES
+// ============================================================================
+//
+//   Vector subspaces: KER, IMAGE, BASIS, IBASIS
+//
+// ============================================================================
+
+struct subspace_data
+// ----------------------------------------------------------------------------
+//   Data to extract vectors from a row-reduced matrix on the stack
+// ----------------------------------------------------------------------------
+{
+    stack_matrix w;             // Row-reduced matrix
+    size_t       index;         // Row for the image, free column for kernel
+    bool         kernel;        // Building a vector of the kernel
+};
+
+
+static size_t pivot_column(const stack_matrix &w, size_t row)
+// ----------------------------------------------------------------------------
+//   Return the column of the first non-zero value in a row, or the width
+// ----------------------------------------------------------------------------
+{
+    size_t col = 0;
+    while (col < w.cols)
+    {
+        algebraic_g x = w.get(row, col);
+        if (!x || !x->is_zero(false))
+            break;
+        col++;
+    }
+    return col;
+}
+
+
+static size_t pivot_row(const stack_matrix &w, size_t col)
+// ----------------------------------------------------------------------------
+//   Return the row having its pivot in the given column, or the height
+// ----------------------------------------------------------------------------
+{
+    size_t row = 0;
+    while (row < w.rows && pivot_column(w, row) != col)
+        row++;
+    return row;
+}
+
+
+static object_p subspace_item(size_t, size_t, size_t c, size_t, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of a vector of the image or of the kernel
+// ----------------------------------------------------------------------------
+//   For the image, this is a non-zero row of the reduced matrix.
+//   For the kernel, with a free column f, the vector has -1 at position f,
+//   and for each pivot column, the value of column f in the pivot row.
+{
+    subspace_data *d = (subspace_data *) data;
+    if (!d->kernel)
+        return d->w.get(d->index, c);
+    if (c == d->index)
+        return integer::make(-1);
+    size_t row = pivot_row(d->w, c);
+    if (row < d->w.rows)
+        return d->w.get(row, d->index);
+    return integer::make(0);
+}
+
+
+static list_p subspace(array_r m, bool kernel)
+// ----------------------------------------------------------------------------
+//   Return a basis for the row space or for the kernel of a matrix
+// ----------------------------------------------------------------------------
+{
+    echelon_options opt;
+    array_g         reduced = array::row_echelon(m, opt).matrix;
+    if (!reduced)
+        return nullptr;
+
+    size_t   depth = rt.depth();
+    size_t   rows = 0, cols = 0;
+    list_g   result;
+    scribble scr;
+    if (reduced->is_matrix(&rows, &cols, true))
+    {
+        subspace_data d     = { { rows, cols, rows * cols }, 0, kernel };
+        size_t        count = kernel ? cols : rows;
+        bool          ok    = true;
+
+        // With symbolic values, the reduction may leave expressions that are
+        // zero but not simplified in pivot columns. Clear pivot columns.
+        algebraic_g   zero  = integer::make(0);
+        for (size_t r = 0; ok && r < rows; r++)
+        {
+            size_t c = pivot_column(d.w, r);
+            if (c < cols)
+                for (size_t i = 0; ok && i < rows; i++)
+                    if (i != r)
+                        ok = d.w.set(i, c, zero);
+        }
+        for (size_t i = 0; ok && i < count; i++)
+        {
+            bool skip = kernel ? pivot_row(d.w, i) < rows
+                               : pivot_column(d.w, i) >= cols;
+            if (!skip)
+            {
+                d.index = i;
+                array_g v = array::build(cols, 0, subspace_item, &d);
+                ok = v && scr.append(+v);
+            }
+        }
+        if (ok)
+            result = list::make(object::ID_list, scr.scratch(), scr.growth());
+    }
+    rt.drop(rt.depth() - depth);
+    return result;
+}
+
+
+#endif // CONFIG_MATRIX_OPERATIONS || CONFIG_MATRIX_ISOMETRIES
+
+
+#if CONFIG_MATRIX_OPERATIONS
+static array_p vectors_argument(uint level)
+// ----------------------------------------------------------------------------
+//   Return a matrix from a matrix or list of vectors on the stack
+// ----------------------------------------------------------------------------
+{
+    if (object_p obj = rt.stack(level))
+    {
+        list_g vectors = obj->as_array_or_list();
+        if (vectors && vectors->type() == object::ID_list)
+            vectors = list_as(vectors, object::ID_array);
+        if (vectors && array_p(+vectors)->is_matrix(nullptr, nullptr, false))
+            return array_p(+vectors);
+        if (!rt.error())
+            rt.type_error();
+    }
+    return nullptr;
+}
+
+
+static object::result subspace_command(bool kernel, bool transpose)
+// ----------------------------------------------------------------------------
+//   Shared code for KER, IMAGE and BASIS
+// ----------------------------------------------------------------------------
+{
+    array_g m = vectors_argument(0);
+    if (m && transpose)
+        m = m->transpose();
+    if (m)
+        if (list_p result = subspace(m, kernel))
+            if (rt.top(result))
+                return object::OK;
+    return object::ERROR;
+}
+
+
+COMMAND_BODY(KER)
+// ----------------------------------------------------------------------------
+//   Basis of the kernel of a matrix
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(true, false);
+}
+
+
+COMMAND_BODY(IMAGE)
+// ----------------------------------------------------------------------------
+//   Basis of the image of a matrix, i.e. of the space spanned by its columns
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(false, true);
+}
+
+
+COMMAND_BODY(BASIS)
+// ----------------------------------------------------------------------------
+//   Basis of the space spanned by a list of vectors
+// ----------------------------------------------------------------------------
+{
+    return subspace_command(false, false);
+}
+
+
+COMMAND_BODY(IBASIS)
+// ----------------------------------------------------------------------------
+//   Basis of the intersection of two spaces given by lists of vectors
+// ----------------------------------------------------------------------------
+//   A vector is in both spaces if it can be written as Aᵀ·a and as Bᵀ·b,
+//   so that (a, -b) is in the kernel of the matrix with columns from A and B
+{
+    array_g b = vectors_argument(0);
+    array_g a = vectors_argument(1);
+    if (!a || !b)
+        return ERROR;
+    size_t ar = 0, ac = 0, br = 0, bc = 0;
+    a->is_matrix(&ar, &ac, false);
+    b->is_matrix(&br, &bc, false);
+    if (ac != bc)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    // Build the matrix with the vectors of both spaces as columns
+    list_g both = +a;
+    for (object_p row : *b)
+        if (both)
+            both = both->append(row);
+    if (!both)
+        return ERROR;
+    array_g m = array_p(+both)->transpose();
+    if (!m)
+        return ERROR;
+
+    // Compute its kernel, and keep the coefficients for the first space
+    list_g kernel = subspace(m, true);
+    if (!kernel)
+        return ERROR;
+    list_g  result = kernel;
+    array_g coeffs = array_p(list_as(kernel, ID_array));
+    size_t  depth  = rt.depth();
+    size_t  kr = 0, kc = 0;
+    if (coeffs && kernel->items() && coeffs->is_matrix(&kr, &kc, true))
+    {
+        stack_matrix w = { kr, kc, kr * kc };
+        coeffs = array::build(kr, ar, stack_matrix_item, &w);
+        rt.drop(rt.depth() - depth);
+        if (!coeffs)
+            return ERROR;
+        algebraic_g vectors = +coeffs;
+        algebraic_g space   = +a;
+        vectors = vectors * space;
+        if (!vectors)
+            return ERROR;
+        array_g v = vectors->as<array>();
+        result = subspace(v, false);
+    }
+    rt.drop(rt.depth() - depth);
+
+    // Like on the HP50G, return nothing if the intersection is null
+    if (result && !result->items())
+        return rt.drop(2) ? OK : ERROR;
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(PMINI)
+// ----------------------------------------------------------------------------
+//   Minimal polynomial of a square matrix
+// ----------------------------------------------------------------------------
+//   The minimal polynomial is the polynomial P of lowest degree such that
+//   P(A)=0. We write the successive powers of A as the columns of a matrix
+//   with n² rows. The first column that is a linear combination of the
+//   previous ones gives the polynomial, and that combination is the first
+//   vector in the kernel of that matrix.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t n = 0, cols = 0;
+    if (!a->is_matrix(&n, &cols, false))
+    {
+        rt.type_error();
+        return ERROR;
+    }
+    if (n != cols)
+    {
+        rt.dimension_error();
+        return ERROR;
+    }
+
+    // Push the coefficients of all the powers of the matrix on the stack
+    size_t      depth = rt.depth();
+    algebraic_g A     = +a;
+    algebraic_g P     = +array::identity(n);
+    algebraic_g poly;
+    size_t      size  = n * n;
+    bool        ok    = true;
+    for (size_t k = 0; ok && k <= n; k++)
+    {
+        array_g p = P ? P->as<array>() : nullptr;
+        ok = p && p->is_matrix(nullptr, nullptr, true);
+        if (ok && k < n)
+            P = P * A;
+        ok = ok && !program::interrupted();
+    }
+
+    if (ok)
+    {
+        stack_matrix w      = { n + 1, size, (n + 1) * size };
+        array_g      powers = array::build(size, n + 1, transposed_item, &w);
+        rt.drop(rt.depth() - depth);
+        list_g       kernel = powers ? subspace(powers, true) : nullptr;
+        array_g      first  = kernel ? kernel->at(0)->as<array>() : nullptr;
+        size_t       count  = 0;
+        if (first && first->is_vector(&count, true))
+        {
+            algebraic_g  x = +polynomial::main_variable();
+            stack_matrix v = { 1, count, count };
+            for (size_t i = count; i --> 0; )
+            {
+                algebraic_g c = v.get(0, i);
+                c = -c;
+                add_term(poly, c, x, i);
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (poly && rt.top(+poly))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(SYLVESTER)
+// ----------------------------------------------------------------------------
+//   Diagonalize the quadratic form of a symmetric matrix, A = Pᵀ·D·P
+// ----------------------------------------------------------------------------
+//   This applies the same elimination on rows and columns, which keeps the
+//   matrix symmetric, while recording in P the inverse of the operations.
+//   The variables are taken in the order of the non-zero diagonal values,
+//   and each one keeps its row in P. When the diagonal is null, two variables
+//   having a product are replaced with their sum and their difference.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n = 0, cols = 0;
+    array_g d, p;
+    if (!a->is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else if (push_integers(n * n, n + 1))
+    {
+        stack_matrix w  = { n, n, 2 * n * n };
+        stack_matrix pm = { n, n, n * n };
+        bool         ok = is_hermitian(w);
+        bool         done[n];
+        algebraic_g  zero = integer::make(0);
+        algebraic_g  one  = integer::make(1);
+        algebraic_g  two  = integer::make(2);
+        for (size_t k = 0; k < n; k++)
+            done[k] = false;
+        for (size_t left = n; ok && left > 0; left--)
+        {
+            // Like the HP50G, select the first variable that has a square
+            size_t p = 0;
+            while (p < n && (done[p] || w.get(p, p)->is_zero(false)))
+                p++;
+            if (p >= n)
+            {
+                // No square left: look for a product x[i]·x[j], starting
+                // from the end, and replace x[i] with u-v and x[j] with u+v
+                size_t j = n;
+                for (p = n; j >= n && p-- > 0; )
+                    if (!done[p])
+                        for (j = p + 1; j < n; j++)
+                            if (!done[j] && !w.get(p, j)->is_zero(false))
+                                break;
+                if (j >= n)
+                    break;
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = w.get(p, i);
+                    algebraic_g y = w.get(j, i);
+                    ok = w.set(p, i, x + y) && w.set(j, i, y - x);
+                }
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = w.get(i, p);
+                    algebraic_g y = w.get(i, j);
+                    ok = w.set(i, p, x + y) && w.set(i, j, y - x);
+                    x = pm.get(p, i);
+                    y = pm.get(j, i);
+                    ok = ok && pm.set(p, i, (x + y) / two)
+                            && pm.set(j, i, (y - x) / two);
+                }
+            }
+            algebraic_g wpp = w.get(p, p);
+            if (ok && (!wpp || wpp->is_zero(false)))
+            {
+                rt.domain_error();
+                ok = false;
+            }
+
+            // Complete the square: the row of P for this variable is scaled
+            // by the pivot, and D contains the inverse of the pivot, except
+            // for the last variable, which is already a square
+            done[p] = true;
+            if (left == 1 || !ok)
+                break;
+            if (!wpp->is_one(false))
+            {
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = pm.get(p, i);
+                    ok = pm.set(p, i, x * wpp);
+                }
+            }
+            for (size_t j = 0; ok && j < n; j++)
+            {
+                if (done[j])
+                    continue;
+                algebraic_g wjp = w.get(j, p);
+                if (!wjp || wjp->is_zero(false))
+                    continue;
+                algebraic_g m = wjp / wpp;
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    if (done[i])
+                        continue;
+                    algebraic_g x = w.get(j, i);
+                    algebraic_g y = w.get(p, i);
+                    ok = w.set(j, i, x - m * y);
+                }
+                algebraic_g mc = conjugate(wjp);
+                ok = ok && w.set(j, p, zero);
+                for (size_t i = 0; ok && i < n; i++)
+                {
+                    algebraic_g x = pm.get(p, i);
+                    algebraic_g y = pm.get(j, i);
+                    ok = pm.set(p, i, x + mc * y);
+                }
+                ok = ok && !program::interrupted();
+            }
+            if (ok && !wpp->is_one(false))
+                ok = w.set(p, p, one / wpp);
+        }
+        if (ok)
+        {
+            d = array::build(n, 0, diagonal_item, &w);
+            p = array::build(n, n, stack_matrix_item, &pm);
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (d && p && rt.top(+d) && rt.push(+p))
+        return OK;
+    return ERROR;
+}
+
+
+static object_p ldup_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficients of the L and D matrices of the fraction-free factorization
+// ----------------------------------------------------------------------------
+//   The row operation data is used with source set to ~0 for L.
+//   The diagonal D contains p[1], p[1]·p[2], ..., p[n-1]·p[n], where the
+//   p[k] are the pivots on the diagonal of the reduced matrix.
+{
+    row_operation *op = (row_operation *) data;
+    if (~op->source ? r != c : c > r)
+        return integer::make(0);
+    algebraic_g x = op->a.get(r, c);
+    if (~op->source && r)
+    {
+        algebraic_g y = op->a.get(r - 1, r - 1);
+        x = x * y;
+    }
+    return x;
+}
+
+
+COMMAND_BODY(LDUP)
+// ----------------------------------------------------------------------------
+//   Fraction-free LU factorization, P·A = L·D⁻¹·U
+// ----------------------------------------------------------------------------
+//   This uses the Bareiss elimination, where the division by the previous
+//   pivot is always exact. For a matrix of integers, L, D and U only contain
+//   integers. The reduced matrix holds L in its lower triangle and U in its
+//   upper triangle, both including the diagonal.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+    size_t  depth = rt.depth();
+    size_t  n = 0, cols = 0;
+    array_g L, D, U, P;
+    if (!a->is_matrix(&n, &cols, true))
+    {
+        rt.type_error();
+    }
+    else if (n != cols)
+    {
+        rt.dimension_error();
+    }
+    else
+    {
+        stack_matrix w = { n, n, n * n };
+        size_t       perm[n];
+        algebraic_g  prev = integer::make(1);
+        bool         ok   = true;
+        for (size_t k = 0; ok && k < n; k++)
+        {
+            // Find the first row with a non-zero pivot and exchange rows
+            size_t pivot = k;
+            while (pivot < n && w.get(pivot, k)->is_zero(false))
+                pivot++;
+            if (pivot >= n)
+            {
+                rt.zero_divide_error();
+                ok = false;
+                break;
+            }
+            perm[k] = pivot;
+            ok = echelon_swap_rows(k, pivot, n, w.base);
+
+            algebraic_g wkk = w.get(k, k);
+            for (size_t i = k + 1; ok && i < n; i++)
+            {
+                algebraic_g wik = w.get(i, k);
+                for (size_t j = k + 1; ok && j < n; j++)
+                {
+                    cleaner     purge;
+                    algebraic_g wij = w.get(i, j);
+                    algebraic_g wkj = w.get(k, j);
+                    wij = (wkk * wij - wik * wkj) / prev;
+                    wij = purge(wij);
+                    ok = w.set(i, j, wij);
+                }
+                ok = ok && !program::interrupted();
+            }
+            prev = wkk;
+        }
+        if (ok)
+        {
+            // Convert the successive row exchanges into a permutation
+            size_t rows[n];
+            for (size_t k = 0; k < n; k++)
+                rows[k] = k;
+            for (size_t k = 0; k < n; k++)
+                std::swap(rows[k], rows[perm[k]]);
+            permutation_context pctx = { rows, true };
+            row_operation       op   = { w, w, ~size_t(0), 0, nullptr };
+            L = array::build(n, n, ldup_item, &op);
+            op.source = 0;
+            D = array::build(n, n, ldup_item, &op);
+            U = array::build(n, n, upper_triangular_item, &w);
+            P = array::build(n, n, permutation_item, &pctx);
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (L && D && U && P &&
+        rt.top(+L) && rt.push(+D) && rt.push(+U) && rt.push(+P))
+        return OK;
+    return ERROR;
+}
+
+
+#endif // CONFIG_MATRIX_OPERATIONS
+
+
+#if CONFIG_MATRIX_ISOMETRIES
+// ============================================================================
+//
+//   Gram-Schmidt orthonormalization and isometries
+//
+// ============================================================================
+
+static bool negligible(algebraic_r x)
+// ----------------------------------------------------------------------------
+//   Check if a value is zero, or small enough to be a rounding error
+// ----------------------------------------------------------------------------
+{
+    if (!x || x->is_zero(false))
+        return x;
+    algebraic_g eps = +decimal::make(1, 3 - large(Settings.Precision()));
+    return is_approximate(x) && smaller_magnitude(x, eps);
+}
+
+
+static algebraic_p inner_product(program_r prog, algebraic_r x, algebraic_r y)
+// ----------------------------------------------------------------------------
+//   Evaluate the program computing the inner product of two values
+// ----------------------------------------------------------------------------
+{
+    size_t depth = rt.depth();
+    if (!x || !y || !rt.push(+x) || !rt.push(+y) ||
+        program::run(+prog) != object::OK)
+        return nullptr;
+    if (rt.depth() != depth + 1)
+    {
+        rt.invalid_function_error();
+        return nullptr;
+    }
+    object_p result = rt.pop();
+    if (!result->is_extended_algebraic())
+    {
+        rt.type_error();
+        return nullptr;
+    }
+    return algebraic_p(result);
+}
+
+
+COMMAND_BODY(GRAMSCHMIDT)
+// ----------------------------------------------------------------------------
+//   Orthonormal basis for an inner product given as a program
+// ----------------------------------------------------------------------------
+//   The basis is a vector of values or a matrix with one vector per row.
+//   This uses the modified Gram-Schmidt process, where the projections are
+//   computed from the vector being reduced.
+{
+    object_p pobj = rt.stack(0);
+    object_p bobj = rt.stack(1);
+    if (!pobj || !bobj)
+        return ERROR;
+    program_g prog  = pobj->as_program();
+    array_g   basis = bobj->as<array>();
+    if (!prog || !basis)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t  depth  = rt.depth();
+    size_t  count  = basis->items();
+    array_g result = array_p(list::make(ID_array, nullptr, 0));
+    for (size_t i = 0; result && i < count; i++)
+    {
+        object_p    obj = basis->at(i);
+        algebraic_g w   = obj->is_extended_algebraic() ? algebraic_p(obj)
+                                                       : nullptr;
+        if (!w)
+            rt.type_error();
+        for (size_t j = 0; w && j < i; j++)
+        {
+            algebraic_g e = algebraic_p(result->at(j));
+            algebraic_g c = inner_product(prog, w, e);
+            w = w - e * c;
+        }
+        algebraic_g norm = inner_product(prog, w, w);
+        if (norm && negligible(norm))
+            rt.domain_error();
+        else
+            norm = sqrt::run(norm);
+        w = w / norm;
+        if (!w || rt.error() || program::interrupted())
+            result = nullptr;
+        else
+            result = result->append(+w);
+    }
+    if (rt.depth() > depth)
+        rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+struct isometry_data
+// ----------------------------------------------------------------------------
+//   Data to build the matrix of an isometry from its axis and angle
+// ----------------------------------------------------------------------------
+{
+    stack_matrix u;             // The three coordinates of the axis
+    algebraic_g  a;             // Factor for the identity, cos θ
+    algebraic_g  b;             // Factor for u·uᵀ, (det - cos θ) / ‖u‖²
+    algebraic_g  s;             // Factor for the cross-product, sin θ / ‖u‖
+};
+
+
+static object_p isometry_item(size_t, size_t, size_t r, size_t c, void *data)
+// ----------------------------------------------------------------------------
+//   Coefficient of a·I + b·u·uᵀ + s·[u]×, which covers all isometries
+// ----------------------------------------------------------------------------
+//   Rotations use the Rodrigues formula, and reflections have a null angle.
+//   In two dimensions, we take the first two rows and columns, with an axis
+//   along z for rotations and in the plane for reflections.
+{
+    isometry_data *d  = (isometry_data *) data;
+    algebraic_g    ur = d->u.get(r, 0);
+    algebraic_g    uc = d->u.get(c, 0);
+    algebraic_g    x  = d->b * ur * uc;
+    if (r == c)
+        return x + d->a;
+    algebraic_g uk = d->u.get(3 - r - c, 0);
+    uk = uk * d->s;
+    return (c + 3 - r) % 3 == 1 ? x - uk : x + uk;
+}
+
+
+COMMAND_BODY(MKISOM)
+// ----------------------------------------------------------------------------
+//   Build the matrix of an isometry from its elements, the reverse of ISOM
+// ----------------------------------------------------------------------------
+//     Angle 1              Rotation in the plane
+//     [ Normal ] -1        Reflection in the plane or in space
+//     { [ Axis ] Angle } 1 Rotation in space, or rotation-reflection for -1
+{
+    object_p dobj = rt.stack(0);
+    object_g eobj = rt.stack(1);
+    if (!dobj || !eobj)
+        return ERROR;
+
+    algebraic_g det   = dobj->as_algebraic();
+    algebraic_g one   = integer::make(1);
+    algebraic_g zero  = integer::make(0);
+    algebraic_g angle;
+    object_g    axis  = eobj;
+    size_t      size  = 0;
+    size_t      n     = 3;
+    size_t      depth = rt.depth();
+    bool        direct = det && det->is_one(false);
+    array_g     result;
+    if (list_p l = eobj->as<list>())
+    {
+        axis = l->at(0);
+        if (object_p aobj = l->at(1))
+        {
+            angle = aobj->as_extended_algebraic();
+        }
+        else if (axis && axis->type() != ID_array)
+        {
+            // A list without an axis is what ISOM returns for the identity
+            axis = nullptr;
+            angle = zero;
+        }
+    }
+    else if (eobj->type() != ID_array)
+    {
+        axis = nullptr;
+        angle = eobj->as_extended_algebraic();
+        n = 2;
+    }
+    if (!det || (!direct && !(-det)->is_one(false)))
+    {
+        rt.value_error();
+    }
+    else if (axis ? (axis->type() != ID_array ||
+                     !array_p(+axis)->is_vector(&size, true) ||
+                     (angle ? size != 3 : direct || (size != 2 && size != 3)))
+                  : (!angle || !direct))
+    {
+        if (!rt.error())
+            rt.type_error();
+    }
+    else if (axis ? size == 3 || rt.push(+zero)
+                  : rt.push(+zero) && rt.push(+zero) && rt.push(+one))
+    {
+        isometry_data d    = { { 3, 1, 3 }, one, nullptr, zero };
+        algebraic_g   len2 = zero;
+        for (size_t i = 0; i < 3; i++)
+        {
+            algebraic_g x = d.u.get(i, 0);
+            len2 = len2 + x * x;
+        }
+        if (angle)
+        {
+            d.a = cos::run(angle);
+            d.s = sin::run(angle);
+            d.s = d.s / sqrt::run(len2);
+        }
+        else if (size == 2)
+        {
+            n = 2;
+        }
+        d.b = (det - d.a) / len2;
+        if (d.a && d.b && d.s)
+            result = array::build(n, n, isometry_item, &d);
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.drop() && rt.top(+result))
+        return OK;
+    return ERROR;
+}
+
+
+COMMAND_BODY(ISOM)
+// ----------------------------------------------------------------------------
+//   Elements of an isometry given by a 2×2 or 3×3 matrix
+// ----------------------------------------------------------------------------
+//   Like on the HP50G, the last result is 1 for a direct isometry and -1 for an
+//   indirect isometry. The first result is the angle of a rotation in the
+//   plane, a list with the axis and the angle for a rotation in space, or a
+//   vector normal to the line or plane of a reflection.
+{
+    array_g a = array_argument();
+    if (!a)
+        return ERROR;
+
+    // Check that the transpose of the matrix is its inverse
+    size_t      n = 0, cols = 0;
+    algebraic_g A = +a;
+    algebraic_g I, tr, det;
+    if (a->is_matrix(&n, &cols, false) && n == cols && (n == 2 || n == 3))
+    {
+        algebraic_g At  = +a->transpose();
+        I = +array::identity(n);
+        At = At * A - I;
+        At = At && At->type() == ID_array ? array_p(+At)->norm() : nullptr;
+        tr = matrix_trace(a);
+        det = a->determinant();
+        if (!At || !tr || !det || !negligible(At))
+        {
+            rt.clear_error();
+            n = 0;
+        }
+    }
+    else
+    {
+        n = 0;
+    }
+    if (!n)
+    {
+        rt.type_error();
+        return ERROR;
+    }
+
+    size_t      depth  = rt.depth();
+    bool        direct = !det->is_negative(false);
+    algebraic_g sign   = integer::make(direct ? 1 : -1);
+    algebraic_g two    = integer::make(2);
+    algebraic_g zero   = integer::make(0);
+    object_g    result;
+    if (a->is_matrix(&n, &cols, true))
+    {
+        stack_matrix w = { n, n, n * n };
+        if (n == 2 && direct)
+        {
+            algebraic_g y = w.get(1, 0);
+            algebraic_g x = w.get(0, 0);
+            result = +atan2::evaluate(y, x);
+        }
+        else if (!direct && (n == 2 || negligible(tr - sign - two)))
+        {
+            // Reflection: The columns of A-I are multiples of the normal
+            size_t      col = 0;
+            algebraic_g scale;
+            for (col = 0; col < n; col++)
+            {
+                for (size_t r = 0; !scale && r < n; r++)
+                {
+                    algebraic_g x = w.get(r, col);
+                    if (r == col)
+                        x = x - sign * sign;
+                    if (x && !negligible(x))
+                        scale = abs::run(x);
+                }
+                if (scale)
+                    break;
+            }
+            for (size_t r = 0; scale && r < n; r++)
+            {
+                algebraic_g x = w.get(r, col);
+                if (r == col)
+                    x = x - sign * sign;
+                x = x / scale;
+                if (!x || !rt.push(+x))
+                    scale = nullptr;
+                w.base++;
+            }
+            if (scale)
+            {
+                stack_matrix v = { n, 1, n };
+                result = +array::build(n, 0, stack_matrix_item, &v);
+            }
+        }
+        else
+        {
+            // Rotation or rotation-reflection: The axis is in the kernel
+            // of A-det·I, or else it is given by the antisymmetric part
+            algebraic_g wv[3];
+            for (size_t i = 0; i < 3; i++)
+            {
+                algebraic_g x = w.get((i + 2) % 3, (i + 1) % 3);
+                algebraic_g y = w.get((i + 1) % 3, (i + 2) % 3);
+                wv[i] = x - y;
+            }
+            A = A - I * sign;
+            array_g  m    = A ? A->as<array>() : nullptr;
+            list_g   ker  = m ? subspace(m, true) : nullptr;
+            object_g axis = ker ? ker->at(0) : nullptr;
+            size_t   size = 0;
+            if (axis ? array_p(+axis)->is_vector(&size, true)
+                     : rt.push(+wv[0]) && rt.push(+wv[1]) && rt.push(+wv[2]))
+            {
+                stack_matrix u    = { 3, 1, 3 };
+                algebraic_g  dot  = zero;
+                algebraic_g  len2 = zero;
+                for (size_t i = 0; i < 3; i++)
+                {
+                    algebraic_g x = u.get(i, 0);
+                    dot  = dot + x * wv[i];
+                    len2 = len2 + x * x;
+                }
+                dot = dot / sqrt::run(len2);
+                tr = tr - sign;
+                algebraic_g angle = atan2::evaluate(dot, tr);
+                if (!axis)
+                    axis = +array::build(3, 0, stack_matrix_item, &u);
+                if (angle && axis)
+                {
+                    // Like on the HP50G, the identity has no axis
+                    result = list::make(ID_list, nullptr, 0);
+                    if (!ker || ker->items() < 3)
+                        result = list_p(+result)->append(+axis);
+                    if (result)
+                        result = list_p(+result)->append(+angle);
+                }
+            }
+        }
+    }
+    rt.drop(rt.depth() - depth);
+    if (result && rt.top(+result) && rt.push(+sign))
+        return OK;
+    return ERROR;
+}
+#endif // CONFIG_MATRIX_ISOMETRIES
 
 
 array_p array::invert() const

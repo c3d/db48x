@@ -461,13 +461,13 @@ Access: [DisplayModesMenu](#displaymodesmenu-reference) 🟦 F6; [ModesMenu](#mo
 
 Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmenu-reference) F5; [VectorMenu](#vectormenu) 🟨 F6
 
-*3 pages · 35 items total*
+*4 pages · 58 items total*
 
 **Page 1**
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| [RowNrm](#rownorm) | [ColNrm](#columnnorm) | _CondNum_ | [Size](#size) | \[[Vector](#vectormenu)\] |   |
+| [RowNrm](#rownorm) | [ColNrm](#columnnorm) | [CondNum](#cond) | [Size](#size) | \[[Vector](#vectormenu)\] |   |
 | [Det](#determinant) | [Norm](#norm) | [→Array](#array) | [Array→](#array-1) | [Random](#random) | ◀ |
 | `[]` | [Idnty](#identitymatrix) | [Const](#constantarray) | Transp | TrConj | ▶ |
 
@@ -475,17 +475,25 @@ Access: 🟦 R (9); [MainMenu](#mainmenu-reference) 🟨 F3; [MathMenu](#mathmen
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| _SVD_ | _SVL_ | _Diag→_ | _→Diag_ | _SpecRad_ |   |
-| [LU](#lu) | _LQ_ | _QR_ | _Schur_ | _Cholesky_ | ◀ |
+| [SVD](#svd) | [SVL](#svl) | [Diag→](#fromdiagonal) | [→Diag](#todiagonal) | [SpecRad](#srad) |   |
+| [LU](#lu) | [LQ](#lq) | [QR](#qrfactorization) | [Schur](#schur) | [Cholesky](#cholesky) | ◀ |
 | [Col+](#col) | [Col-](#col-) | →Col | Col→ | ColSwp | ▶ |
 
 **Page 3**
 
 | F1 | F2 | F3 | F4 | F5 | F6 |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-|   |   |   |   |   |   |
-|   |   |   |   |   | ◀ |
-| [Row+](#row) | [Row-](#row-) | →Row | Row→ | RowSwp | ▶ |
+| [Row+](#row) | [Row-](#row-) | →Row | Row→ | RowSwp |   |
+| [Hilbert](#hilbert) | [Vanderm](#vandermonde) | [Hadamard](#hadamard) | [Redim](#rdm) | [A↔L](#axl) | ◀ |
+| [LSQ](#lsq) | [RSD](#rsd) | [Rank](#rank) | [Trace](#trace) | [SpecNrm](#snrm) | ▶ |
+
+**Page 4**
+
+| F1 | F2 | F3 | F4 | F5 | F6 |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| [GramSch](#gramschmidt) | [Isom](#isom) | [MkIsom](#mkisom) |   |   |   |
+| [Basis](#basis) | [IBasis](#ibasis) | [PMini](#pmini) | [Sylvest](#sylvester) | [LDUP](#ldup) | ◀ |
+| [RCI](#rci) | [RCIJ](#rcij) | [MAD](#mad) | [Ker](#ker) | [Image](#image) | ▶ |
 
 ### MemoryMenu
 

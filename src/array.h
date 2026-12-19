@@ -80,6 +80,50 @@ struct lu_result
 };
 
 
+struct eigen_result
+// ----------------------------------------------------------------------------
+//   Eigenvectors (as columns of a matrix) and eigenvalues (as a vector)
+// ----------------------------------------------------------------------------
+{
+    array_g vectors;
+    array_g values;
+};
+
+
+struct svd_result
+// ----------------------------------------------------------------------------
+//   Singular value decomposition, A = U·diag(S)·V
+// ----------------------------------------------------------------------------
+{
+    array_g U;
+    array_g V;
+    array_g S;
+};
+
+
+enum class schur_mode { SCHUR, VALUES, VECTORS };
+
+struct schur_result
+// ----------------------------------------------------------------------------
+//   Schur decomposition, A = Q·T·Qᴴ, or eigenvectors and eigenvalues
+// ----------------------------------------------------------------------------
+{
+    array_g Q;
+    array_g T;
+};
+
+
+struct qr_result
+// ----------------------------------------------------------------------------
+//   QR and LQ decompositions give three matrices as results
+// ----------------------------------------------------------------------------
+{
+    array_g Q;
+    array_g R;
+    array_g P;
+};
+
+
 struct array : list
 // ----------------------------------------------------------------------------
 //   An array is a list with [ and ] as delimiters
@@ -165,6 +209,11 @@ struct array : list
     static echelon_result row_echelon(array_r m, echelon_options opt);
     static object::result echelon_command(echelon_mode mode);
     static lu_result      lu_factorization(array_r m);
+    static qr_result      qr_factorization(array_r m, bool lq);
+    static eigen_result   eigen(array_r m, bool vectors);
+    static svd_result     svd(array_r m, bool vectors);
+    static schur_result   schur(array_r m, schur_mode mode);
+    array_p               cholesky() const;
 
 public:
     OBJECT_DECL(array);
@@ -209,6 +258,53 @@ COMMAND_DECLARE(RREF, 1);
 COMMAND_DECLARE(RREFP, 1);
 COMMAND_DECLARE(RREFMOD, 1);
 COMMAND_DECLARE(LU, 1);
+COMMAND_DECLARE(QRFactorization, 1);
+COMMAND_DECLARE(LQ, 1);
+COMMAND_DECLARE(Cholesky, 1);
+COMMAND_DECLARE(COND, 1);
+#if CONFIG_MATRIX_DIAGONAL
+COMMAND_DECLARE(FromDiagonal, 2);
+COMMAND_DECLARE(ToDiagonal, 1);
+#endif // CONFIG_MATRIX_DIAGONAL
+COMMAND_DECLARE(EGV, 1);
+COMMAND_DECLARE(EGVL, 1);
+COMMAND_DECLARE(SVD, 1);
+COMMAND_DECLARE(SVL, 1);
+#if CONFIG_MATRIX_SCHUR
+COMMAND_DECLARE(Schur, 1);
+COMMAND_DECLARE(SRAD, 1);
+#endif // CONFIG_MATRIX_SCHUR
+#if CONFIG_MATRIX_ANALYSIS
+COMMAND_DECLARE(SNRM, 1);
+COMMAND_DECLARE(RANK, 1);
+COMMAND_DECLARE(TRACE, 1);
+#endif // CONFIG_MATRIX_ANALYSIS
+COMMAND_DECLARE(LSQ, 2);
+#if CONFIG_MATRIX_ANALYSIS
+COMMAND_DECLARE(RSD, 3);
+#endif // CONFIG_MATRIX_ANALYSIS
+#if CONFIG_MATRIX_OPERATIONS
+COMMAND_DECLARE(HILBERT, 1);
+COMMAND_DECLARE(VANDERMONDE, 1);
+COMMAND_DECLARE(HADAMARD, 2);
+COMMAND_DECLARE(RCI, 3);
+COMMAND_DECLARE(RCIJ, 4);
+COMMAND_DECLARE(RDM, 2);
+COMMAND_DECLARE(AXL, 1);
+COMMAND_DECLARE(MAD, 1);
+COMMAND_DECLARE(KER, 1);
+COMMAND_DECLARE(IMAGE, 1);
+COMMAND_DECLARE(BASIS, 1);
+COMMAND_DECLARE(IBASIS, 2);
+COMMAND_DECLARE(PMINI, 1);
+COMMAND_DECLARE(SYLVESTER, 1);
+COMMAND_DECLARE(LDUP, 1);
+#endif // CONFIG_MATRIX_OPERATIONS
+#if CONFIG_MATRIX_ISOMETRIES
+COMMAND_DECLARE(GRAMSCHMIDT, 2);
+COMMAND_DECLARE(ISOM, 1);
+COMMAND_DECLARE(MKISOM, 2);
+#endif // CONFIG_MATRIX_ISOMETRIES
 
 COMMAND_DECLARE_FN(To2DVector, 2);
 COMMAND_DECLARE_FN(To3DVector, 3);

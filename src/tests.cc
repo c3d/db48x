@@ -147,6 +147,10 @@ TESTS(vectors,          "Vectors");
 TESTS(matrices,         "Matrices");
 TESTS(rref,             "REF, RREF, RREFP row echelon");
 TESTS(lu,               "LU matrix factorization");
+TESTS(factor,           "Cholesky, QR, LQ, condition number, diagonal");
+TESTS(eigen,            "Eigenvalues, SVD, Schur, least squares");
+TESTS(matcover,         "Matrix commands on large and special cases");
+TESTS(matops,           "Special matrices, row operations, redimension");
 TESTS(solver,           "Solver");
 TESTS(cstlib,           "Built-in constants parsing");
 TESTS(equations,        "Built-in equations");
@@ -279,6 +283,10 @@ int tests::run(uint onlyCurrent)
         matrix_functions();
         row_echelon();
         lu_decomposition();
+        matrix_factorizations();
+        matrix_eigenvalues();
+        matrix_coverage();
+        matrix_operations();
         solver_testing();
         constants_parsing();
         eqnlib_parsing();
@@ -9172,6 +9180,31 @@ void tests::row_echelon()
         .test(CLEAR, "[[1 2 3][2 4 6]] RREF", ENTER)
         .want("[[ 1 2 3 ] [ 0 0 0 ]]");
 
+    step("RREF exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 1][1 0]] RREF", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]")
+        .test(CLEAR, "[[0 2 4][3 6 9]] RREF", ENTER)
+        .want("[[ 1 0 -1 ] [ 0 1 2 ]]")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] RREF", ENTER)
+        .want("[[ 1 0 -1 ] [ 0 1 2 ] [ 0 0 0 ]]")
+        .test(CLEAR, "[[0 0][1 2][2 4]] RREF", ENTER)
+        .want("[[ 1 2 ] [ 0 0 ] [ 0 0 ]]")
+        .test(CLEAR, "[[0 0 1][0 2 0][3 0 0]] RREF", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]");
+    step("REF exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 1][1 0]] REF", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] REF", ENTER)
+        .want("[[ 1 2 3 ] [ 0 -1 -2 ] [ 0 0 0 ]]");
+    step("RREFP exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 2][3 4]] RREFP", ENTER)
+        .want("[[ 6 0 ] [ 0 2 ]]")
+        .test(BSP)
+        .want("{ 6 2 }");
+    step("RREF solves a system with a zero on the diagonal")
+        .test(CLEAR, "[[0 1 1 5][1 0 1 4][1 1 0 3]] RREF", ENTER)
+        .want("[[ 1 0 0 1 ] [ 0 1 0 2 ] [ 0 0 1 3 ]]");
+
     step("RREF on symbolic matrix")
         .test(CLEAR, "[[a b c][d e f]] RREF", ENTER)
         .want("[[ 1 0 'c÷a-b÷a·((a·f-d·c)÷(a·e-d·b))' ] "
@@ -9247,6 +9280,1819 @@ void tests::lu_decomposition()
 
     step("Restore fraction display default")
         .test(CLEAR, "SmallFractions MixedFractions", ENTER).noerror();
+}
+
+
+void tests::matrix_factorizations()
+// ----------------------------------------------------------------------------
+//   Cholesky, QR and LQ factorizations, condition number, diagonals
+// ----------------------------------------------------------------------------
+{
+    BEGIN(factor);
+
+    step("Cholesky returns upper-triangular factor")
+        .test(CLEAR, "[[4 12 -16][12 37 -43][-16 -43 98]] Cholesky", ENTER)
+        .want("[[ 2. 6. -8. ] [ 0 1. 5. ] [ 0 0 3. ]]", 1000);
+    step("Cholesky Uᵀ·U equals A")
+        .test(CLEAR,
+              "[[4 12 -16][12 37 -43][-16 -43 98]] DUP "
+              "CholeskyFactorization DUP TRN SWAP * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Cholesky on complex hermitian matrix")
+        .test(CLEAR,
+              "[[2 ⅈ][-ⅈ 2]] DUP Cholesky DUP TRN SWAP * - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Cholesky on symbolic matrix")
+        .test(CLEAR, "[[a b][b d]] Cholesky", ENTER)
+        .want("[[ '√ a' 'b÷√ a' ] [ 0 '√(d-(b÷√ a)²)' ]]", 1000);
+    step("Cholesky rejects matrix that is not positive definite")
+        .test(CLEAR, "[[1 2][2 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky rejects non-square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] Cholesky", ENTER)
+        .error("Invalid dimension");
+    step("Cholesky rejects vectors")
+        .test(CLEAR, "[1 2 3] Cholesky", ENTER)
+        .error("Bad argument type");
+
+    step("QR returns P on level 1, pivoting columns like HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization", ENTER)
+        .want("[[ 0 0 1 ] [ 1 0 0 ] [ 0 1 0 ]]", 1000);
+    step("QR returns R on level 2, same values as HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization DROP NIP "
+              "[[176.255496368 -71.1694117827 1.66803308866]"
+              "[0 35.4388886183 -2.1808546842]"
+              "[0 0 13.7281294597]] - NORM 1E-9 <", ENTER)
+        .expect("True");
+    step("QR returns Q on level 3, same values as HP50G")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] QRFactorization DROP2 "
+              "[[-.289352678645 -.468216148527 .834894403874]"
+              "[.947488183013 -1.60226058431E-2 .319389134368]"
+              "[.136165966421 -.883468683294 -.448265451744]] - NORM 1E-11 <",
+              ENTER)
+        .expect("True");
+    step("QR A·P equals Q·R")
+        .test(CLEAR,
+              "[[12 -51 4][6 167 -68][-4 24 -41]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR tall matrix, same values as HP50G")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRDecomposition", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRFactorization DROP NIP "
+              "[[-7.48331477355 -5.87974732207][0 -.654653670708][0 0]] "
+              "- NORM 1E-11 <", ENTER)
+        .expect("True");
+    step("QR tall matrix A·P equals Q·R")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR tall matrix has orthogonal square Q")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] QRFactorization "
+              "DROP2 DUP TRN * 3 IDN - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("QR wide matrix")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP QRFactorization "
+              "→ A Q R P « A P * Q R * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("QR on zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] QRFactorization DROP2", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000);
+    step("QR rejects symbolic matrices")
+        .test(CLEAR, "[[a b][c d]] QRFactorization", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 a]] QRFactorization", ENTER)
+        .error("Bad argument type");
+    step("QR rejects vectors")
+        .test(CLEAR, "[1 2 3] QRFactorization", ENTER)
+        .error("Bad argument type");
+
+    step("LQ returns P on level 1, pivoting rows like HP50G")
+        .test(CLEAR, "[[12 6 -4][-51 167 24][4 -68 -41]] LQ", ENTER)
+        .want("[[ 0 1 0 ] [ 0 0 1 ] [ 1 0 0 ]]", 1000);
+    step("LQ returns L on level 3, same values as HP50G")
+        .test(CLEAR,
+              "[[12 6 -4][-51 167 24][4 -68 -41]] LQ DROP2 "
+              "[[176.255496368 0 0]"
+              "[-71.1694117827 35.4388886183 0]"
+              "[1.66803308866 -2.1808546842 13.7281294597]] - NORM 1E-9 <",
+              ENTER)
+        .expect("True");
+    step("LQ wide matrix, same values as HP50G")
+        .test(CLEAR, "[[1 2 3][4 5 6]] LQDecomposition", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] LQ DROP2 "
+              "[[-8.77496438739 0 0][-3.64673844671 -.837435789359 0]] "
+              "- NORM 1E-11 <", ENTER)
+        .expect("True");
+    step("LQ P·A equals L·Q on wide matrix")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP LQFactorization "
+              "→ A L Q P « P A * L Q * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("LQ P·A equals L·Q on tall matrix")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP LQ "
+              "→ A L Q P « P A * L Q * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("LQ wide matrix has orthogonal square Q")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] LQ DROP NIP DUP TRN * 3 IDN - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+
+    step("Condition number, exact")
+        .test(CLEAR, "[[1 2][3 4]] COND", ENTER)
+        .expect("21");
+    step("Condition number, decimal")
+        .test(CLEAR, "[[1. 2.][3. 4.]] ConditionNumber", ENTER)
+        .expect("21.");
+    step("Condition number of identity")
+        .test(CLEAR, "3 IDN CondNum", ENTER)
+        .expect("1");
+    step("Condition number rejects singular matrix")
+        .test(CLEAR, "[[1 2][2 4]] COND", ENTER)
+        .error("Divide by zero");
+    step("Condition number rejects non-square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] COND", ENTER)
+        .error("Invalid dimension");
+
+    step("→Diag extracts the diagonal of a square matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] →Diag", ENTER)
+        .want("[ 1 5 9 ]", 1000);
+    step("→Diag on wide and tall matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6]] ToDiagonal", ENTER)
+        .want("[ 1 5 ]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] ToDiagonal", ENTER)
+        .want("[ 1 4 ]", 1000);
+    step("→Diag on symbolic matrix")
+        .test(CLEAR, "[[a b][c d]] →Diag", ENTER)
+        .want("[ a d ]", 1000);
+    step("→Diag rejects vectors")
+        .test(CLEAR, "[1 2 3] →Diag", ENTER)
+        .error("Bad argument type");
+    step("Diag→ with a single dimension")
+        .test(CLEAR, "[1 2 3] 3 Diag→", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ] [ 0 0 3 ]]", 1000);
+    step("Diag→ with rows and columns")
+        .test(CLEAR, "[1 2] { 2 3 } FromDiagonal", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ]]", 1000);
+    step("Diag→ ignores extra elements")
+        .test(CLEAR, "[1 2 3] 2 Diag→", ENTER)
+        .want("[[ 1 0 ] [ 0 2 ]]", 1000);
+    step("Diag→ fills missing elements with zeroes")
+        .test(CLEAR, "[1 2] { 3 3 } Diag→", ENTER)
+        .want("[[ 1 0 0 ] [ 0 2 0 ] [ 0 0 0 ]]", 1000);
+    step("Diag→ and →Diag are inverse of one another")
+        .test(CLEAR, "[a b c] 3 Diag→ →Diag", ENTER)
+        .want("[ a b c ]", 1000);
+    step("Diag→ rejects matrices and bad dimensions")
+        .test(CLEAR, "[[1 2][3 4]] 2 Diag→", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2] 0 Diag→", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2] { 1 2 3 } Diag→", ENTER)
+        .error("Invalid dimension");
+}
+
+
+void tests::matrix_eigenvalues()
+// ----------------------------------------------------------------------------
+//   Eigenvalues, eigenvectors, singular values and Schur decomposition
+// ----------------------------------------------------------------------------
+{
+    BEGIN(eigen);
+
+    step("Eigenvalues of a symmetric 2x2 matrix")
+        .test(CLEAR, "[[2 1][1 2]] EGVL", ENTER)
+        .want("[ 3. 1. ]", 1000);
+    step("Eigenvalues with a negative value")
+        .test(CLEAR, "[[0 1][1 0]] Eigenvalues", ENTER)
+        .want("[ 1. -1. ]", 1000);
+    step("Eigenvalues of a diagonal matrix are not sorted")
+        .test(CLEAR, "[[1 0 0][0 3 0][0 0 2]] EGVL", ENTER)
+        .want("[ 1. 3. 2. ]", 1000);
+    step("Eigenvalues of a rank-deficient matrix")
+        .test(CLEAR,
+              "[[1 1 1][1 1 1][1 1 1]] EGVL "
+              "DUP NORM 3 - ABS SWAP [ 1 1 1 ] DOT 3 - ABS + 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvalues of a singular matrix include an exact zero")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] EGVL 3 GET", ENTER)
+        .expect("0.");
+    step("Eigenvalues of a symmetric 3x3 matrix in HP50G order")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] EGVL "
+              "[ 1.8548973088 6.66907908828 3.47602360292 ] - NORM 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvectors returns eigenvalues on level 1")
+        .test(CLEAR, "[[2 1][1 2]] EGV", ENTER)
+        .want("[ 3. 1. ]", 1000);
+    step("Eigenvectors satisfy A·V = V·D")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] DUP Eigenvectors 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvectors have their largest component equal to 1 (HP50G)")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] EGV DROP "
+              "[[ 1 0.834539544141 0.476023602918 ]"
+              " [ -0.873284123498 0.227452045612 1 ]"
+              " [ -0.635909283851 1 -0.624712566191 ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Eigenvectors of a 2x2 matrix match HP50G")
+        .test(CLEAR,
+              "[[4 3][2 1]] EGV "
+              "[ 5.37228132327 -0.372281323269 ] - NORM SWAP "
+              "[[ 1 -0.686140661635 ][ 0.457427107756 1 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvectors of a zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] EGV", ENTER)
+        .want("[ 0. 0. ]", 1000);
+    step("Eigenvalues with fractions and decimals")
+        .test(CLEAR,
+              "[[1/2 0.25][1/4 0.5]] EGVL [ 0.75 0.25 ] - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvalues reject non-square, symbolic and vector input")
+        .test(CLEAR, "[[1 2 3][4 5 6]] EGVL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[[a 1][1 2]] EGVL", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] EGV", ENTER)
+        .error("Bad argument type");
+
+    step("Singular values of a tall matrix")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] SVL "
+              "[ 9.52551809157 0.514300580659 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Singular values of a wide matrix")
+        .test(CLEAR,
+              "[[1 3 5][2 4 6]] SingularValues "
+              "[ 9.52551809157 0.514300580659 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Singular values of a rank-deficient matrix")
+        .test(CLEAR, "[[1 2][2 4]] SVD", ENTER)
+        .want("[ 5. 0. ]", 1000);
+    step("SVD of a row matrix")
+        .test(CLEAR, "[[3 4]] SVD", ENTER)
+        .want("[ 5. ]", 1000)
+        .test(BSP)
+        .want("[[ 0.6 0.8 ] [ -0.8 0.6 ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 ]]", 1000);
+    step("SVD square matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2][3 4]] DUP SVD 2 Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD tall matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] DUP SingularValueDecomposition "
+              "{ 3 2 } Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD wide matrix A = U·diag(S)·V")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6]] DUP SVD "
+              "{ 2 3 } Diag→ SWAP * * - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD tall matrix has orthogonal square U and V")
+        .test(CLEAR,
+              "[[1 2][3 4][5 6]] SVD DROP "
+              "DUP TRN * 2 IDN - NORM SWAP "
+              "DUP TRN * 3 IDN - NORM + 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD rank-deficient tall matrix")
+        .test(CLEAR,
+              "[[1 2][2 4][3 6]] DUP SVD → A U V S "
+              "« U DUP TRN * 3 IDN - NORM "
+              "A U S { 3 2 } Diag→ * V * - NORM + » 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD rank-deficient 4x3 matrix")
+        .test(CLEAR,
+              "[[1 2 3][2 4 6][1 0 1][3 6 9]] DUP SVD → A U V S "
+              "« U DUP TRN * 4 IDN - NORM "
+              "A U S { 4 3 } Diag→ * V * - NORM + » 1E-18 <", ENTER)
+        .expect("True");
+    step("SVD of zero matrix")
+        .test(CLEAR, "[[0 0][0 0]] SVL", ENTER)
+        .want("[ 0. 0. ]", 1000);
+    step("SVD rejects symbolic and vector input")
+        .test(CLEAR, "[[a 1][1 2]] SVD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] SVL", ENTER)
+        .error("Bad argument type");
+
+    step("Eigenvalues of a non-symmetric matrix")
+        .test(CLEAR,
+              "[[1 2][3 4]] EGVL "
+              "[ 5.37228132327 -0.372281323269 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Eigenvectors of a non-symmetric matrix satisfy A·V = V·D")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] DUP EGV 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvectors of a 4x4 non-symmetric matrix")
+        .test(CLEAR,
+              "[[1 2 3 4][5 6 7 8][9 10 11 12][13 14 15 17]] DUP EGV 4 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Complex eigenvalues of a real matrix")
+        .test(CLEAR, "[[0 1][-1 0]] EGVL", ENTER)
+        .want("[ 1.ⅈ -1.ⅈ ]", 1000);
+    step("Complex eigenvectors of a real matrix")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] DUP EGV 3 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Real eigenvalue stays real with complex eigenvalues around")
+        .test(CLEAR, "[[0 1 0][0 0 1][1 0 0]] EGVL 3 GET", ENTER)
+        .expect("1.");
+    step("Eigenvectors of a non-symmetric 3x3 matrix match HP50G")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] EGV "
+              "[ 16.7074933161 -0.905740179522 0.198246863397 ] - NORM SWAP "
+              "[[ 0.267900622635 1 -0.334552570549 ]"
+              " [ 0.60402361971 -0.0989220057289 1 ]"
+              " [ 1 -0.569298722688 -0.577257142401 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Complex eigenvectors match HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] EGV "
+              "[ 0.727980350486-0.786151377757ⅈ 3.27201964951+0.786151377757ⅈ ]"
+              " - NORM SWAP "
+              "[[ 1 0.136009824757+0.393075688879ⅈ ]"
+              " [ -0.786151377757+0.272019649514ⅈ 1 ]] - NORM + 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvectors of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP EGV 2 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Eigenvalues of a triangular matrix with repeated values")
+        .test(CLEAR, "[[1 1][0 1]] EGVL", ENTER)
+        .want("[ 1. 1. ]", 1000);
+
+    step("Schur decomposition A = Q·T·Qᴴ")
+        .test(CLEAR,
+              "[[1 2][3 4]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a 2x2 matrix matches HP50G")
+        .test(CLEAR,
+              "[[1 2][3 4]] Schur "
+              "[[ 5.37228132327 -1 ][ 0 -0.372281323269 ]] - NORM SWAP "
+              "[[ 0.415973557919 -0.909376709132 ]"
+              " [ 0.909376709132 0.415973557919 ]] - NORM + 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a symmetric matrix matches HP50G")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] Schur DROP "
+              "[[ 0.679313061986 -0.631178968776 -0.374361954783 ]"
+              " [ -0.593233311917 -0.172026536793 -0.786435698751 ]"
+              " [ -0.431981482759 -0.756320024866 0.491296263512 ]] - "
+              "NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition keeps 2x2 blocks for complex eigenvalues")
+        .test(CLEAR, "[[0 1][-1 0]] Schur", ENTER)
+        .want("[[ 0 1. ] [ -1. 0 ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000);
+    step("Schur decomposition standardizes 2x2 blocks like HP50G")
+        .test(CLEAR,
+              "[[1 -2][3 2]] Schur "
+              "[[ 1.5 -1.79289321881 ][ 3.20710678119 1.5 ]] - NORM SWAP "
+              "[[ 0.923879532511 -0.382683432365 ]"
+              " [ 0.382683432365 0.923879532511 ]] - NORM + 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition gives upper triangular T")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] SchurDecomposition NIP "
+              "→ T « T { 2 1 } GET T { 3 1 } GET T { 3 2 } GET 3 →List »",
+              ENTER)
+        .want("{ 0 0 0 }", 1000);
+    step("Schur decomposition gives unitary Q")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] Schur DROP "
+              "DUP TRN * 3 IDN - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition with complex eigenvalues")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition with complex eigenvalues is real")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] Schur NIP "
+              "[[ -0.5 0.866025403784 0 ]"
+              " [ -0.866025403784 -0.5 0 ]"
+              " [ 0 0 1 ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP Schur "
+              "→ A Q T « Q T * Q TRN * A - NORM » 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of a diagonal matrix")
+        .test(CLEAR, "[[2 0][0 3]] Schur", ENTER)
+        .want("[[ 2. 0. ] [ 0. 3. ]]", 1000);
+    step("Schur decomposition moves isolated eigenvalues like HP50G")
+        .test(CLEAR,
+              "[[2 0 0][0 3 4][0 4 9]] Schur "
+              "[[ 11 0 0 ][ 0 1 0 ][ 0 0 2 ]] - NORM SWAP "
+              "[[ 0 0 1 ]"
+              " [ 0.4472135955 0.894427191 0 ]"
+              " [ 0.894427191 -0.4472135955 0 ]] - NORM + 1E-10 <", ENTER)
+        .expect("True");
+    step("Eigenvectors with isolated eigenvalues match HP50G")
+        .test(CLEAR,
+              "[[2 0 0][0 3 4][0 4 9]] EGV "
+              "[ 11 1 2 ] - NORM SWAP "
+              "[[ 0 0 1 ][ 0.5 1 0 ][ 1 -0.5 0 ]] - NORM + 1E-18 <", ENTER)
+        .expect("True");
+    step("Schur decomposition of triangular matrices")
+        .test(CLEAR, "[[1 2 3][0 4 5][0 0 6]] Schur", ENTER)
+        .want("[[ 1. 2. 3. ] [ 0. 4. 5. ] [ 0. 0. 6. ]]", 1000)
+        .test(BSP)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]", 1000)
+        .test(CLEAR, "[[1 0 0][2 4 0][3 5 6]] Schur", ENTER)
+        .want("[[ 6. 5. 3. ] [ 0. 4. 2. ] [ 0. 0. 1. ]]", 1000)
+        .test(BSP)
+        .want("[[ 0 0 1 ] [ 0 1 0 ] [ 1 0 0 ]]", 1000);
+    step("Schur decomposition with an isolated eigenvalue in the middle")
+        .test(CLEAR,
+              "[[1 2 0 5][3 4 0 6][0 0 7 0][1 1 1 9]] DUP Schur → A Q T "
+              "« Q T * Q TRN * A - NORM 1E-18 < "
+              "T { 4 4 } GET 7 - ABS 1E-18 < AND »", ENTER)
+        .expect("True");
+
+    step("Spectral radius of a symmetric matrix")
+        .test(CLEAR,
+              "[[4 1 2][1 3 0][2 0 5]] SRAD 6.66907908828 - ABS 1E-10 <",
+              ENTER)
+        .expect("True");
+    step("Spectral radius with complex eigenvalues")
+        .test(CLEAR, "[[0 1][-1 0]] SpecRad", ENTER)
+        .expect("1.");
+    step("Spectral radius with negative dominant eigenvalue")
+        .test(CLEAR, "[[-3 0][0 2]] SpectralRadius", ENTER)
+        .expect("3.");
+
+    step("Schur and spectral radius reject invalid input")
+        .test(CLEAR, "[[1 2 3][4 5 6]] Schur", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[[a 2][3 4]] Schur", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3] SRAD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2 3][4 5 6]] SRAD", ENTER)
+        .error("Invalid dimension");
+
+    step("Least squares for an overdetermined system (HP50G)")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] LSQ "
+              "[ 3.5 1.4 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares minimum norm solution (HP50G)")
+        .test(CLEAR,
+              "[1 2] [[1 2 3][4 5 6]] LeastSquares "
+              "[ -0.0555555555555555555555 0.111111111111111111111 "
+              "0.277777777777777777778 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with a rank-deficient matrix (HP50G)")
+        .test(CLEAR,
+              "[1 2 3] [[1 2][2 4][3 6]] LSQ [ 0.2 0.4 ] - NORM 1E-18 <",
+              ENTER)
+        .expect("True");
+    step("Least squares with a square matrix")
+        .test(CLEAR,
+              "[5 11] [[1 2][3 4]] LSQ [ 1 2 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with a matrix right-hand side")
+        .test(CLEAR,
+              "[[6 1][5 2][7 3][10 4]] [[1 1][1 2][1 3][1 4]] LSQ "
+              "[[ 3.5 0 ][ 1.4 1 ]] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares errors")
+        .test(CLEAR, "[[1 1][1 2][1 3][1 4]] [6 5 7 10] LSQ", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] [[1 2][3 4]] LSQ", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2] [[a 2][3 4]] LSQ", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "1 [[1 2][3 4]] LSQ", ENTER)
+        .error("Bad argument type");
+
+    step("Residual of a least squares solution (HP50G)")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] DUP2 LSQ RSD "
+              "[ 1.1 -1.3 -0.7 0.9 ] - NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Residual with matrices")
+        .test(CLEAR, "[[1 2][3 4]] [[2 0][0 2]] [[1 2][3 4]] Residual", ENTER)
+        .want("[[ -1 -2 ] [ -3 -4 ]]", 1000);
+    step("Residual with symbolic values")
+        .test(CLEAR, "[a b] [[1 0][0 1]] [c d] RSD", ENTER)
+        .want("[ 'a-c' 'b-d' ]", 1000);
+    step("Residual errors")
+        .test(CLEAR, "[1 2] [[1 2][3 4]] [1 2 3] RSD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "1 2 3 RSD", ENTER)
+        .error("Bad argument type");
+
+    step("Rank of matrices (HP50G)")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] RANK", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[1 2][3 4]] MatrixRank", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[1 2][2 4][3 6]] RANK", ENTER)
+        .expect("1")
+        .test(CLEAR, "[[1 0][0 1E-13]] RANK", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[0 0][0 0]] RANK", ENTER)
+        .expect("0");
+    step("Rank errors")
+        .test(CLEAR, "[1 2 3] RANK", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[a 2][3 4]] RANK", ENTER)
+        .error("Bad argument type");
+
+    step("Trace of matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 10]] TRACE", ENTER)
+        .expect("16")
+        .test(CLEAR, "[[1 ⅈ][2 3]] MatrixTrace", ENTER)
+        .expect("4")
+        .test(CLEAR, "[[a b][c d]] TRACE", ENTER)
+        .expect("'a+d'");
+    step("Trace errors")
+        .test(CLEAR, "[[1 2 3][4 5 6]] TRACE", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] TRACE", ENTER)
+        .error("Bad argument type");
+
+    step("Spectral norm (HP50G)")
+        .test(CLEAR, "[[1 2][3 4][5 6]] SNRM 9.52551809156 - ABS 1E-10 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] SpectralNorm "
+              "17.4125051668 - ABS 1E-10 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "[3 4] SNRM", ENTER)
+        .expect("5.");
+    step("Spectral norm errors")
+        .test(CLEAR, "[[a 2][3 4]] SNRM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "12 SNRM", ENTER)
+        .error("Bad argument type");
+}
+
+
+void tests::matrix_coverage()
+// ----------------------------------------------------------------------------
+//   Matrix commands on ill-conditioned, large, 1x1 and degenerate matrices
+// ----------------------------------------------------------------------------
+//   Reference values were computed with Julia using 256-bit BigFloat
+{
+    BEGIN(matcover);
+
+    step("Programs building Hilbert matrices and a fixed test matrix")
+        .test(CLEAR,
+              "« → n « 1 n FOR i 1 n FOR j 1 i j + 1 - / NEXT NEXT "
+              "n n 2 →List →Array » » 'HILB' STO "
+              "« → n « 1 n FOR i 1 n FOR j "
+              "7 i * 13 j * + i j * + 11 MOD 5 - "
+              "IF i j - NOT THEN 20 + END NEXT NEXT "
+              "n n 2 →List →Array » » 'TMAT' STO", ENTER)
+        .noerror()
+        .test(CLEAR, "3 HILB", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₃ ] [ ¹/₂ ¹/₃ ¹/₄ ] [ ¹/₃ ¹/₄ ¹/₅ ]]", 1000)
+        .test(CLEAR, "3 TMAT", ENTER)
+        .want("[[ 25 -3 0 ] [ 2 15 -1 ] [ -1 4 18 ]]", 1000);
+
+    step("Condition number of Hilbert matrices is exact")
+        .test(CLEAR, "6 HILB COND 29070279 -", ENTER)
+        .expect("0")
+        .test(CLEAR, "8 HILB COND 33872791095 -", ENTER)
+        .expect("0")
+        .test(CLEAR, "10 HILB COND 35357439251992 -", ENTER)
+        .expect("0");
+    step("Cholesky of Hilbert matrices")
+        .test(CLEAR,
+              "6 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "6 HILB →Num Cholesky { 6 6 } GET "
+              "1.196473589594300089868301853056E-3 / 1 - ABS 1E-14 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num Cholesky { 10 10 } GET "
+              "4.718546562537263798996494818961E-6 / 1 - ABS 1E-10 <", ENTER)
+        .expect("True");
+    step("QR factorization of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-19 <",
+              ENTER)
+        .expect("True");
+    step("SVD of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP SVD → A U V S "
+              "« A U S 10 Diag→ * V * - NORM » 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num SVL DUP 1 GET "
+              "1.751919670265177522413757763139 - ABS 1E-18 < SWAP 10 GET "
+              "1.093153819379665763816866910498E-13 / 1 - ABS 1E-9 < AND",
+              ENTER)
+        .expect("True")
+        .test(CLEAR, "10 HILB →Num RANK", ENTER)
+        .expect("10");
+    step("Eigenvalues of the 10x10 Hilbert matrix")
+        .test(CLEAR,
+              "10 HILB →Num DUP EGV 10 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num SRAD "
+              "1.751919670265177522413757763139 - ABS 1E-18 <", ENTER)
+        .expect("True");
+    step("Least squares with Hilbert matrices loses digits as expected")
+        .test(CLEAR,
+              "6 HILB →Num DUP [1 1 1 1 1 1] * SWAP LSQ "
+              "[1 1 1 1 1 1] - NORM 1E-14 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP [1 1 1 1 1 1 1 1 1 1] * SWAP LSQ "
+              "[1 1 1 1 1 1 1 1 1 1] - NORM 1E-8 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 HILB →Num DUP [1 1 1 1 1 1 1 1 1 1] * SWAP DUP2 LSQ RSD NORM 1E-20 <", ENTER)
+        .expect("True");
+
+    step("Factorizations of a fixed 10x10 matrix")
+        .test(CLEAR,
+              "10 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP LQ → A L Q P "
+              "« P A * L Q * - NORM Q DUP TRN * 10 IDN - NORM + » 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP SVD → A U V S "
+              "« A U S 10 Diag→ * V * - NORM » 1E-17 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP TRN * DUP Cholesky DUP TRN SWAP * - NORM 1E-17 <",
+              ENTER)
+        .expect("True");
+    step("Eigenvalues and Schur decomposition of a fixed 10x10 matrix")
+        .test(CLEAR,
+              "10 TMAT DUP EGV 10 Diag→ "
+              "→ A V D « A V * V D * - NORM » 1E-16 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT DUP Schur → A Q T "
+              "« Q T * Q TRN * A - NORM Q DUP TRN * 10 IDN - NORM + » 1E-16 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR, "10 TMAT EGVL [1 1 1 1 1 1 1 1 1 1] DOT 194 - ABS 1E-17 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT SRAD 28.94867781259554502121401441329 - ABS 1E-17 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT SRAD 25.46241105537278486095755522586 - ABS 1E-17 <",
+              ENTER)
+        .expect("True");
+    step("Norms, rank, trace and condition number of fixed matrices")
+        .test(CLEAR,
+              "10 TMAT SNRM 29.55205481055368333160997725934 - ABS 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT SVL 10 GET "
+              "10.27711709351395329070706052624 - ABS 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT RANK 10 TMAT TRACE 8 TMAT DET 22316867160 - 3 →List",
+              ENTER)
+        .want("{ 10 194 0 }", 1000)
+        .test(CLEAR,
+              "8 TMAT COND →Num "
+              "6.019351327446804589932415943995 - ABS 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "10 TMAT COND →Num "
+              "8.250977337974246346727781161567 - ABS 1E-20 <", ENTER)
+        .expect("True");
+    step("Least squares with 10 equations and 8 unknowns")
+        .test(CLEAR,
+              "[1 2 3 4 5 6 7 8 9 10] 10 TMAT 9 COL- DROP 9 COL- DROP "
+              "DUP2 LSQ DUP "
+              "[ 0.1308919757685348157663082787117 "
+              "0.2061348599697091450070924063947 "
+              "0.3538535690273249165632879500780 "
+              "0.1908068527432596626192890931852 "
+              "0.5123059579792881843498567340257 "
+              "0.4761840486059714393352018552877 "
+              "0.2807252264331708880554856295012 "
+              "0.1376402256021091314898130348970 ] - NORM 4 ROLLD "
+              "RSD NORM 8.156267468977806584603262725674 - ABS + 1E-19 <",
+              ENTER)
+        .expect("True");
+
+    step("Residuals scale with a precision of 12 digits")
+        .test(CLEAR, "12 Precision", ENTER).noerror()
+        .test(CLEAR,
+              "8 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM » 1E-7 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP SVD → A U V S "
+              "« A U S 8 Diag→ * V * - NORM » 1E-6 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP EGV 8 Diag→ → A V D « A V * V D * - NORM » 1E-5 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-10 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[6 5 7 10] [[1 1][1 2][1 3][1 4]] LSQ [3.5 1.4] - NORM 1E-8 <",
+              ENTER)
+        .expect("True");
+    step("Residuals scale with a precision of 50 digits")
+        .test(CLEAR, "50 Precision", ENTER).noerror()
+        .test(CLEAR,
+              "8 TMAT DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM » 1E-45 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP SVD → A U V S "
+              "« A U S 8 Diag→ * V * - NORM » 1E-44 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT DUP EGV 8 Diag→ → A V D « A V * V D * - NORM » 1E-43 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 HILB →Num DUP Cholesky DUP TRN SWAP * - NORM 1E-48 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "8 TMAT SRAD "
+              "25.46241105537278486095755522586 - ABS 1E-29 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "24 Precision", ENTER).noerror();
+
+    step("1x1 matrices in factorizations")
+        .test(CLEAR, "[[4]] Cholesky", ENTER)
+        .want("[[ 2. ]]", 1000)
+        .test(CLEAR, "[[4]] QRFactorization 3 →List", ENTER)
+        .want("{ [[ -1. ]] [[ -4. ]] [[ 1 ]] }", 1000)
+        .test(CLEAR, "[[4]] LQ 3 →List", ENTER)
+        .want("{ [[ -4. ]] [[ -1. ]] [[ 1 ]] }", 1000)
+        .test(CLEAR, "[[-4]] SVD 3 →List", ENTER)
+        .want("{ [[ -1. ]] [[ 1 ]] [ 4. ] }", 1000)
+        .test(CLEAR, "[[4]] Schur 2 →List", ENTER)
+        .want("{ [[ 1 ]] [[ 4. ]] }", 1000)
+        .test(CLEAR, "[[4]] EGV 2 →List", ENTER)
+        .want("{ [[ 1 ]] [ 4. ] }", 1000);
+    step("1x1 matrices in other commands")
+        .test(CLEAR,
+              "[[4]] EGVL [[-4]] SVL [[-4]] SRAD [[-4]] SNRM [[4]] COND "
+              "[[4]] RANK [[0]] RANK [[4]] TRACE [[4]] →Diag 9 →List", ENTER)
+        .want("{ [ 4. ] [ 4. ] 4. 4. 1 1 0 4 [ 4 ] }", 1000)
+        .test(CLEAR, "[8] [[4]] LSQ", ENTER)
+        .want("[ 2. ]", 1000)
+        .test(CLEAR, "[8] [[4]] [2] RSD", ENTER)
+        .want("[ 0 ]", 1000);
+
+    step("Repeated eigenvalues in symmetric matrices")
+        .test(CLEAR, "3 IDN EGV", ENTER)
+        .want("[ 1. 1. 1. ]", 1000)
+        .test(BSP, "3 IDN - NORM", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[2 0][0 2]] EGV", ENTER)
+        .want("[ 2. 2. ]", 1000)
+        .test(CLEAR,
+              "[[2 1 1][1 2 1][1 1 2]] DUP EGV → A V D "
+              "« A V * V D 3 Diag→ * - NORM 1E-18 < V DET ABS 0.1 > AND "
+              "D [1 1 1] DOT 6 - ABS 1E-18 < AND »", ENTER)
+        .expect("True");
+    step("Eigenvectors of defective matrices are repeated")
+        .test(CLEAR, "[[1 1][0 1]] EGV", ENTER)
+        .want("[ 1. 1. ]", 1000)
+        .test(CLEAR,
+              "[[1 1][0 1]] EGV DROP [[1 1][0 0]] - NORM 1E-18 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[2 1 0][0 2 1][0 0 2]] EGV [2 2 2] - NORM SWAP "
+              "[[1 1 1][0 0 0][0 0 0]] - NORM + 1E-18 <", ENTER)
+        .expect("True");
+
+    step("Cholesky needs a positive definite matrix")
+        .test(CLEAR, "[[1 1][1 1]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[0 0][0 0]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 2][2 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky with decimal values")
+        .test(CLEAR, "[[2.25 1.5][1.5 5.0]] Cholesky", ENTER)
+        .want("[[ 1.5 1 ] [ 0 2. ]]", 1000);
+    step("Cholesky rejects matrices that are not symmetric")
+        .test(CLEAR, "[[4 2][7 3]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4 2 1][2 5 3][1 4 6]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4. 2.][2.000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[4 1/3][0.333333 3]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky rejects complex matrices that are not Hermitian")
+        .test(CLEAR, "[[1 ⅈ][ⅈ 2]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[2 1+ⅈ][1+ⅈ 3]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[2+ⅈ 1][1 3]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky accepts Hermitian matrices")
+        .test(CLEAR,
+              "[[2 1+ⅈ][1-ⅈ 3]] DUP Cholesky DUP TRN SWAP * - NORM 1E-18 <",
+              ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[2. 1.+2.ⅈ][1.-2.ⅈ 7.]] DUP Cholesky DUP TRN SWAP * - "
+              "NORM 1E-18 <", ENTER)
+        .expect("True");
+    step("Cholesky compares integers and fractions exactly")
+        .test(CLEAR,
+              "[[100000000000000000000000000000 1]"
+              "[2 100000000000000000000000000000]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR,
+              "4 100000000000000000000000000001 3 / "
+              "100000000000000000000000000002 3 / "
+              "1000000000000000000000000000000000000000000000000000000000000 "
+              "{ 2 2 } →Array Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR,
+              "4 100000000000000000000000000001 3 / DUP "
+              "1000000000000000000000000000000000000000000000000000000000000 "
+              "{ 2 2 } →Array Cholesky TYPENAME", ENTER)
+        .expect("\"array\"")
+        .test(CLEAR, "[[4 1/3][2/6 3]] Cholesky TYPENAME", ENTER)
+        .expect("\"array\"");
+    step("Cholesky accepts integers matching decimal values")
+        .test(CLEAR, "[[4 2][2. 3]] Cholesky [[4 2][2 3]] Cholesky - NORM", ENTER)
+        .expect("0.");
+    step("Cholesky tolerates rounding errors in decimal values")
+        .test(CLEAR,
+              "[[4. 2.][2.00000000000000000000001 3.]] Cholesky "
+              "[[4 2][2 3]] Cholesky - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[4. 2.][2.0000000000000000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR,
+              "[[1 1E-30][1.000000000000000000000001E-30 1]] Cholesky "
+              "TYPENAME", ENTER)
+        .expect("\"array\"")
+        .test(CLEAR, "[[1 1E-30][1.0001E-30 1]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 0][1E-30 1]] Cholesky", ENTER)
+        .error("Argument outside domain");
+    step("Cholesky symmetry tolerance follows the precision")
+        .test(CLEAR,
+              "12 Precision [[4. 2.][2.00000000001 3.]] Cholesky TYPENAME "
+              "24 Precision", ENTER)
+        .expect("\"array\"")
+        .test(CLEAR,
+              "12 Precision [[4. 2.][2.0000001 3.]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "24 Precision", ENTER).noerror();
+    step("Cholesky rejects symbolic matrices that are not symmetric")
+        .test(CLEAR, "[[a b][c d]] Cholesky", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[a b][b d]] Cholesky TYPENAME", ENTER)
+        .expect("\"array\"");
+    step("Cholesky on products that are symmetric by construction")
+        .test(CLEAR,
+              "[[1.1 2.3 0.7][0.2 1.9 3.3][2.7 0.1 1.3][0.9 0.4 2.1]] "
+              "DUP TRN SWAP * DUP Cholesky DUP TRN SWAP * - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
+
+    step("QR factorization of a rank-deficient matrix")
+        .test(CLEAR,
+              "[[1 2][2 4][3 6]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < R { 2 2 } GET ABS 1E-20 < AND "
+              "Q DUP TRN * 3 IDN - NORM 1E-18 < AND »", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 2 3][2 4 6][1 0 1][3 6 9]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < R { 3 3 } GET ABS 1E-20 < AND »",
+              ENTER)
+        .expect("True");
+    step("Condition number of a complex matrix")
+        .test(CLEAR, "[[1 ⅈ][2 3]] COND 20 13 √ / - ABS 1E-20 <", ENTER)
+        .expect("True");
+    step("QR of a complex matrix, real diagonal in R like HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < "
+              "Q DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "R { 1 1 } GET 10 √ + ABS 1E-20 < AND "
+              "R { 2 2 } GET 1.3 √ - ABS 1E-20 < AND "
+              "R { 2 1 } GET 0 SAME AND "
+              "P [[0 1][1 0]] SAME AND »", ENTER)
+        .expect("True");
+    step("QR of a tall complex matrix")
+        .test(CLEAR,
+              "[[1+ⅈ 2][3 ⅈ][1 1]] DUP QRFactorization → A Q R P "
+              "« A P * Q R * - NORM 1E-18 < "
+              "Q DUP TRN * 3 IDN - NORM 1E-18 < AND "
+              "R { 1 1 } GET 12 √ + ABS 1E-20 < AND "
+              "R { 2 2 } GET IM 0 SAME AND "
+              "P 2 IDN SAME AND »", ENTER)
+        .expect("True");
+    step("LQ of a complex matrix, real diagonal in L like HP50G")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP LQ → A L Q P "
+              "« P A * L Q * - NORM 1E-18 < "
+              "Q DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "L { 1 1 } GET 13 √ + ABS 1E-20 < AND "
+              "L { 2 2 } GET 1 - ABS 1E-20 < AND "
+              "L { 1 2 } GET 0 SAME AND »", ENTER)
+        .expect("True");
+    step("SVD of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] DUP SVD → A U V S "
+              "« U S 2 Diag→ * V * A - NORM 1E-18 < "
+              "U DUP TRN * 2 IDN - NORM 1E-18 < AND "
+              "V DUP TRN * 2 IDN - NORM 1E-18 < AND »", ENTER)
+        .expect("True");
+    step("Singular values and spectral norm of a complex matrix")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] SVL 2 GET "
+              "0.961003007808532969743 - ABS 1E-19 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] SNRM "
+              "3.75186263327736357037 - ABS 1E-19 <", ENTER)
+        .expect("True");
+    step("Rank of complex matrices")
+        .test(CLEAR, "[[1 ⅈ][2 3]] RANK", ENTER)
+        .expect("2")
+        .test(CLEAR, "[[1 ⅈ][ⅈ -1]] RANK", ENTER)
+        .expect("1")
+        .test(CLEAR, "[[1 ⅈ 2][ⅈ -1 2ⅈ][2 2ⅈ 4]] RANK", ENTER)
+        .expect("1");
+    step("Least squares with a complex matrix, same values as HP50G")
+        .test(CLEAR,
+              "[1+ⅈ 2 3] [[1 ⅈ][2 3][ⅈ 1]] LSQ "
+              "[ 5+16ⅈ -30-6ⅈ ] 30 / + NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("Minimum norm solution with a complex matrix")
+        .test(CLEAR,
+              "[1 2] [[1 ⅈ 1][2 3 ⅈ]] LSQ "
+              "[ 9 4-2ⅈ 6-4ⅈ ] 17 / - NORM 1E-20 <", ENTER)
+        .expect("True");
+
+    // The following cases give the same values as an HP50G, but in a
+    // different order or with different signs, because these depend on
+    // rounding during the QR iterations. They document the current behaviour.
+    step("Eigenvalue order of a 4x4 matrix (HP50G: -2 36.67 0 0.327)")
+        .test(CLEAR,
+              "[[1 2 3 4][5 6 7 8][9 10 11 12][13 14 15 17]] EGVL "
+              "[ 36.6727818454 -2 0 0.327218154614 ] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Signs in Schur form of a 3x3 matrix (HP50G: opposite last column)")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] Schur NIP "
+              "[[ 16.7074933161 4.75995718513 1.1544838513 ]"
+              " [ 0 -0.905740179522 -0.0998730836982 ]"
+              " [ 0 0 0.198246863397 ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Schur form with a complex pair (HP50G: same T, different Q)")
+        .test(CLEAR,
+              "[[0 1 0][0 0 1][1 0 0]] Schur DROP 3 COL- NIP "
+              "[ -0.57735026919 -0.57735026919 -0.57735026919 ] - "
+              "NORM 1E-10 <", ENTER)
+        .expect("True");
+    step("Complex Schur form (HP50G: different phase in second column)")
+        .test(CLEAR,
+              "[[1 ⅈ][2 3]] Schur NIP "
+              "[[ 0.727980350486-0.786151377757ⅈ -1.38196601125+0.786151377757ⅈ ]"
+              " [ 0 3.27201964951+0.786151377757ⅈ ]] - NORM 1E-10 <", ENTER)
+        .expect("True");
+
+    step("Cleanup")
+        .test(CLEAR, "'HILB' PURGE 'TMAT' PURGE", ENTER)
+        .noerror();
+}
+
+
+
+void tests::matrix_operations()
+// ----------------------------------------------------------------------------
+//   Special matrices, element-wise product, row operations, redimension
+// ----------------------------------------------------------------------------
+{
+    BEGIN(matops);
+
+    step("Hilbert matrix")
+        .test(CLEAR, "3 HILBERT", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₃ ] [ ¹/₂ ¹/₃ ¹/₄ ] [ ¹/₃ ¹/₄ ¹/₅ ]]", 1000)
+        .test(CLEAR, "1 HilbertMatrix", ENTER)
+        .want("[[ 1 ]]", 1000);
+    step("Hilbert matrix determinant and inverse are exact")
+        .test(CLEAR, "4 HILBERT DET 6048000 *", ENTER)
+        .expect("1")
+        .test(CLEAR, "3 HILBERT INV", ENTER)
+        .want("[[ 9 -36 30 ] [ -36 192 -180 ] [ 30 -180 180 ]]", 1000);
+    step("Hilbert matrix errors")
+        .test(CLEAR, "0 HILBERT", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "-2 HILBERT", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "\"A\" HILBERT", ENTER)
+        .error("Bad argument type");
+
+    step("Vandermonde matrix from vector")
+        .test(CLEAR, "[1 2 3 4] VANDERMONDE", ENTER)
+        .want("[[ 1 1 1 1 ] [ 1 2 4 8 ] [ 1 3 9 27 ] [ 1 4 16 64 ]]", 1000);
+    step("Vandermonde matrix from list")
+        .test(CLEAR, "{ 1 2 3 } VandermondeMatrix", ENTER)
+        .want("[[ 1 1 1 ] [ 1 2 4 ] [ 1 3 9 ]]", 1000);
+    step("Vandermonde matrix with symbolic values")
+        .test(CLEAR, "{ x y z } VANDERMONDE", ENTER)
+        .want("[[ 1 x 'x²' ] [ 1 y 'y²' ] [ 1 z 'z²' ]]", 1000);
+    step("Vandermonde matrix with fractions, decimal and complex values")
+        .test(CLEAR, "[ 1/2 1.5 ⅈ ] VANDERMONDE", ENTER)
+        .want("[[ 1 ¹/₂ ¹/₄ ] [ 1 1.5 2.25 ] [ 1 ⅈ -1 ]]", 1000);
+    step("Vandermonde matrix with zero and a single value")
+        .test(CLEAR, "[ 0 2 ] VANDERMONDE", ENTER)
+        .want("[[ 1 0 ] [ 1 2 ]]", 1000)
+        .test(CLEAR, "[ 7 ] VANDERMONDE", ENTER)
+        .want("[[ 1 ]]", 1000);
+    step("Vandermonde determinant is the product of differences")
+        .test(CLEAR, "[2 3 5 7] VANDERMONDE DET", ENTER)
+        .expect("240");
+    step("Vandermonde matrix interpolates a polynomial")
+        .test(CLEAR,
+              "[6 11 18 27] [1 2 3 4] VANDERMONDE / [3 2 1 0] - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
+    step("Vandermonde errors")
+        .test(CLEAR, "[[1 2][3 4]] VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ } VANDERMONDE", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 VANDERMONDE", ENTER)
+        .error("Bad argument type");
+
+    step("Hadamard product of matrices")
+        .test(CLEAR, "[[1 2][3 4]] [[5 6][7 8]] HADAMARD", ENTER)
+        .want("[[ 5 12 ] [ 21 32 ]]", 1000);
+    step("Hadamard product of non-square matrices")
+        .test(CLEAR, "[[1 2 3][4 5 6]] [[2 2 2][1/2 1/5 0]] HadamardProduct",
+              ENTER)
+        .want("[[ 2 4 6 ] [ 2 1 0 ]]", 1000);
+    step("Hadamard product of vectors")
+        .test(CLEAR, "[1 2 3] [4 5 6] HADAMARD", ENTER)
+        .want("[ 4 10 18 ]", 1000);
+    step("Hadamard product of symbolic and complex values")
+        .test(CLEAR, "[[a 2][ⅈ 1.5]] [[b c][ⅈ 2]] HADAMARD", ENTER)
+        .want("[[ 'a·b' '2·c' ] [ -1 3. ]]", 1000);
+    step("Hadamard product errors")
+        .test(CLEAR, "[[1 2][3 4]] [[1 2 3][4 5 6]] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3 4] [[1 2][3 4]] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] [1 2] HADAMARD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] 2 HADAMARD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "2 [1 2 3] HADAMARD", ENTER)
+        .error("Bad argument type");
+
+    step("RCI multiplies a row by a constant")
+        .test(CLEAR, "[[1 2][3 4]] 5 2 RCI", ENTER)
+        .want("[[ 1 2 ] [ 15 20 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] 1/2 1 RowMultiply", ENTER)
+        .want("[[ ¹/₂ 1 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RCI with symbolic, decimal and complex factors")
+        .test(CLEAR, "[[1 2][3 4]] k 1 RCI", ENTER)
+        .want("[[ k '2·k' ] [ 3 4 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] 0.5 2. RCI", ENTER)
+        .want("[[ 1 2 ] [ 1.5 2. ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] ⅈ 2 RCI", ENTER)
+        .want("[[ 1 2 ] [ 3ⅈ 4ⅈ ]]", 1000);
+    step("RCI on a vector, like HP50G")
+        .test(CLEAR, "[1 2 3] 5 2 RCI", ENTER)
+        .want("[ 1 10 3 ]", 1000);
+    step("RCI errors")
+        .test(CLEAR, "[[1 2][3 4]] 5 3 RCI", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "[[1 2][3 4]] 5 0 RCI", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "[[1 2][3 4]] 5 \"A\" RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] \"A\" 1 RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "1 2 3 RCI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "2 3 RCI", ENTER)
+        .error("Too few arguments");
+
+    step("RCIJ adds a multiple of a row to another row")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 2 RCIJ", ENTER)
+        .want("[[ 1 2 ] [ 8 14 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4]] -3 1 2 RowMultiplyAdd", ENTER)
+        .want("[[ 1 2 ] [ 0 -2 ]]", 1000)
+        .test(CLEAR, "[[1 2][3 4][5 6]] 2 3 1 RCIJ", ENTER)
+        .want("[[ 11 14 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RCIJ with the same row twice")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 1 RCIJ", ENTER)
+        .want("[[ 6 12 ] [ 3 4 ]]", 1000);
+    step("RCIJ with symbolic values")
+        .test(CLEAR, "[[a b][c d]] k 1 2 RCIJ", ENTER)
+        .want("[[ a b ] [ 'c+k·a' 'd+k·b' ]]", 1000);
+    step("RCIJ performs Gaussian elimination")
+        .test(CLEAR,
+              "[[2 1 1][4 3 3][8 7 9]] -2 1 2 RCIJ -4 1 3 RCIJ -3 2 3 RCIJ",
+              ENTER)
+        .want("[[ 2 1 1 ] [ 0 1 1 ] [ 0 0 2 ]]", 1000);
+    step("RCIJ on a vector")
+        .test(CLEAR, "[1 2 3] 5 1 2 RCIJ", ENTER)
+        .want("[ 1 7 3 ]", 1000);
+    step("RCIJ errors")
+        .test(CLEAR, "[[1 2][3 4]] 5 1 3 RCIJ", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "[[1 2][3 4]] 5 3 1 RCIJ", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "[[1 2][3 4]] 5 0 1 RCIJ", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "1 5 1 2 RCIJ", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 1 2 RCIJ", ENTER)
+        .error("Too few arguments");
+
+    step("RDM from vector to matrix")
+        .test(CLEAR, "[1 2 3 4 5 6] { 2 3 } RDM", ENTER)
+        .want("[[ 1 2 3 ] [ 4 5 6 ]]", 1000);
+    step("RDM from matrix to matrix")
+        .test(CLEAR, "[[1 2 3][4 5 6]] { 3 2 } Redimension", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ] [ 5 6 ]]", 1000);
+    step("RDM fills with zeroes")
+        .test(CLEAR, "[[1 2][3 4]] { 3 3 } RDM", ENTER)
+        .want("[[ 1 2 3 ] [ 4 0 0 ] [ 0 0 0 ]]", 1000)
+        .test(CLEAR, "[1 2] { 4 } RDM", ENTER)
+        .want("[ 1 2 0 0 ]", 1000);
+    step("RDM truncates")
+        .test(CLEAR, "[[1 2 3][4 5 6]] { 4 } RDM", ENTER)
+        .want("[ 1 2 3 4 ]", 1000)
+        .test(CLEAR, "[[1 2 3][4 5 6][7 8 9]] { 2 2 } RDM", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ]]", 1000);
+    step("RDM rejects a number as dimension, like HP50G")
+        .test(CLEAR, "[[1 2][3 4]] 3 RDM", ENTER)
+        .error("Bad argument type");
+    step("RDM keeps symbolic and complex values")
+        .test(CLEAR, "[a 'b+1' ⅈ 1.5] { 2 2 } RDM", ENTER)
+        .want("[[ a 'b+1' ] [ ⅈ 1.5 ]]", 1000);
+    step("RDM errors")
+        .test(CLEAR, "[1 2 3] { 0 } RDM", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] { 1 2 3 } RDM", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] \"A\" RDM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 { 2 2 } RDM", ENTER)
+        .error("Bad argument type");
+
+    step("AXL from matrix to list of lists")
+        .test(CLEAR, "[[1 2][3 4]] AXL", ENTER)
+        .want("{ { 1 2 } { 3 4 } }", 1000);
+    step("AXL from list of lists to matrix")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } ArrayToFromList", ENTER)
+        .want("[[ 1 2 ] [ 3 4 ]]", 1000);
+    step("AXL from vector to list and back")
+        .test(CLEAR, "[1 2 3] AXL", ENTER)
+        .want("{ 1 2 3 }", 1000)
+        .test(CLEAR, "{ 1 2 3 } AXL", ENTER)
+        .want("[ 1 2 3 ]", 1000);
+    step("AXL twice returns the original object")
+        .test(CLEAR, "[[1 a][2.5 ⅈ][1/3 'b+c']] DUP AXL AXL SAME", ENTER)
+        .expect("True")
+        .test(CLEAR, "{ { 1 2 3 } { 4 5 6 } } DUP AXL AXL SAME", ENTER)
+        .expect("True");
+    step("AXL result is usable as a matrix")
+        .test(CLEAR, "{ { 1 2 } { 3 4 } } AXL DET", ENTER)
+        .expect("-2");
+    step("AXL errors")
+        .test(CLEAR, "{ { 1 2 } { 3 } } AXL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "{ 1 { 2 3 } } AXL", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "12 AXL", ENTER)
+        .error("Bad argument type");
+
+    // Reference values computed with Julia using Rational{BigInt}
+    step("MAD returns determinant, inverse, adjoint terms and polynomial")
+        .test(CLEAR, "[[1 2][3 4]] MAD", ENTER)
+        .expect("'x↑2-5·x-2'")
+        .test(BSP)
+        .want("{ [[ 1 0 ] [ 0 1 ]] [[ -4 2 ] [ 3 -1 ]] }", 1000)
+        .test(BSP, "[[-2 1][3/2 -1/2]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP)
+        .expect("-2");
+    step("MAD on a 3x3 matrix")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] MAD", ENTER)
+        .expect("'x↑3-9·x↑2+24·x-18'")
+        .test(BSP)
+        .want("{ [[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]] "
+              "[[ -7 1 0 ] [ 1 -6 1 ] [ 0 1 -5 ]] "
+              "[[ 11 -4 1 ] [ -4 8 -2 ] [ 1 -2 5 ]] }", 1000)
+        .test(BSP)
+        .want("[[ ¹¹/₁₈ -²/₉ ¹/₁₈ ] [ -²/₉ ⁴/₉ -¹/₉ ] [ ¹/₁₈ -¹/₉ ⁵/₁₈ ]]",
+              1000)
+        .test(BSP)
+        .expect("18");
+    step("MAD on a 5x5 integer matrix")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " 'M5' STO M5 MAD", ENTER)
+        .test("'x↑5-30·x↑4+377·x↑3-2453·x↑2+8223·x-11526' SAME", ENTER)
+        .expect("True")
+        .test(BSP, BSP, "M5 * 5 IDN - NORM", ENTER)
+        .expect("0.")
+        .test(BSP, "11526 -", ENTER)
+        .expect("0");
+    step("MAD agrees with DET and INV")
+        .test(CLEAR, "M5 MAD DROP2 M5 INV - NORM SWAP M5 DET - +", ENTER)
+        .expect("0")
+        .test(CLEAR, "'M5' PURGE", ENTER).noerror();
+    step("MAD on the Hilbert matrix of order 4")
+        .test(CLEAR, "4 HILBERT MAD "
+              "'x↑4-176/105·x↑3+3341/12600·x↑2-41/23625·x+1/6048000' SAME",
+              ENTER)
+        .expect("True")
+        .test(BSP, BSP,
+              "[[16 -120 240 -140][-120 1200 -2700 1680]"
+              "[240 -2700 6480 -4200][-140 1680 -4200 2800]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP, "6048000 *", ENTER)
+        .expect("1");
+    step("MAD adjoint terms give the adjoint of x·I-A")
+        .test(CLEAR,
+              "[[2 1 0][1 3 1][0 1 4]] MAD DROP LIST→ DROP "
+              "ROT 49 * ROT 7 * + + "
+              "[[5 -1 0][-1 4 -1][0 -1 3]] * "
+              "[[2 1 0][1 3 1][0 1 4]] MAD 4 ROLLD 3 DROPN "
+              "7 'x' STO EVAL 'x' PURGE 3 IDN * - NORM", ENTER)
+        .expect("0.");
+    step("MAD with decimal values")
+        .test(CLEAR, "[[1. 2.][3. 4.]] MAD", ENTER)
+        .expect("'x↑2-5.·x-2.'")
+        .test(BSP, BSP, "[[-2 1][1.5 -0.5]] - NORM", ENTER)
+        .expect("0.")
+        .test(BSP)
+        .expect("-2.");
+    step("MAD with complex values")
+        .test(CLEAR, "[[1 ⅈ][2 3]] MAD", ENTER)
+        .expect("'x↑2-4·x+(3-2ⅈ)'")
+        .test(BSP, BSP, BSP)
+        .expect("3-2ⅈ");
+    step("MAD with polynomial terms that are zero")
+        .test(CLEAR, "[[0 1][-1 0]] MAD", ENTER)
+        .expect("'x↑2+1'")
+        .test(CLEAR, "[[5]] MAD", ENTER)
+        .expect("'x-5'")
+        .test(BSP)
+        .want("{ [[ 1 ]] }", 1000)
+        .test(BSP)
+        .want("[[ ¹/₅ ]]", 1000)
+        .test(BSP)
+        .expect("5");
+    step("MAD uses the current algebra variable")
+        .test(CLEAR, "'t' Storeⓧ [[1 2][3 4]] MAD", ENTER)
+        .expect("'t↑2-5·t-2'")
+        .test(CLEAR, "'x' Storeⓧ [[1 2][3 4]] MAD", ENTER)
+        .expect("'x↑2-5·x-2'")
+        .test(CLEAR, "'Ⓓ' PGDIR", ENTER)
+        .noerror();
+    step("MAD with symbolic values")
+        .test(CLEAR,
+              "[[ka kb][kc kd]] MAD 4 ROLLD 3 DROPN "
+              "1 'ka' STO 2 'kb' STO 3 'kc' STO 4 'kd' STO 10 'x' STO EVAL "
+              "'ka' PURGE 'kb' PURGE 'kc' PURGE 'kd' PURGE 'x' PURGE", ENTER)
+        .expect("48");
+    step("MAD on a singular matrix, like HP50G")
+        .test(CLEAR, "[[1 2][2 4]] MAD", ENTER)
+        .expect("'x↑2-5·x'")
+        .test(BSP)
+        .want("{ [[ 1 0 ] [ 0 1 ]] [[ -4 2 ] [ 2 -1 ]] }", 1000)
+        .test(BSP)
+        .want("[[ ∞ ∞ ] [ ∞ ∞ ]]", 1000)
+        .test(BSP)
+        .expect("0");
+    step("MAD errors")
+        .test(CLEAR, "[[1 2 3][4 5 6]] MAD", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] MAD", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 MAD", ENTER)
+        .error("Bad argument type");
+
+    step("KER of a singular matrix")
+        .test(CLEAR, "[[1 1 2][2 1 3][3 1 4]] KER", ENTER)
+        .want("{ [ 1 1 -1 ] }", 1000)
+        .test(CLEAR, "[[1 2][2 4]] KER", ENTER)
+        .want("{ [ 2 -1 ] }", 1000);
+    step("KER of a regular matrix is empty")
+        .test(CLEAR, "[[1 2][3 4]] KER", ENTER)
+        .want("{ }", 1000);
+    step("KER with several vectors")
+        .test(CLEAR, "[[1 2 3 4]] KER", ENTER)
+        .want("{ [ 2 -1 0 0 ] [ 3 0 -1 0 ] [ 4 0 0 -1 ] }", 1000)
+        .test(CLEAR, "[[0 0][0 0]] KER", ENTER)
+        .want("{ [ -1 0 ] [ 0 -1 ] }", 1000);
+    step("KER when rows must be exchanged")
+        .test(CLEAR, "[[1 2 3][2 4 6][1 1 1]] KER", ENTER)
+        .want("{ [ -1 2 -1 ] }", 1000)
+        .test(CLEAR, "[[0 1 2][0 2 4]] KER", ENTER)
+        .want("{ [ -1 0 0 ] [ 0 2 -1 ] }", 1000);
+    step("KER vectors are in the kernel")
+        .test(CLEAR,
+              "[[2 4 6 8][1 3 0 5][1 1 6 3][3 7 6 13]] DUP KER "
+              "DUP SIZE 1 →List SWAP AXL ROT SWAP TRN * NORM 2 →List", ENTER)
+        .want("{ { 2 } 0. }", 1000);
+    step("KER with fractions, decimal, complex and symbolic values")
+        .test(CLEAR, "[[1/2 1/4][2 1]] KER", ENTER)
+        .want("{ [ ¹/₂ -1 ] }", 1000)
+        .test(CLEAR, "[[1. 2.][2. 4.]] KER", ENTER)
+        .want("{ [ 2. -1 ] }", 1000)
+        .test(CLEAR, "[[1 ⅈ][ⅈ -1]] KER", ENTER)
+        .want("{ [ ⅈ -1 ] }", 1000)
+        .test(CLEAR, "[[a b][0 0]] KER", ENTER)
+        .want("{ [ 'b÷a' -1 ] }", 1000)
+        .test(CLEAR, "[[a b][c d]] KER", ENTER)
+        .want("{ }", 1000);
+    step("KER errors")
+        .test(CLEAR, "[1 2 3] KER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 KER", ENTER)
+        .error("Bad argument type");
+
+    step("IMAGE of a singular matrix")
+        .test(CLEAR, "[[1 1 2][2 1 3][3 1 4]] IMAGE", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000)
+        .test(CLEAR, "[[1 2][2 4]] IMAGE", ENTER)
+        .want("{ [ 1 2 ] }", 1000);
+    step("IMAGE of a regular matrix")
+        .test(CLEAR, "[[1 2][3 4]] IMAGE", ENTER)
+        .want("{ [ 1 0 ] [ 0 1 ] }", 1000);
+    step("IMAGE of non-square and null matrices")
+        .test(CLEAR, "[[0 1 2][0 2 4]] IMAGE", ENTER)
+        .want("{ [ 1 2 ] }", 1000)
+        .test(CLEAR, "[[1 0][0 1][1 1]] IMAGE", ENTER)
+        .want("{ [ 1 0 1 ] [ 0 1 1 ] }", 1000)
+        .test(CLEAR, "[[0 0][0 0]] IMAGE", ENTER)
+        .want("{ }", 1000);
+    step("IMAGE and KER dimensions add up to the number of columns")
+        .test(CLEAR,
+              "[[2 4 6 8][1 3 0 5][1 1 6 3][3 7 6 13]] DUP IMAGE SIZE "
+              "OVER KER SIZE + SWAP RANK 2 →List", ENTER)
+        .want("{ 4 2 }", 1000);
+
+    step("BASIS from a list of vectors")
+        .test(CLEAR, "{ [1 2 3] [1 1 1] [2 3 4] } BASIS", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000);
+    step("BASIS from a matrix")
+        .test(CLEAR, "[[1 2 3][1 1 1][2 3 4]] VectorSpaceBasis", ENTER)
+        .want("{ [ 1 0 -1 ] [ 0 1 2 ] }", 1000);
+    step("BASIS of independent vectors and of null vectors")
+        .test(CLEAR, "{ [1 1] [1 -1] } BASIS", ENTER)
+        .want("{ [ 1 0 ] [ 0 1 ] }", 1000)
+        .test(CLEAR, "{ [0 0 0] [0 0 0] } BASIS", ENTER)
+        .want("{ }", 1000)
+        .test(CLEAR, "{ [0 0 0] [0 2 4] } BASIS", ENTER)
+        .want("{ [ 0 1 2 ] }", 1000);
+    step("BASIS errors")
+        .test(CLEAR, "{ [1 2] [3 4 5] } BASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ 1 2 3 } BASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "\"A\" BASIS", ENTER)
+        .error("Bad argument type");
+
+    step("IBASIS of two planes is a line")
+        .test(CLEAR, "{ [1 0 0] [0 1 0] } { [1 1 0] [0 0 1] } IBASIS", ENTER)
+        .want("{ [ 1 1 0 ] }", 1000);
+    step("IBASIS of a space included in the other")
+        .test(CLEAR, "{ [1 2 0] [0 1 0] } { [1 0 0] [0 1 0] } IBASIS", ENTER)
+        .want("{ [ 1 0 0 ] [ 0 1 0 ] }", 1000)
+        .test(CLEAR, "{ [1 2 3] [0 1 1] } { [1 3 4] [5 5 5] } IBASIS", ENTER)
+        .want("{ [ 1 3 4 ] }", 1000);
+    step("IBASIS of spaces sharing only the null vector")
+        .test(CLEAR, "{ [1 0 0] } { [0 1 0] } IBASIS DEPTH", ENTER)
+        .expect("0");
+    step("IBASIS with matrices and dependent vectors")
+        .test(CLEAR,
+              "[[1 0 0 0][0 1 0 0][1 1 0 0][0 0 1 0]] "
+              "[[0 1 0 0][0 0 1 0][0 0 0 1]] VectorSpaceIntersection", ENTER)
+        .want("{ [ 0 1 0 0 ] [ 0 0 1 0 ] }", 1000);
+    step("IBASIS errors")
+        .test(CLEAR, "{ [1 2] } { [1 2 3] } IBASIS", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "{ [1 2] } 3 IBASIS", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "3 { [1 2] } IBASIS", ENTER)
+        .error("Bad argument type");
+
+    step("PMINI with distinct eigenvalues is the characteristic polynomial")
+        .test(CLEAR, "[[1 2][3 4]] PMINI", ENTER)
+        .expect("'x↑2-5·x-2'")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] DUP PMINI SWAP MAD "
+              "4 ROLLD 3 DROPN SAME", ENTER)
+        .expect("True");
+    step("PMINI with repeated eigenvalues has a lower degree")
+        .test(CLEAR, "[[2 0 0][0 2 0][0 0 3]] PMINI", ENTER)
+        .expect("'x↑2-5·x+6'")
+        .test(CLEAR, "[[2 0][0 2]] MinimalPolynomial", ENTER)
+        .expect("'x-2'")
+        .test(CLEAR, "3 IDN PMINI", ENTER)
+        .expect("'x-1'")
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 -1]] PMINI", ENTER)
+        .expect("'x↑2-1'");
+    step("PMINI with Jordan blocks")
+        .test(CLEAR, "[[1 1 0][0 1 0][0 0 2]] PMINI", ENTER)
+        .expect("'x↑3-4·x↑2+5·x-2'")
+        .test(CLEAR, "[[1 1 0][0 1 0][0 0 1]] PMINI", ENTER)
+        .expect("'x↑2-2·x+1'")
+        .test(CLEAR, "[[0 1][0 0]] PMINI", ENTER)
+        .expect("'x↑2'");
+    step("PMINI of null and 1x1 matrices")
+        .test(CLEAR, "[[0 0][0 0]] PMINI", ENTER)
+        .expect("x")
+        .test(CLEAR, "[[5]] PMINI", ENTER)
+        .expect("'x-5'");
+    step("PMINI evaluated on the matrix is null")
+        .test(CLEAR,
+              "[[4 1 0 0][0 4 0 0][0 0 4 0][0 0 0 7]] DUP PMINI", ENTER)
+        .expect("'x↑3-15·x↑2+72·x-112'")
+        .test(BSP, "DUP DUP DUP * * SWAP DUP DUP * 15 * SWAP 72 * "
+              "ROT ROT - + 4 IDN 112 * - NORM", ENTER)
+        .expect("0.");
+    step("PMINI with fractions, decimal and complex values")
+        .test(CLEAR, "[[1/2 0][0 1/3]] PMINI 'x↑2-5/6·x+1/6' SAME", ENTER)
+        .expect("True")
+        .test(CLEAR, "[[1. 2.][3. 4.]] PMINI", ENTER)
+        .expect("'x↑2-5.·x-2.'")
+        .test(CLEAR, "[[ⅈ 0][0 ⅈ]] PMINI", ENTER)
+        .expect("'x+(-ⅈ)'");
+    step("PMINI uses the current algebra variable")
+        .test(CLEAR, "'t' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
+        .expect("'t-2'")
+        .test(CLEAR, "'x' Storeⓧ [[2 0][0 2]] PMINI", ENTER)
+        .expect("'x-2'")
+        .test(CLEAR, "'Ⓓ' PGDIR", ENTER)
+        .noerror();
+    step("PMINI errors")
+        .test(CLEAR, "[[1 2 3][4 5 6]] PMINI", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] PMINI", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 PMINI", ENTER)
+        .error("Bad argument type");
+
+    step("SYLVESTER on positive definite and indefinite matrices")
+        .test(CLEAR, "[[1 2][2 3]] SYLVESTER", ENTER)
+        .want("[[ 1 2 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 1 -1 ]", 1000)
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] SylvesterDiagonalization "
+              "[[2 1 0][0 5/2 1][0 0 1]] - NORM SWAP [1/2 2/5 18/5] - NORM +",
+              ENTER)
+        .expect("0.");
+    step("SYLVESTER on a singular matrix")
+        .test(CLEAR, "[[1 2][2 4]] SYLVESTER", ENTER)
+        .want("[[ 1 2 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 1 0 ]", 1000)
+        .test(CLEAR, "[[0 0][0 0]] SYLVESTER", ENTER)
+        .want("[[ 1 0 ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 0 0 ]", 1000);
+    step("Program checking the SYLVESTER result")
+        .test(CLEAR,
+              "« DUP SYLVESTER DUP TRN ROT DUP SIZE Diag→ * SWAP * - NORM » "
+              "'SYLCHK' STO", ENTER).noerror();
+    step("SYLVESTER result gives back the matrix")
+        .test(CLEAR, "[[2 1 0][1 3 1][0 1 4]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[4 2 0 1][2 0 3 0][0 3 0 5][1 0 5 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1.5 2.5][2.5 -3.]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "5 HILBERT SYLCHK", ENTER)
+        .expect("0.");
+    step("SYLVESTER with zeroes on the diagonal, same values as HP50G")
+        .test(CLEAR, "[[0 1][1 0]] DUP SYLCHK SWAP SYLVESTER", ENTER)
+        .want("[[ 1 1 ] [ -¹/₂ ¹/₂ ]]", 1000)
+        .test(BSP)
+        .want("[ ¹/₂ -2 ]", 1000)
+        .test(BSP)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 1][0 1 0][1 0 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 1 2][1 0 3][2 3 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 0][0 0 1][0 1 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 2 0][2 0 0][0 0 0]] SYLCHK", ENTER)
+        .expect("0.");
+    step("SYLVESTER pivot order, same values as HP50G")
+        .test(CLEAR, "[[2 0 0][0 3 0][0 0 4]] SYLVESTER", ENTER)
+        .want("[[ 2 0 0 ] [ 0 3 0 ] [ 0 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ ¹/₂ ¹/₃ 4 ]", 1000)
+        .test(CLEAR, "[[0 1][1 1]] SYLVESTER", ENTER)
+        .want("[[ 1 0 ] [ 1 1 ]]", 1000)
+        .test(BSP)
+        .want("[ -1 1 ]", 1000)
+        .test(CLEAR, "[[0 1 1][1 0 1][1 1 0]] SYLVESTER", ENTER)
+        .want("[[ -2 0 0 ] [ 2 1 1 ] [ 0 -¹/₂ ¹/₂ ]]", 1000)
+        .test(BSP)
+        .want("[ -¹/₂ ¹/₂ -2 ]", 1000);
+    step("SYLVESTER gives the signature of a quadratic form")
+        .test(CLEAR,
+              "[[2 1 0][1 3 1][0 1 4]] SYLVESTER DROP « SIGN » MAP", ENTER)
+        .want("[ 1 1 1 ]", 1000)
+        .test(CLEAR,
+              "[[1 2 3][2 1 4][3 4 1]] SYLVESTER DROP « SIGN » MAP "
+              "[1 1 1] DOT", ENTER)
+        .expect("-1");
+    step("SYLVESTER on complex hermitian and symbolic matrices")
+        .test(CLEAR, "[[2 ⅈ][-ⅈ 2]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 1+ⅈ][1-ⅈ 0]] SYLCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[a b][b d]] SYLVESTER", ENTER)
+        .want("[[ a b ] [ 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[ 'a⁻¹' 'd-b÷a·b' ]", 1000);
+    step("SYLVESTER errors")
+        .test(CLEAR, "[[1 2][3 4]] SYLVESTER", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 ⅈ][ⅈ 2]] SYLVESTER", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "[[1 2 3][4 5 6]] SYLVESTER", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] SYLVESTER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 SYLVESTER", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "'SYLCHK' PURGE", ENTER).noerror();
+
+    step("LDUP returns integer factors for an integer matrix")
+        .test(CLEAR, "[[2 1 1][4 3 3][8 7 9]] LDUP", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 1 1 ] [ 0 2 2 ] [ 0 0 4 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 0 0 ] [ 0 4 0 ] [ 0 0 8 ]]", 1000)
+        .test(BSP)
+        .want("[[ 2 0 0 ] [ 4 2 0 ] [ 8 6 4 ]]", 1000);
+    step("LDUP on a 4x4 integer matrix")
+        .test(CLEAR, "[[3 1 4 1][5 9 2 6][5 3 5 8][9 7 9 3]] FractionFreeLU "
+              "DROP", ENTER)
+        .want("[[ 3 1 4 1 ] [ 0 22 -14 13 ] [ 0 0 -18 122 ] [ 0 0 0 98 ]]",
+              1000)
+        .test(BSP, "[[3 0 0 0][0 66 0 0][0 0 -396 0][0 0 0 -1764]] - NORM",
+              ENTER)
+        .expect("0.")
+        .test(BSP)
+        .want("[[ 3 0 0 0 ] [ 5 22 0 0 ] [ 5 4 -18 0 ] [ 9 12 -10 98 ]]",
+              1000);
+    step("LDUP exchanges rows when the pivot is zero")
+        .test(CLEAR, "[[0 2][3 4]] LDUP", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 4 ] [ 0 6 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 0 ] [ 0 18 ]]", 1000)
+        .test(BSP)
+        .want("[[ 3 0 ] [ 0 6 ]]", 1000);
+    step("Program checking the LDUP result")
+        .test(CLEAR,
+              "« DUP LDUP 5 ROLL * 4 ROLLD SWAP INV SWAP * * - NORM » "
+              "'LDCHK' STO", ENTER).noerror();
+    step("LDUP result gives back the matrix")
+        .test(CLEAR, "[[1 2][3 4]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[0 0 3][0 2 1][5 1 1]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1/2 1][3 4.5]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "[[1 ⅈ][2 3]] LDCHK", ENTER)
+        .expect("0.")
+        .test(CLEAR, "4 HILBERT LDCHK", ENTER)
+        .expect("0.");
+    step("LDUP last pivot is the determinant")
+        .test(CLEAR,
+              "[[4 -2 1 0 3][1 5 -1 2 0][0 3 6 -2 1][2 0 1 7 -3][-1 2 0 4 8]]"
+              " LDUP DROP { 5 5 } GET 11526 -", ENTER)
+        .expect("0");
+    step("LDUP on a 1x1 matrix")
+        .test(CLEAR, "[[5]] LDUP 4 →List", ENTER)
+        .want("{ [[ 5 ]] [[ 5 ]] [[ 5 ]] [[ 1 ]] }", 1000);
+    step("LDUP errors")
+        .test(CLEAR, "[[1 2][2 4]] LDUP", ENTER)
+        .error("Divide by zero")
+        .test(CLEAR, "[[1 2 3][4 5 6]] LDUP", ENTER)
+        .error("Invalid dimension")
+        .test(CLEAR, "[1 2 3] LDUP", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 LDUP", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "'LDCHK' PURGE", ENTER).noerror();
+
+    step("GRAMSCHMIDT with the dot product, same values as HP50G")
+        .test(CLEAR,
+              "[[1 1 0][1 0 1][0 1 1]] « DOT » GRAMSCHMIDT "
+              "[[1 1 0][1 -1 2][-1 1 1]] "
+              "2 √ INV 1 RCI 6 √ INV 2 RCI 3 √ INV 3 RCI - NORM 1E-20 <",
+              ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT gives an orthonormal basis")
+        .test(CLEAR,
+              "[[1 2 3][4 5 6][7 8 10]] « → U V « U V DOT » » Orthonormalize "
+              "DUP TRN * 3 IDN - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "[[3 4][1 0]] « DOT » GRAMSCHMIDT", ENTER)
+        .want("[[ 0.6 0.8 ] [ 0.8 -0.6 ]]", 1000);
+    step("GRAMSCHMIDT with another inner product")
+        .test(CLEAR,
+              "[[1 0][1 1]] « → U V « U [[2 0][0 1]] V * DOT » » GRAMSCHMIDT "
+              "DUP [[2 0][0 1]] * SWAP TRN * 2 IDN - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT with fewer vectors than the dimension")
+        .test(CLEAR,
+              "[[1 1 1 1][1 2 3 4]] « DOT » GRAMSCHMIDT "
+              "DUP TRN * 2 IDN - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("GRAMSCHMIDT errors")
+        .test(CLEAR, "[[1 2][2 4]] « DOT » GRAMSCHMIDT", ENTER)
+        .error("Argument outside domain")
+        .test(CLEAR, "{ [1 2] [3 4] } « DOT » GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] 5 GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] « DROP » GRAMSCHMIDT", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 2][3 4]] « DUP » GRAMSCHMIDT", ENTER)
+        .error("Invalid function")
+        .test(CLEAR, "« DOT » GRAMSCHMIDT", ENTER)
+        .error("Too few arguments");
+
+    step("ISOM on rotations and reflections of the plane, like HP50G")
+        .test(CLEAR, "DEG [[0 -1][1 0]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .expect("90 °")
+        .test(CLEAR, "[[0 1][1 0]] IsometryElements", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ -1 1 ]", 1000);
+    step("ISOM on rotations and reflections of space, like HP50G")
+        .test(CLEAR, "[[0 0 1][1 0 0][0 1 0]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ [ -1 -1 -1 ] -120. ° }", 1000)
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 -1]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ 0 0 -1 ]", 1000);
+    step("ISOM on special cases")
+        .test(CLEAR, "[[1 0 0][0 1 0][0 0 1]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ 0 ° }", 1000)
+        .test(CLEAR, "3 IDN ISOM MKISOM", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 1 ]]", 1000)
+        .test(CLEAR, "[[-1 0 0][0 -1 0][0 0 1]] ISOM", ENTER)
+        .expect("1")
+        .test(BSP)
+        .want("{ [ 0 0 -1 ] 180 ° }", 1000)
+        .test(CLEAR, "[[0 -1 0][1 0 0][0 0 -1]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("{ [ 0 0 -1 ] -90 ° }", 1000);
+    step("ISOM with decimal values")
+        .test(CLEAR, "[[0.6 0.8][0.8 -0.6]] ISOM", ENTER)
+        .expect("-1")
+        .test(BSP)
+        .want("[ -1. 2. ]", 1000)
+        .test(CLEAR, "[[0.6 -0.8][0.8 0.6]] ISOM DROP 4 3 ATAN2 - ABS", ENTER)
+        .expect("0 °");
+    step("ISOM errors")
+        .test(CLEAR, "[[1 2][3 4]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[a b][c d]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[[1 0][0 1][0 0]] ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "4 IDN ISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "5 ISOM", ENTER)
+        .error("Bad argument type");
+
+    step("MKISOM builds rotations and reflections of the plane")
+        .test(CLEAR, "90 1 MKISOM", ENTER)
+        .want("[[ 0 -1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR, "[-1 1] -1 MakeIsometry", ENTER)
+        .want("[[ 0 1 ] [ 1 0 ]]", 1000)
+        .test(CLEAR, "[3 4] -1 MKISOM", ENTER)
+        .want("[[ ⁷/₂₅ -²⁴/₂₅ ] [ -²⁴/₂₅ -⁷/₂₅ ]]", 1000);
+    step("MKISOM builds rotations and reflections of space")
+        .test(CLEAR, "[0 0 -1] -1 MKISOM", ENTER)
+        .want("[[ 1 0 0 ] [ 0 1 0 ] [ 0 0 -1 ]]", 1000)
+        .test(CLEAR, "{ [0 0 1] 90 } 1 MKISOM", ENTER)
+        .want("[[ 0 -1 0 ] [ 1 0 0 ] [ 0 0 1 ]]", 1000)
+        .test(CLEAR, "{ [0 0 1] 90 } -1 MKISOM", ENTER)
+        .want("[[ 0 -1 0 ] [ 1 0 0 ] [ 0 0 -1 ]]", 1000)
+        .test(CLEAR,
+              "{ [-1 -1 -1] -120 } 1 MKISOM "
+              "[[0 0 1][1 0 0][0 1 0]] - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("MKISOM is the reverse of ISOM")
+        .test(CLEAR,
+              "[[0.36 0.48 -0.8][-0.8 0.6 0][0.48 0.64 0.6]] "
+              "DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "{ [1 2 2] 30 } -1 MKISOM DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True")
+        .test(CLEAR,
+              "[1 2 3] -1 MKISOM DUP ISOM MKISOM - NORM 1E-20 <", ENTER)
+        .expect("True");
+    step("MKISOM with a symbolic angle")
+        .test(CLEAR, "'x' 1 MKISOM", ENTER)
+        .want("[[ 'cos x' '-sin x' ] [ 'sin x' 'cos x' ]]", 1000);
+    step("MKISOM errors")
+        .test(CLEAR, "[1 2 3] 1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "90 -1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "{ [1 2] 90 } 1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "[1 2 3 4] -1 MKISOM", ENTER)
+        .error("Bad argument type")
+        .test(CLEAR, "90 2 MKISOM", ENTER)
+        .error("Bad argument value")
+        .test(CLEAR, "1 MKISOM", ENTER)
+        .error("Too few arguments");
+
+    step("MMAP applies a program to the elements of a matrix")
+        .test(CLEAR, "[[1 2][3 4]] « SQ » MMAP", ENTER)
+        .want("[[ 1 4 ] [ 9 16 ]]", 1000)
+        .test(CLEAR, "[1 2 3] « 2 * » MMAP", ENTER)
+        .want("[ 2 4 6 ]", 1000);
 }
 
 

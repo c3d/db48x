@@ -14,6 +14,10 @@ HP48 implementation.
 The following is an extensive list of implemented commands, some with multiple
 spellings.
 
+Some matrix commands in this list are not built into the firmware for
+calculators with 1 MB of flash memory. They are listed at the beginning of the
+section about matrices and vectors.
+
 <!--- DMNONE --->
 * `!` (`fact`, `factorial`, `x!`)
 * `%` (`Percent`)
@@ -69,6 +73,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg` (`Average`, `Mean`, `ΣMean`)
+* `AXL` (`ArrayToFromList`)
 * `Background`
 * `Bar` (`BarPlot`)
 * `Base`
@@ -79,6 +84,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS` (`VectorSpaceBasis`)
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -109,6 +115,7 @@ spellings.
 * `CF` (`ClearFlag`)
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky` (`CholeskyDecomposition`, `CholeskyFactorization`)
 * `Chr` (`Code→Char`, `Code→Text`, `UnicodeToText`)
 * `ChronoTime`
 * `Circle` (`DrawCircle`)
@@ -142,6 +149,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con` (`ConstantArray`)
+* `COND` (`CondNum`, `ConditionNumber`)
 * `conj`
 * `ConLib` (`ConstantsLibrary`, `ConstantsMenu`)
 * `Const` (`LibraryConstant`)
@@ -210,6 +218,7 @@ spellings.
 * `DetailedTypes`
 * `DFC` (`ContinuedFraction`)
 * `DFC2F` (`ContinuedFractionToFraction`)
+* `Diag→` (`FromDiagonal`)
 * `DifferentialSolverMenu`
 * `Disp` (`DrawText`)
 * `DisplayDigits`
@@ -262,6 +271,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV` (`Eigenvectors`)
+* `EGVL` (`Eigenvalues`)
 * `Ellipse` (`DrawEllipse`)
 * `EndSub`
 * `Eng` (`EngineeringDisplay`)
@@ -340,6 +351,7 @@ spellings.
 * `GetI` (`GetIteration`)
 * `GOr` (`GraphicOr`)
 * `Grad` (`Grads`)
+* `GRAMSCHMIDT` (`Orthonormalize`)
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -358,6 +370,7 @@ spellings.
 * `Gray` (`GrayPattern`, `Grey`, `GreyPattern`)
 * `GrobAdd` (`GraphicStack`)
 * `GXor` (`GraphicXor`)
+* `HADAMARD` (`HadamardProduct`)
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -382,6 +395,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT` (`HilbertMatrix`)
 * `Histogram` (`HistogramPlot`)
 * `HMS+` (`HMSAdd`)
 * `HMS-` (`HMSSub`)
@@ -392,12 +406,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV` (`HSVPattern`)
 * `HyperbolicMenu`
+* `IBASIS` (`VectorSpaceIntersection`)
 * `Idn` (`IdentityMatrix`)
 * `IFT` (`IfThen`)
 * `IFTE` (`IfThenElse`)
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE` (`MatrixImage`)
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -417,9 +433,11 @@ spellings.
 * `IOMenu`
 * `IP` (`IntegerPart`, `IntPart`)
 * `Isol` (`Isolate`)
+* `ISOM` (`IsometryElements`)
 * `IsPrime`
 * `JDN` (`JulianDayNumber`)
 * `JDN→` (`DateFromJulianDayNumber`)
+* `KER` (`MatrixKernel`)
 * `KeyCode`
 * `KeyEval`
 * `Keys` (`KeyMap`)
@@ -433,6 +451,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→` (`FromLCD`, `Screen→`)
 * `LCM` (`LeastCommonMultiple`)
+* `LDUP` (`FractionFreeLU`)
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -464,12 +483,15 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase` (`LowerCaseCommands`)
 * `LowerCaseNames` (`LowerCaseSymbols`)
+* `LQ` (`LQDecomposition`, `LQFactorization`)
 * `LR` (`LinearRegression`)
+* `LSQ` (`LeastSquares`)
 * `LU` (`LUDecomposition`, `LUFactorization`)
+* `MAD` (`MatrixAdjointDeterminant`)
 * `MainMenu`
 * `mant` (`Mantissa`)
 * `MantissaSpacing`
-* `Map`
+* `Map` (`MMAP`)
 * `MatchUp` (`↑Match`)
 * `MathMenu`
 * `MathModesMenu`
@@ -498,6 +520,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ` (`MinData`, `ΣMin`)
 * `MixedFractions`
+* `MKISOM` (`MakeIsometry`)
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -597,6 +620,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax` (`PlotMax`)
 * `PMin` (`PlotMin`)
+* `PMINI` (`MinimalPolynomial`)
 * `Polar` (`PolarPlot`)
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -628,6 +652,7 @@ spellings.
 * `P→R` (`PolarToReal`, `Polarℂ→ℝ`)
 * `QSort` (`QuickSort`)
 * `QuickUnique`
+* `QRFactorization` (`QRDecomposition`)
 * `Quote`
 * `Rad` (`Radians`)
 * `rand` (`RandomNumber`)
@@ -636,8 +661,11 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→` (`FromRange`, `RangeToReal`)
+* `RANK` (`MatrixRank`)
 * `RanM` (`RandomArray`, `RandomMatrix`)
 * `RcEq` (`RecallEquation`)
+* `RCI` (`RowMultiply`)
+* `RCIJ` (`RowMultiplyAdd`)
 * `Rcl` (`Recall`)
 * `Rcl*` (`Rcl×`, `Recall*`, `RecallMul`, `Recall×`)
 * `Rcl+` (`Recall+`, `RecallAdd`)
@@ -648,6 +676,7 @@ spellings.
 * `RclMenu` (`RecallMenu`)
 * `RclΣ` (`RecallData`, `RecallΣ`)
 * `rcws` (`RecallWordSize`)
+* `RDM` (`Redimension`)
 * `rdz` (`RandomSeed`)
 * `re`
 * `RealMenu`
@@ -694,6 +723,7 @@ spellings.
 * `RREF` (`RowReducedEchelonForm`)
 * `RREFMOD` (`RowReducedEchelonFormModulo`)
 * `RREFP` (`RowReducedEchelonFormPivots`, `RREFPivots`)
+* `RSD` (`Residual`)
 * `RSwp` (`RowSwap`)
 * `Run`
 * `RunningIconForeground`
@@ -713,6 +743,7 @@ spellings.
 * `ScaleH` (`PlotScaleX`, `ScaleX`, `XScale`)
 * `ScaleW` (`PlotScaleY`, `ScaleY`, `YScale`)
 * `Scatter` (`ScatterPlot`)
+* `Schur` (`SchurDecomposition`)
 * `Sci` (`ScientificDisplay`)
 * `ScreenCapture`
 * `SDev` (`StandardDeviation`)
@@ -769,6 +800,7 @@ spellings.
 * `SLC` (`ShiftLeftCount`)
 * `Slope`
 * `SmallFractions`
+* `SNRM` (`SpectralNorm`)
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -780,6 +812,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR` (`ShiftRight`)
+* `SRAD` (`SpecRad`, `SpectralRadius`)
 * `SRB` (`ShiftRightByte`)
 * `SRC` (`ShiftRightCount`)
 * `sst` (`SingleStep`)
@@ -819,7 +852,10 @@ spellings.
 * `stws` (`WordSize`)
 * `Sub` (`Extract`)
 * `Subst` (`Substitute`)
+* `SVD` (`SingularValueDecomposition`)
+* `SVL` (`SingularValues`)
 * `Swap`
+* `SYLVESTER` (`SylvesterDiagonalization`)
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -876,6 +912,7 @@ spellings.
 * `Tot` (`DataTotal`, `ΣTotal`)
 * `ToTag` (`→Tag`)
 * `ToUnit` (`→Unit`)
+* `TRACE` (`MatrixTrace`)
 * `TrailingDecimal`
 * `Tran` (`Transpose`)
 * `TrigIdentitiesMenu`
@@ -948,6 +985,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal` (`UnitValue`)
+* `VANDERMONDE` (`VandermondeMatrix`)
 * `Var` (`Variance`)
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -1003,6 +1041,7 @@ spellings.
 * `→Cartesian` (`ToRectangular`, `→Rectangular`)
 * `→Col` (`MatrixToColumns`, `→Columns`)
 * `→Deg` (`ToDegrees`, `→Degrees`)
+* `→Diag` (`ToDiagonal`)
 * `→Num` (`ToDecimal`, `→Decimal`, `→Number`)
 * `→Poly` (`ToPolynomial`, `→Polynomial`)
 * `→Prg` (`ToProgram`, `→Program`)
@@ -1093,6 +1132,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg`
+* `AXL`
 * `Background`
 * `Bar`
 * `Base`
@@ -1103,6 +1143,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS`
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -1133,6 +1174,7 @@ spellings.
 * `CF`
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky`
 * `Chr`
 * `ChronoTime`
 * `Circle`
@@ -1166,6 +1208,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con`
+* `COND`
 * `conj`
 * `ConLib`
 * `Const`
@@ -1234,6 +1277,7 @@ spellings.
 * `DetailedTypes`
 * `DFC`
 * `DFC2F`
+* `Diag→`
 * `DifferentialSolverMenu`
 * `Disp`
 * `DisplayDigits`
@@ -1286,6 +1330,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV`
+* `EGVL`
 * `Ellipse`
 * `EndSub`
 * `Eng`
@@ -1364,6 +1410,7 @@ spellings.
 * `GetI`
 * `GOr`
 * `Grad`
+* `GRAMSCHMIDT`
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -1382,6 +1429,7 @@ spellings.
 * `Gray`
 * `GrobAdd`
 * `GXor`
+* `HADAMARD`
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -1406,6 +1454,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT`
 * `Histogram`
 * `HMS+`
 * `HMS-`
@@ -1416,12 +1465,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV`
 * `HyperbolicMenu`
+* `IBASIS`
 * `Idn`
 * `IFT`
 * `IFTE`
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE`
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -1441,9 +1492,11 @@ spellings.
 * `IOMenu`
 * `IP`
 * `Isol`
+* `ISOM`
 * `IsPrime`
 * `JDN`
 * `JDN→`
+* `KER`
 * `KeyCode`
 * `KeyEval`
 * `Keys`
@@ -1457,6 +1510,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→`
 * `LCM`
+* `LDUP`
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -1488,8 +1542,11 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase`
 * `LowerCaseNames`
+* `LQ`
 * `LR`
+* `LSQ`
 * `LU`
+* `MAD`
 * `MainMenu`
 * `mant`
 * `MantissaSpacing`
@@ -1522,6 +1579,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ`
 * `MixedFractions`
+* `MKISOM`
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -1621,6 +1679,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax`
 * `PMin`
+* `PMINI`
 * `Polar`
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -1652,6 +1711,7 @@ spellings.
 * `P→R`
 * `QSort`
 * `QuickUnique`
+* `QRFactorization`
 * `Quote`
 * `Rad`
 * `rand`
@@ -1660,8 +1720,11 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→`
+* `RANK`
 * `RanM`
 * `RcEq`
+* `RCI`
+* `RCIJ`
 * `Rcl`
 * `Rcl*`
 * `Rcl+`
@@ -1672,6 +1735,7 @@ spellings.
 * `RclMenu`
 * `RclΣ`
 * `rcws`
+* `RDM`
 * `rdz`
 * `re`
 * `RealMenu`
@@ -1718,6 +1782,7 @@ spellings.
 * `RREF`
 * `RREFMOD`
 * `RREFP`
+* `RSD`
 * `RSwp`
 * `Run`
 * `RunningIconForeground`
@@ -1737,6 +1802,7 @@ spellings.
 * `ScaleH`
 * `ScaleW`
 * `Scatter`
+* `Schur`
 * `Sci`
 * `ScreenCapture`
 * `SDev`
@@ -1793,6 +1859,7 @@ spellings.
 * `SLC`
 * `Slope`
 * `SmallFractions`
+* `SNRM`
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -1804,6 +1871,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR`
+* `SRAD`
 * `SRB`
 * `SRC`
 * `sst`
@@ -1843,7 +1911,10 @@ spellings.
 * `stws`
 * `Sub`
 * `Subst`
+* `SVD`
+* `SVL`
 * `Swap`
+* `SYLVESTER`
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -1900,6 +1971,7 @@ spellings.
 * `Tot`
 * `ToTag`
 * `ToUnit`
+* `TRACE`
 * `TrailingDecimal`
 * `Tran`
 * `TrigIdentitiesMenu`
@@ -1972,6 +2044,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal`
+* `VANDERMONDE`
 * `Var`
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -2027,6 +2100,7 @@ spellings.
 * `→Cartesian`
 * `→Col`
 * `→Deg`
+* `→Diag`
 * `→Num`
 * `→Poly`
 * `→Prg`
@@ -2117,6 +2191,7 @@ spellings.
 * `AutoScaleStack`
 * `AutoSimplify`
 * `Avg`
+* `AXL`
 * `Background`
 * `Bar`
 * `Base`
@@ -2127,6 +2202,7 @@ spellings.
 * `BasedTicks`
 * `BasedUnderscore`
 * `BasesMenu`
+* `BASIS`
 * `BatteryBackground`
 * `BatteryForeground`
 * `BatteryLevelForeground`
@@ -2157,6 +2233,7 @@ spellings.
 * `CF`
 * `CharactersMenu`
 * `ChargingForeground`
+* `Cholesky`
 * `Chr`
 * `ChronoTime`
 * `Circle`
@@ -2190,6 +2267,7 @@ spellings.
 * `ComplexMenu`
 * `ComplexResults`
 * `Con`
+* `COND`
 * `conj`
 * `ConLib`
 * `Const`
@@ -2258,6 +2336,7 @@ spellings.
 * `DetailedTypes`
 * `DFC`
 * `DFC2F`
+* `Diag→`
 * `DifferentialSolverMenu`
 * `Disp`
 * `DisplayDigits`
@@ -2310,6 +2389,8 @@ spellings.
 * `EditorWordLeft`
 * `EditorWordRight`
 * `EditorWrapColumn`
+* `EGV`
+* `EGVL`
 * `Ellipse`
 * `EndSub`
 * `Eng`
@@ -2388,6 +2469,7 @@ spellings.
 * `GetI`
 * `GOr`
 * `Grad`
+* `GRAMSCHMIDT`
 * `GraphicAppend`
 * `GraphicExponent`
 * `GraphicIntegral`
@@ -2406,6 +2488,7 @@ spellings.
 * `Gray`
 * `GrobAdd`
 * `GXor`
+* `HADAMARD`
 * `HalfBatteryForeground`
 * `Halt`
 * `HaltedIconForeground`
@@ -2430,6 +2513,7 @@ spellings.
 * `HideSeconds`
 * `HideTime`
 * `HideVoltage`
+* `HILBERT`
 * `Histogram`
 * `HMS+`
 * `HMS-`
@@ -2440,12 +2524,14 @@ spellings.
 * `HorizontalVectors`
 * `HSV`
 * `HyperbolicMenu`
+* `IBASIS`
 * `Idn`
 * `IFT`
 * `IFTE`
 * `IgnorePrecisionLoss`
 * `IgnoreSymbolCase`
 * `im`
+* `IMAGE`
 * `ImplicitWildcards`
 * `implies`
 * `ImproperFractions`
@@ -2465,9 +2551,11 @@ spellings.
 * `IOMenu`
 * `IP`
 * `Isol`
+* `ISOM`
 * `IsPrime`
 * `JDN`
 * `JDN→`
+* `KER`
 * `KeyCode`
 * `KeyEval`
 * `Keys`
@@ -2481,6 +2569,7 @@ spellings.
 * `LazyEvaluation`
 * `LCD→`
 * `LCM`
+* `LDUP`
 * `LeadingZero`
 * `LeftShiftBackground`
 * `LeftShiftForeground`
@@ -2512,8 +2601,11 @@ spellings.
 * `LowerAlphaForeground`
 * `LowerCase`
 * `LowerCaseNames`
+* `LQ`
 * `LR`
+* `LSQ`
 * `LU`
+* `MAD`
 * `MainMenu`
 * `mant`
 * `MantissaSpacing`
@@ -2546,6 +2638,7 @@ spellings.
 * `MinimumSignificantDigits`
 * `MinΣ`
 * `MixedFractions`
+* `MKISOM`
 * `mod`
 * `ModernBasedNumbers`
 * `Modes`
@@ -2645,6 +2738,7 @@ spellings.
 * `PlotRefreshRate`
 * `PMax`
 * `PMin`
+* `PMINI`
 * `Polar`
 * `PolynomialsMenu`
 * `PolynomialSolverMenu`
@@ -2676,6 +2770,7 @@ spellings.
 * `P→R`
 * `QSort`
 * `QuickUnique`
+* `QRFactorization`
 * `Quote`
 * `Rad`
 * `rand`
@@ -2684,8 +2779,11 @@ spellings.
 * `RandomGeneratorOrder`
 * `RangeMenu`
 * `Range→`
+* `RANK`
 * `RanM`
 * `RcEq`
+* `RCI`
+* `RCIJ`
 * `Rcl`
 * `Rcl*`
 * `Rcl+`
@@ -2696,6 +2794,7 @@ spellings.
 * `RclMenu`
 * `RclΣ`
 * `rcws`
+* `RDM`
 * `rdz`
 * `re`
 * `RealMenu`
@@ -2742,6 +2841,7 @@ spellings.
 * `RREF`
 * `RREFMOD`
 * `RREFP`
+* `RSD`
 * `RSwp`
 * `Run`
 * `RunningIconForeground`
@@ -2761,6 +2861,7 @@ spellings.
 * `ScaleH`
 * `ScaleW`
 * `Scatter`
+* `Schur`
 * `Sci`
 * `ScreenCapture`
 * `SDev`
@@ -2817,6 +2918,7 @@ spellings.
 * `SLC`
 * `Slope`
 * `SmallFractions`
+* `SNRM`
 * `SoftwareDisplayRefresh`
 * `SolverImprecision`
 * `SolverIterations`
@@ -2828,6 +2930,7 @@ spellings.
 * `SquareMenuForeground`
 * `SquareMenus`
 * `SR`
+* `SRAD`
 * `SRB`
 * `SRC`
 * `sst`
@@ -2867,7 +2970,10 @@ spellings.
 * `stws`
 * `Sub`
 * `Subst`
+* `SVD`
+* `SVL`
 * `Swap`
+* `SYLVESTER`
 * `SymbolicConstants`
 * `SymbolicIntegration`
 * `SymbolicMenu`
@@ -2924,6 +3030,7 @@ spellings.
 * `Tot`
 * `ToTag`
 * `ToUnit`
+* `TRACE`
 * `TrailingDecimal`
 * `Tran`
 * `TrigIdentitiesMenu`
@@ -2996,6 +3103,7 @@ spellings.
 * `UserModeOff`
 * `UserModeOnce`
 * `UVal`
+* `VANDERMONDE`
 * `Var`
 * `VariablesMenu`
 * `VariableWidthDigits`
@@ -3051,6 +3159,7 @@ spellings.
 * `→Cartesian`
 * `→Col`
 * `→Deg`
+* `→Diag`
 * `→Num`
 * `→Poly`
 * `→Prg`
@@ -3111,23 +3220,19 @@ implemented by the time the project reaches version 1.0.
 * `ATICK`
 * `AUGMENT`
 * `AUTO`
-* `AXL`
 * `AXM`
 * `AXQ`
-* `BASIS`
 * `BOX`
 * `C2P`
 * `CASCFG`
 * `CASCMD`
 * `CHINREM`
-* `CHOLESKY`
 * `CHOOSE`
 * `CIRC`
 * `CLUSR`
 * `CLVAR`
 * `CMPLX`
 * `COLCT`
-* `COND`
 * `CONIC`
 * `CURL`
 * `CYCLOTOMIC`
@@ -3141,8 +3246,6 @@ implemented by the time the project reaches version 1.0.
 * `DERIV`
 * `DERVX`
 * `DESOLVE`
-* `DIAG→`
-* `→DIAG`
 * `DIAGMAP`
 * `DIFF`
 * `DIFFEQ`
@@ -3158,8 +3261,6 @@ implemented by the time the project reaches version 1.0.
 * `DROITE`
 * `EDITB`
 * `EGCD`
-* `EGV`
-* `EGVL`
 * `EPSX0`
 * `EQW`
 * `EQ→`
@@ -3193,28 +3294,23 @@ implemented by the time the project reaches version 1.0.
 * `GBASIS`
 * `GCDMOD`
 * `GRAD`
-* `GRAMSCHMIDT`
 * `GRAPH`
 * `GREDUCE`
 * `GRIDMAP`
 * `*H`
-* `HADAMARD`
 * `HALFTAN`
 * `HEADER→`
 * `→HEADER`
 * `HERMITE`
 * `HESS`
-* `HILBERT`
 * `HORNER`
 * `IABCUV`
-* `IBASIS`
 * `IBERNOULLI`
 * `IBP`
 * `ICHINREM`
 * `IEGCD`
 * `IFFT`
 * `ILAP`
-* `IMAGE`
 * `INFORM`
 * `INT`
 * `INTEGER`
@@ -3222,10 +3318,8 @@ implemented by the time the project reaches version 1.0.
 * `INVMOD`
 * `IQUOT`
 * `IREMAINDER`
-* `ISOM`
 * `I→R`
 * `JORDAN`
-* `KER`
 * `KEY`
 * `LABEL`
 * `LAGRANGE`
@@ -3243,10 +3337,7 @@ implemented by the time the project reaches version 1.0.
 * `LINSOLVE`
 * `LNCOLLECT`
 * `LOCAL`
-* `LQ`
-* `LSQ`
 * `LVAR`
-* `MAD`
 * `MAIN`
 * `MATHS`
 * `MATR`
@@ -3258,7 +3349,6 @@ implemented by the time the project reaches version 1.0.
 * `MINIT`
 * `MINR`
 * `MITM`
-* `MKISOM`
 * `MODSTO`
 * `MODULAR`
 * `MOLWT`
@@ -3280,7 +3370,6 @@ implemented by the time the project reaches version 1.0.
 * `PICTURE`
 * `PLOT`
 * `PLOTADD`
-* `PMINI`
 * `POLYNOMIAL`
 * `POP`
 * `POS`
@@ -3299,16 +3388,11 @@ implemented by the time the project reaches version 1.0.
 * `PVIEW`
 * `PX→C`
 * `qr`
-* `QR`
 * `QUAD`
 * `QUOT`
 * `QXA`
-* `RANK`
 * `RATIO`
-* `RCI`
-* `RCIJ`
 * `RCLALARM`
-* `RDM`
 * `REMAINDER`
 * `RENAME`
 * `REORDER`
@@ -3320,10 +3404,8 @@ implemented by the time the project reaches version 1.0.
 * `RRK`
 * `RRKSTEP`
 * `RSBERR`
-* `RSD`
 * `RULES`
 * `SCATRPLOT`
-* `SCHUR`
 * `SCLΣ`
 * `SCONJ`
 * `SCROLL`
@@ -3339,21 +3421,16 @@ implemented by the time the project reaches version 1.0.
 * `SINV`
 * `SLOPEFIELD`
 * `SNEG`
-* `SNRM`
 * `SOLVE`
 * `SOLVEQN`
 * `SOLVER`
 * `SOLVEVX`
 * `SPHERE`
-* `SRAD`
 * `SREPL`
 * `STOALARM`
 * `STURM`
 * `STURMAB`
 * `SUBTMOD`
-* `SVD`
-* `SVL`
-* `SYLVESTER`
 * `SYST2MAT`
 * `TABVAL`
 * `TABVAR`
@@ -3371,7 +3448,6 @@ implemented by the time the project reaches version 1.0.
 * `TINC`
 * `TLIN`
 * `TLINE`
-* `TRACE`
 * `TRIG`
 * `TRIGCOS`
 * `TRIGO`
@@ -3382,7 +3458,6 @@ implemented by the time the project reaches version 1.0.
 * `UNASSIGN`
 * `UNASSUME`
 * `UNBIND`
-* `VANDERMONDE`
 * `VER`
 * `VISIT`
 * `VISITB`
