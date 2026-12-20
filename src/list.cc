@@ -2854,13 +2854,26 @@ static list_p extract_sublist(list_r data, uint level, uint depth,
 //   Extract a rectangular sublist
 // ----------------------------------------------------------------------------
 {
-    object::id ty = data->type();
+    object::id ty    = data->type();
+    size_t     first = fidx[level];
+    size_t     last  = lidx[level];
+    size_t     offs  = 0;
     scribble   scr;
-    for (size_t i = fidx[level]; i <= lidx[level]; i++)
+
+    // Walk the list once. Looking up each item by its index walks the list
+    // from its start every time, which takes a time growing as the square
+    // of the number of items. The list may move while items are appended:
+    // the position in it is kept as an offset.
+    for (size_t i = 0; i <= last; i++)
     {
-        object_p item = data->at(i);
-        if (!item)
+        size_t   size = 0;
+        object_p base = data->objects(&size);
+        if (offs >= size)
             break;
+        object_p item = object_p(byte_p(base) + offs);
+        offs += item->size();
+        if (i < first)
+            continue;
         if (level + 1 < depth)
         {
             if (list_g sublist = item->as_array_or_list())
