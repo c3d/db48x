@@ -12581,6 +12581,15 @@ void tests::online_help()
         .test(ENTER)
         .expect("3 000 km");
 
+    step("Next example with F5, even below the screen")
+        .test(CLEAR, "\"ExmnF2D\" HELP", ENTER, F5, F5, ENTER)
+        .editor("'x3*(x1-1)^2+x2' 1±0.5 0.5±0.5 1±1 ⓁExmnF2D")
+        .test(CLEAR, EXIT);
+    step("Previous example with F4")
+        .test(CLEAR, "\"ExmnF2D\" HELP", ENTER, F5, F5, F5, F4, F4, ENTER)
+        .editor("'(x1-1)^2+(x2-2)^2' 2±1 1±1 ⓁExmnF2D")
+        .test(CLEAR, EXIT);
+
     if (0)
         step("Deactivating flight recorder")
             .test(CLEAR, "\"help=0\" FlightRecorderConfigure", ENTER);

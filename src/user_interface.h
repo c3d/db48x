@@ -178,6 +178,7 @@ struct user_interface
     uint        alpha_plane()       { return alpha ? (lowercase ? 2 : 1) : 0; }
     void        clear_shift()       { xshift = shift = false; }
     void        clear_help();
+    bool        help_link(bool forward);
     void        clear_menu();
     object_p    object_for_key(int key);
     object_p    object_for_key(object_p pos);
@@ -333,6 +334,8 @@ protected:
     uint     skipTopicSync;     // Skip topic=highlight sync for N redraws
     uint     helpUpTarget;      // Help position to place after an up scroll
     int      helpUpOffset;      // Where it goes, in pixels below the top
+    uint     helpTop;           // Position of the first text shown
+    uint     helpEnd;           // Position after the last text shown
     bool     force        : 1;  // Force a redraw of everything
     bool     dirtyMenu    : 1;  // Menu label needs redraw
     bool     dirtyStack   : 1;  // Need to redraw the stack

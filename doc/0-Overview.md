@@ -806,6 +806,8 @@ To navigate the help on the calculator, use the following keys:
 * The _F4_ and _F5_ keys (labels `Link▲` and `Link▼`) select the previous and
   next link respectively. The keys _÷_ and _9_ also select the previous
   link, while the keys _×_ and _3_ can also be used to select the next link.
+  These keys also stop at each example, and scroll the text if necessary. The
+  _ENTER_ key then copies the example to the command line.
 
 * The _F6_ key corresponds to the `←Menu` label, and returns one step back in
   the help history. The _←_ key achieves the same effect.
