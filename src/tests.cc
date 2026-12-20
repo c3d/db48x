@@ -194,6 +194,7 @@ TESTS(library,          "Library entries");
 TESTS(examples,         "On-line help examples");
 TESTS(xq,               "Exact quotient (XQ command)");
 TESTS(autoconst,        "Automated constant and library parsing");
+TESTS(sysmenu,          "System menu (simulated DMCP)");
 
 EXTRA(plotfns,          "Plot all functions");
 EXTRA(sysflags,         "Enable/disable every RPL flag");
@@ -329,6 +330,7 @@ int tests::run(uint onlyCurrent)
         financial_functions();
         library();
         automated_constant_and_library_parsing();
+        system_menu();
         check_help_examples();
         regression_checks();
         demo_ui();
@@ -16202,6 +16204,30 @@ void tests::automated_constant_and_library_parsing()
         .expect("'Dedicace'")
         .test(CLEAR, "{ ExplicitConstants ExplicitXLibs } PURGE", ENTER)
         .noerror();
+}
+
+
+void tests::system_menu()
+// ----------------------------------------------------------------------------
+//   Tests for the system menu as emulated by the simulator DMCP
+// ----------------------------------------------------------------------------
+{
+    BEGIN(sysmenu);
+
+    step("Start with beep on and silent beep off")
+        .test(CLEAR, "BeepOn SilentBeepOff", ENTER).noerror()
+        .test(CLEAR, "-56 FS?", ENTER).expect("False");
+
+    step("Beep Mute in Settings mutes the beep")
+        .test(CLEAR, LSHIFT, KEY0, KEY1, KEY3, EXIT, EXIT)
+        .test(CLEAR, "-56 FS?", ENTER).expect("True");
+
+    step("Beep Mute again restores the beep")
+        .test(CLEAR, LSHIFT, KEY0, KEY1, KEY3, EXIT, EXIT)
+        .test(CLEAR, "-56 FS?", ENTER).expect("False");
+
+    step("Restore default beep settings")
+        .test(CLEAR, "{ BeepOff SilentBeepOn } Purge", ENTER).noerror();
 }
 
 
