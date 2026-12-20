@@ -8090,6 +8090,12 @@ void tests::list_functions()
         .test(CLEAR, "{ A B C D E } { 1 6 3 } { 2 4 }",
               ID_ListMenu, ID_Extract)
         .error("Invalid dimension");
+    step("Extract the end of a long list")
+        .test(CLEAR,
+              "« 1 2000 FOR idx idx NEXT 2000 →List » EVAL 1501 2000 SUB "
+              "DUP SIZE SWAP DUP 1 GET 1000 - SWAP 500 GET 1500 - 3 →List",
+              ENTER)
+        .expect("{ 500 501 500 }");
 
     step("Extract array with integer range")
         .test(CLEAR, "[ A B C D E ] 2 4", ID_ListMenu, ID_Extract)
