@@ -649,10 +649,12 @@ through a Gaussian copula, as in the NIST Uncertainty Machine. An input given
 by a program draws by itself and cannot be correlated. A matrix that is not
 symmetric, or that no set of quantities could have, is refused.
 
-The results are the number of draws used, tagged N; the 95 % coverage interval
-(normal approximation, mean ± 1.96 σ), tagged 95%; and on the first level the
-mean and the standard deviation of the draws, as Y±σu. The mean and variance
-are computed by Welford's online algorithm, which uses O(1) memory.
+The results are the number of draws used, tagged N; the 95 % coverage interval,
+which leaves 2.5 % of the draws on each side, tagged 95%; and on the first
+level the mean and the standard deviation of the draws, as Y±σu. The mean and
+variance are computed by Welford's online algorithm. For the interval, only the
+smallest and the largest draws are kept, about 5 % of them: the interval is the
+one that sorting all the draws would give, without keeping them all in memory.
 
 With M = 0, MCPropagate stops by itself when the mean and the uncertainty are
 stable to two significant digits of the uncertainty, after 20 000 draws, or
@@ -730,6 +732,15 @@ is far from symmetric:
 12345 RDZ
 'x^2' { x } { 0±σ1 } 2000 ⓁMCPropagate
 @ Expecting 0.97201 48896 25±σ1.40367 28151 1
+```
+
+The interval, on the second level, starts near zero, where a Gaussian interval
+would go down to -1.8, although a square is never negative:
+
+```rpl
+12345 RDZ
+'x^2' { x } { 0±σ1 } 2000 ⓁMCPropagate DROP
+@ Expecting 95%:8.93884 39790 3⁳⁻⁴…4.82471 81148
 ```
 
 **6)** Any distribution, through its draw program: here a lognormal
@@ -1640,6 +1651,16 @@ the method itself.
 'a+b+c+d' { a b c d }
 { 0±1.73205080757 0±1.73205080757 0±1.73205080757 0±17.3205080757 } ⓁMCPropagate
 @ Expecting 0.15361 87355 27±σ10.24279 74855
+```
+
+**6)** The interval itself is on the second level. With 10 000 draws:
+
+```rpl
+1 RDZ
+'a+b+c+d' { a b c d }
+{ 0±1.73205080757 0±1.73205080757 0±1.73205080757 0±17.3205080757 }
+10000 ⓁMCPropagate DROP
+@ Expecting 95%:-17.13735 95876…17.10161 8494
 ```
 
 ## S1Mass
