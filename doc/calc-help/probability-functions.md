@@ -200,19 +200,28 @@ above the plot. The global variable ExtendedTrials asks for more:
 
 * 1, the 300 draws whatever the time;
 * 2, 3 000 draws whatever the time, in up to 50 classes;
-* 3, 30 000 draws whatever the time, in up to 100 classes.
+* 3, 30 000 draws whatever the time, in up to 100 classes;
+* 4, 100 000 draws, 5, 300 000 draws and 6, 1 000 000 draws, in up to 100
+  classes too.
+
+The draws stay in ΣData, which takes about 15 bytes for each of them: 15 MB
+for one million draws. The levels 4 to 6 are therefore for a computer or a
+phone, with enough memory and with several instances, as described below.
+Where the memory is too small, the program stops on an Out of memory error.
+On a laptop, with 24 instances, these three levels take about 9 s, 23 s and
+80 s for a normal law.
 
 Purge ExtendedTrials to come back to the time limit. While the values are
-drawn, the screen shows the number of draws done, every tenth of them, and
-below it the law and its parameters. In the simulator or on a phone, all the
-laws draw their 300 values in a few seconds.
+drawn, the screen shows the number of draws done, every tenth of them or
+sooner, and below it the law and its parameters. In the simulator or on a
+phone, all the laws draw their 300 values in a few seconds.
 
 The global variable MCInstances, an integer from 2 to 256, shares the draws
 between that many instances run by ParallelEval, as it does for MCPropagate.
 Each instance makes its share of the draws with its own random stream, and
 the main program puts them into ΣData. From 3 000 draws, the instances are
-run for a tenth of the draws at a time, so that the number shown moves. This
-is worth it for 3 000 or 30 000
+run for a tenth of the draws at a time, and for 10 000 draws at most, so that
+the number shown moves. This is worth it from 3 000
 draws, or for a law that draws slowly, on a machine where the instances run
 together: the simulator or a phone. The instances take a moment to start, so
 that 300 draws of a fast law gain little; on a calculator, where the
