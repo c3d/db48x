@@ -7,9 +7,10 @@
 @@ in gray (HistogramPlot), and the density of the law over it, scaled
 @@ to the counts, in black. The global variable ExtendedTrials asks for
 @@ more: 1 for the 300 draws whatever the time, 2 for 3 000 draws, 3 for
-@@ 30 000. The plot stops three interquartile ranges beyond the
-@@ quartiles of the law: the draws beyond, frequent when the tail is
-@@ heavy, are counted in the title. Press again for a new law: the
+@@ 30 000, 4 for 100 000, 5 for 300 000 and 6 for 1 000 000, which need
+@@ memory for all the draws. The plot stops three interquartile ranges
+@@ beyond the quartiles of the law: the draws beyond, frequent when the
+@@ tail is heavy, are counted in the title. Press again for a new law: the
 @@ tagged result left on the stack is not taken as an argument
 @@ (DeleteTag to replay it). The draws stay in ΣData. With the global
 @@ variable MCInstances, an integer K from 2 to 256, the draws are shared
@@ -45,13 +46,17 @@
     Dup Size RAND * IP R→I 1 + Get { } 0
   End
   @ ExtendedTrials: 0 or absent, 300 draws within about 30 s; 1, 300 draws
-  @ whatever the time; 2, 3 000 draws; 3, 30 000 draws
+  @ whatever the time; 2, 3 000 draws; 3, 30 000 draws; 4, 100 000 draws;
+  @ 5, 300 000 draws; 6, 1 000 000 draws
   IfErr 'ExtendedTrials' Rcl Then Drop 0 End
   300
   → dhhn dhhq dhhseed dhhext dhhcount
   «
     If dhhext 2 ≥ Then 3000 'dhhcount' Sto End
     If dhhext 3 ≥ Then 30000 'dhhcount' Sto End
+    If dhhext 4 ≥ Then 100000 'dhhcount' Sto End
+    If dhhext 5 ≥ Then 300000 'dhhcount' Sto End
+    If dhhext 6 ≥ Then 1000000 'dhhcount' Sto End
     @ The parameters, at random when not given
     dhhq
     If dhhq Size 0 == Then
@@ -134,12 +139,14 @@
           @ 30 at least: some laws draw slowly on a calculator
           If dhhnin 1 > Then
             @ Several instances: all the draws at once below 1 000 draws, a
-            @ tenth of them at a time above, so that the count shown moves.
+            @ tenth of them at a time above, so that the count shown moves,
+            @ and no more than 10 000 at a time: putting a longer batch
+            @ into ΣData takes a time growing as the square of its size.
             @ An instance cannot store anything: it returns
             @ { { draws } beyond }, and its draws are put into ΣData here.
             Do
               dhhcount dhhk -
-              dhhcount If dhhcount 1000 ≥ Then 10 / End
+              dhhcount If dhhcount 1000 ≥ Then 10 / 10000 Min End
               Min dhhnin / IP
               30 dhhnin / Ceil
               → dhhnb dhhmin
@@ -163,6 +170,9 @@
               »
               → dhhres
               «
+                @ Each Σ+ moves what lies above ΣData in memory: discard
+                @ the temporaries first, or the time grows with the memory
+                GarbageCollect Drop
                 1 dhhnin For dhhi
                   dhhres dhhi Get
                   Dup 2 Get dhhout + 'dhhout' Sto
@@ -191,6 +201,9 @@
               If Dup dhhflo < Over dhhfhi > Or Then dhhout 1 + 'dhhout' Sto End
               Σ+
               dhhk 1 + 'dhhk' Sto
+              @ Each Σ+ moves the temporaries left above ΣData: discard them
+              @ every 1 000 draws
+              If dhhk 1000 Mod 0 == Then GarbageCollect Drop End
               If dhhk dhhcount 10 / Mod 0 == Then
                 "DemoHisto: " dhhk →Text + " / " + dhhcount →Text + " draws" + 1 Disp
               End
