@@ -62,6 +62,38 @@ HELP_BODY(integer)
 }
 
 
+static bool binds_to_denominator(byte_p s, byte_p last)
+// ----------------------------------------------------------------------------
+//   Check if what follows an integer in an expression binds before a division
+// ----------------------------------------------------------------------------
+{
+    // The integer may only be the beginning of a decimal number
+    if (s < last)
+    {
+        unicode cp = utf8_codepoint(s);
+        if (cp == '.' || cp == Settings.ExponentSeparator())
+            return true;
+    }
+
+    s += utf8_skip_whitespace(s, last - s);
+    if (s >= last)
+        return false;
+    unicode cp = utf8_codepoint(s);
+    switch (cp)
+    {
+    case '^':
+    case U'↑':
+    case U'²':
+    case U'³':
+    case U'⁻':
+    case '!':
+        return true;
+    default:
+        return false;
+    }
+}
+
+
 PARSE_BODY(integer)
 // ----------------------------------------------------------------------------
 //    Try to parse this as an integer
@@ -546,6 +578,15 @@ PARSE_BODY(integer)
                     s = gs;
                 }
             }
+        }
+
+        // In an expression, `3/2^2` is `3/(2^2)`, and `1/0.5` is not `1/0`
+        if (is_fraction && p.precedence &&
+            binds_to_denominator(s, byte_p(p.source + p.length)))
+        {
+            number = numerator;
+            s = +p.source + is_fraction;
+            break;
         }
 
         // Check if we parse a fraction
