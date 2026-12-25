@@ -255,133 +255,130 @@
                           nu 0.8 / wd /
                           → px
                           «
-                            @ Values of F at the nodes of a grid of 6×6 pixels,
-                            @ scaled to 0…1 between the minimum and the maximum,
-                            @ or -1 outside the box
-                            { }
-                            0 21 For cy
-                              { }
-                              0 wd 6 / IP For ccx
-                                ccx 6 * wd 2 / - px *
-                                91 cy 6 * 28 + - px *
-                                → ss tt
-                                «
-                                  1
-                                  { } 1 nv For j
-                                    mdp j Get ss uu j Get * + tt vv j Get * +
-                                    If Dup Abs 1.000001 > Then 3 Roll Drop 0 3 Rolld End
-                                    +
-                                  Next
-                                  → okp zz
-                                  «
-                                    If okp Then
-                                      'fx' Rcl
-                                      l0 1 nv For j
-                                        2 j * cs j Get zz j Get hw j Get * + Put
-                                      Next
-                                      Where →Num
-                                      vmn - vmx vmn - / UBase UVal
-                                    Else -1 End
-                                    @ Distance to the edge of the box, positive inside
-                                    1 0 1 nv For j zz j Get Abs Max Next -
-                                    2 →List 1 →List
-                                  »
-                                »
-                                +
-                              Next
-                              1 →List +
-                            Next
-                            → lvl
+                            @ The values of F are computed one row of the grid at a time, and
+                            @ only the last three rows are kept: the contours need two, the
+                            @ local extrema three. The whole grid would not fit on a DM42.
+                            ClearLCD
+                            @ The title on one line, shortened by … when too long
+                            "ExmnF2D: " 'fx' Rcl →Str +
+                            If Dup Size 46 > Then 1 45 Sub "…" + End
+                            { #0d #2d 0 true false } DrawText
+                            wd 6 / IP
+                            wd 2 / nu 2 / px / - 0 RND wd 2 / nu 2 / px / + 0 RND
+                            { } { } { }
+                            → ncol gmn gmx r0 r1 r2
                             «
-                              ClearLCD
-                              @ The title on one line, shortened by … when too long
-                              "ExmnF2D: " 'fx' Rcl →Str +
-                              If Dup Size 46 > Then 1 45 Sub "…" + End
-                              { #0d #2d 0 true false } DrawText
-                              @ Marching squares: for each cell and each level, the
-                              @ segment where the values cross it. Level -0.5 traces
-                              @ the edge of the box; levels 1/8 … 7/8 the contours.
-                              lvl 1 Get Size 1 -
-                              → ncol
-                              «
-                                0 20 For cy
-                                  lvl cy 1 + Get lvl cy 2 + Get
-                                  → ra rb
+                              0 21 For ry
+                                @ Values of F at the nodes of row ry, scaled to 0…1 between the
+                                @ minimum and the maximum, or -1 outside the box
+                                { }
+                                0 wd 6 / IP For ccx
+                                  ccx 6 * wd 2 / - px *
+                                  91 ry 6 * 28 + - px *
+                                  → ss tt
                                   «
-                                    0 ncol 1 - For ccx
-                                      ra ccx 1 + Get ra ccx 2 + Get
-                                      rb ccx 2 + Get rb ccx 1 + Get
-                                      → n1 n2 n3 n4
-                                      «
-                                        n1 2 Get n2 2 Get n3 2 Get n4 2 Get
-                                        → g1 g2 g3 g4
-                                        «
-                                        @ Corners: v1 top left, v2 top right,
-                                        @ v3 bottom right, v4 bottom left
-                                        ccx 6 * cy 6 * 28 +
-                                        → x0 y0
-                                        «
-                                          0 1 7 For kl kl 8 / Next 8 →List
-                                          1 8 For kk
-                                            Dup kk Get
-                                            @ Level 1 is the edge of the box (g = 0);
-                                            @ the others are contours of F, drawn
-                                            @ where the four corners are inside
-                                            If kk 1 == Then g1 g2 g3 g4
-                                            Else n1 1 Get n2 1 Get n3 1 Get n4 1 Get End
-                                            → lv v1 v2 v3 v4
-                                            «
-                                              If kk 1 > g1 0 < g2 0 < Or g3 0 < Or g4 0 < Or And
-                                              Then
-                                              Else
-                                                0
-                                                @ Top edge
-                                                If v1 lv - v2 lv - * 0 < Then
-                                                  x0 6 lv v1 - * v2 v1 - / + y0 2 →List Swap 1 +
-                                                End
-                                                @ Right edge
-                                                If v2 lv - v3 lv - * 0 < Then
-                                                  x0 6 + y0 6 lv v2 - * v3 v2 - / + 2 →List Swap 1 +
-                                                End
-                                                @ Bottom edge
-                                                If v4 lv - v3 lv - * 0 < Then
-                                                  x0 6 lv v4 - * v3 v4 - / + y0 6 + 2 →List Swap 1 +
-                                                End
-                                                @ Left edge
-                                                If v1 lv - v4 lv - * 0 < Then
-                                                  x0 y0 6 lv v1 - * v4 v1 - / + 2 →List Swap 1 +
-                                                End
-                                                @ Draw the crossings two by two
-                                                While Dup 2 ≥ Repeat
-                                                  2 -
-                                                  → pa pb cnt
-                                                  «
-                                                    pa 1 Get 0 RND R→B pa 2 Get 0 RND R→B 2 →List
-                                                    pb 1 Get 0 RND R→B pb 2 Get 0 RND R→B 2 →List
-                                                    DrawLine
-                                                    cnt
-                                                  »
-                                                End
-                                                If Dup 1 == Then Drop Drop Else Drop End
-                                              End
-                                            »
-                                          Next
-                                          Drop
-                                        »
-                                        »
-                                      »
+                                    1
+                                    { } 1 nv For j
+                                      mdp j Get ss uu j Get * + tt vv j Get * +
+                                      If Dup Abs 1.000001 > Then 3 Roll Drop 0 3 Rolld End
+                                      +
                                     Next
+                                    → okp zz
+                                    «
+                                      If okp Then
+                                        'fx' Rcl
+                                        l0 1 nv For j
+                                          2 j * cs j Get zz j Get hw j Get * + Put
+                                        Next
+                                        Where →Num
+                                        vmn - vmx vmn - / UBase UVal
+                                      Else -1 End
+                                      @ Distance to the edge of the box, positive inside
+                                      1 0 1 nv For j zz j Get Abs Max Next -
+                                      2 →List 1 →List
+                                    »
                                   »
+                                  +
                                 Next
-                                @ Local extrema of the grid: △ ▽ hollow at the nodes inside the
-                                @ box higher or lower than their eight neighbours, except
-                                @ next to the global extrema, marked later
-                                wd 2 / nu 2 / px / - 0 RND wd 2 / nu 2 / px / + 0 RND
-                                → gmn gmx
-                                «
-                                2 21 For ri
-                                  lvl ri 1 - Get lvl ri Get lvl ri 1 + Get
-                                  → ru rm rd
+                                r1 'r0' Store r2 'r1' Store 'r2' Store
+                                @ Marching squares between the rows ry-1 and ry: for each cell and
+                                @ each level, the segment where the values cross it. Level -0.5
+                                @ traces the edge of the box; levels 1/8 … 7/8 the contours.
+                                If ry 1 ≥ Then
+                                  ry 1 - r1 r2
+                                  → cy ra rb
+                                  «
+                                      0 ncol 1 - For ccx
+                                        ra ccx 1 + Get ra ccx 2 + Get
+                                        rb ccx 2 + Get rb ccx 1 + Get
+                                        → n1 n2 n3 n4
+                                        «
+                                          n1 2 Get n2 2 Get n3 2 Get n4 2 Get
+                                          → g1 g2 g3 g4
+                                          «
+                                          @ Corners: v1 top left, v2 top right,
+                                          @ v3 bottom right, v4 bottom left
+                                          ccx 6 * cy 6 * 28 +
+                                          → x0 y0
+                                          «
+                                            0 1 7 For kl kl 8 / Next 8 →List
+                                            1 8 For kk
+                                              Dup kk Get
+                                              @ Level 1 is the edge of the box (g = 0);
+                                              @ the others are contours of F, drawn
+                                              @ where the four corners are inside
+                                              If kk 1 == Then g1 g2 g3 g4
+                                              Else n1 1 Get n2 1 Get n3 1 Get n4 1 Get End
+                                              → lv v1 v2 v3 v4
+                                              «
+                                                If kk 1 > g1 0 < g2 0 < Or g3 0 < Or g4 0 < Or And
+                                                Then
+                                                Else
+                                                  0
+                                                  @ Top edge
+                                                  If v1 lv - v2 lv - * 0 < Then
+                                                    x0 6 lv v1 - * v2 v1 - / + y0 2 →List Swap 1 +
+                                                  End
+                                                  @ Right edge
+                                                  If v2 lv - v3 lv - * 0 < Then
+                                                    x0 6 + y0 6 lv v2 - * v3 v2 - / + 2 →List Swap 1 +
+                                                  End
+                                                  @ Bottom edge
+                                                  If v4 lv - v3 lv - * 0 < Then
+                                                    x0 6 lv v4 - * v3 v4 - / + y0 6 + 2 →List Swap 1 +
+                                                  End
+                                                  @ Left edge
+                                                  If v1 lv - v4 lv - * 0 < Then
+                                                    x0 y0 6 lv v1 - * v4 v1 - / + 2 →List Swap 1 +
+                                                  End
+                                                  @ Draw the crossings two by two
+                                                  While Dup 2 ≥ Repeat
+                                                    2 -
+                                                    → pa pb cnt
+                                                    «
+                                                      pa 1 Get 0 RND R→B pa 2 Get 0 RND R→B 2 →List
+                                                      pb 1 Get 0 RND R→B pb 2 Get 0 RND R→B 2 →List
+                                                      DrawLine
+                                                      cnt
+                                                    »
+                                                  End
+                                                  If Dup 1 == Then Drop Drop Else Drop End
+                                                End
+                                              »
+                                            Next
+                                            Drop
+                                          »
+                                          »
+                                        »
+                                      Next
+                                  »
+                                End
+                                @ Local extrema of row ry-1: △ ▽ hollow at the nodes inside the box
+                                @ higher or lower than their eight neighbours, except next to the
+                                @ global extrema, marked later
+                                If ry 2 ≥ Then
+                                  ry r0 r1 r2
+                                  → ri ru rm rd
                                   «
                                     2 ncol For ci
                                       rm ci Get 1 Get
@@ -432,9 +429,8 @@
                                       »
                                     Next
                                   »
-                                Next
-                                »
-                              »
+                                End
+                              Next
                               @ The minimum and the maximum: ▼ ▲ filled, on the segment
                               wd 2 / nu 2 / px / - 0 RND
                               wd 2 / nu 2 / px / + 0 RND
