@@ -47,6 +47,7 @@
 #include "library.h"
 #include "object.h"
 #include "parser.h"
+#include "program.h"
 #include "range.h"
 #include "renderer.h"
 #include "runtime.h"
@@ -680,6 +681,45 @@ algebraic_p algebraic::symbolic_sqrt() const
 template <byte ...args>
 constexpr byte eq<args...>::object_data[sizeof...(args)+2];
 
+static bool is_near(algebraic_r candidate, algebraic_r value)
+// ----------------------------------------------------------------------------
+//   Check that what we found evaluates close to the original value
+// ----------------------------------------------------------------------------
+//   For very small or very large values, a pattern may round to zero or one,
+//   which leads to results like π/0 or ln(1).
+{
+    if (value->is_zero())
+        return true;
+    uint        digits = std::min<uint>(Settings.DisplayDigits(), 6);
+    settings::SaveNumericalResults snr(true);
+    algebraic_g check = candidate->evaluate();
+    bool        near  = false;
+    if (check && algebraic::to_decimal(check, false) && check->is_real())
+        if (algebraic_g diff = abs::run(check - value))
+            if (algebraic_g limit = value * decimal::make(1, -int(digits)))
+                near = algebraic::compare(diff, limit) <= 0;
+    return near;
+}
+
+
+static bool pattern_search_must_stop()
+// ----------------------------------------------------------------------------
+//   Check if we were interrupted or ran out of memory checking a pattern
+// ----------------------------------------------------------------------------
+//   Any other error is ignored: a pattern may overflow, e.g. exp(x)
+{
+    if (program::halted)
+        return true;
+    if (utf8 msg = rt.error_message())
+    {
+        if (strcmp(cstring(msg), "Out of memory") == 0)
+            return true;
+        rt.clear_error();
+    }
+    return false;
+}
+
+
 static algebraic_p check_quotient_patterns(algebraic_r value,
                                            algebraic_g &bestq,
                                            size_t       npats,
@@ -704,6 +744,9 @@ static algebraic_p check_quotient_patterns(algebraic_r value,
 
     for (size_t i = 0; i < npats; i += 2)
     {
+        if (pattern_search_must_stop())
+            return nullptr;
+
         expression_p src = expression_p(patterns[i + 0]);
         if (algebraic_g val = expression_p(src->substitute(xx, +value)))
         {
@@ -768,7 +811,9 @@ static algebraic_p check_quotient_patterns(algebraic_r value,
                             ? expression_p(dst->substitute(pp, +numer, qq, +denom))
                             : expression_p(dst->substitute(xx, +val));
                         record(quotient, "After substitution %t", +val);
-                        if (val)
+                        if (!val)
+                            return nullptr;
+                        if (is_near(val, value))
                         {
                             if (object_p qo = expression_p(+val)->quoted())
                                 if (algebraic_p qa = qo->as_algebraic())
@@ -785,6 +830,9 @@ static algebraic_p check_quotient_patterns(algebraic_r value,
             }
         }
     }
+
+    if (pattern_search_must_stop())
+        return nullptr;
 
     record(quotient, "<Got best match %t", +best);
     return +best;
@@ -903,6 +951,11 @@ static bool to_quotient_real(algebraic_g &value)
                                             ln(x),      exp(x),
                                             log2(x),    k2^x,
                                             log10(x),   k10^x);
+
+    // If no pattern applies, return a simple fraction, like →Q
+    if (r && !bestq && !to_fraction_real(r))
+        return false;
+
     if (r)
     {
         if (expression_p expr = r->as<expression>())
