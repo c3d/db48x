@@ -150,6 +150,7 @@ GRAPH_BODY(fraction)
     if (obj->is_negative())
     {
         g.font = fsave.saved;
+        save<bool> su(symbol::unambiguous, true); // This `-` is not a name
         numg = expression::prefix(g, 0, "-", g.voffset, numg);
     }
     return numg;
