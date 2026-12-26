@@ -30,6 +30,7 @@
 #include "command.h"
 #include "dmcp.h"
 #include "equations.h"
+#include "grob.h"
 #include "list.h"
 #include "object.h"
 #include "recorder.h"
@@ -12956,6 +12957,23 @@ void tests::graphic_stack_rendering()
               "3 X 3", ID_pow, ID_multiply, ID_add)
         .test(ALPHA, X, NOSHIFT, ID_sin, ID_cos, ID_tan, ID_add)
         .image_noheader("expression");
+
+    step("Negative fractions are not shown like names")
+        .test(CLEAR, EXIT, EXIT)
+        .test("'Ⓥneg' :a:-1/3 -1/3_m -7/3", ENTER)
+        .image_noheader("negative-fractions")
+        .test(CLEAR, "-1/3", ENTER).noerror();
+    auto shown_width = []() -> uint
+    {
+        object_p shown = rt.depth() ? rt.cached(true, rt.top()) : nullptr;
+        grob_p   graph = shown ? shown->as_graph() : nullptr;
+        return graph ? graph->width() : 0;
+    };
+    uint shown = shown_width();
+    test(CLEAR, "HideAmbiguousNames", ENTER, "-1/3", ENTER).noerror();
+    check(shown && shown == shown_width(),
+          "Width of -1/3 is ", shown, ", expected ", shown_width());
+    test(CLEAR, "'HideAmbiguousNames' PURGE", ENTER).noerror();
 
     step("Two levels of stack")
         .test(CLEAR, EXIT, EXIT)
