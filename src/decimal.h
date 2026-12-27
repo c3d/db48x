@@ -149,7 +149,7 @@ struct decimal : algebraic
             copy /= 10;
 
             // Wait till after first kigit before upping the divisor.
-            // This is to line up the first kigit and keep div from 
+            // This is to line up the first kigit and keep div from
             // overflowing.
             if (++iexp > 3)
                 div *= 10;
@@ -174,10 +174,13 @@ struct decimal : algebraic
             // then scale up last kigit accordingly.
             int ndigits_leftover = iexp % 3;
             if (ndigits_leftover == 0)
+                // If 3 digits are left, take those as-is
                 kigit(p, (nkigits - 1), (value % 1000));
             else if (ndigits_leftover == 2)
+                // Scale up by 10x if only 2 digits left (52 -> 520)
                 kigit(p, (nkigits - 1), (value % 100) * 10);
             else
+                // If 1 digit left, scale up by 100 (5 -> 500)
                 kigit(p, (nkigits - 1), (value % 10) * 100);
         }
     }
