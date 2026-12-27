@@ -142,16 +142,16 @@ struct decimal : algebraic
             exp++;
         }
         Int  copy = value;
-        Int  mul  = 1000;
         Int  div  = 1;
         int  iexp = 0;
         while (copy)
         {
-            iexp++;
             copy /= 10;
-            if (mul > 1)
-                mul /= 10;
-            else
+
+            // Wait till after first kigit before upping the divisor.
+            // This is to line up the first kigit and keep div from 
+            // overflowing.
+            if (++iexp > 3)
                 div *= 10;
         }
         byte *p = (byte *) payload(this);
@@ -160,14 +160,25 @@ struct decimal : algebraic
         p = leb128(p, exp);
         p = leb128(p, nkigits);
         if (nkigits)
-            p[(nkigits * 10 + 7) / 8 - 1] = 0;
-        for (uint i = 0; i < nkigits; i++)
         {
-            kigit(p, i, (value * mul / div) % 1000);
-            if (div >= 1000)
-                div /= 1000;
+            p[(nkigits * 10 + 7) / 8 - 1] = 0;
+            for (uint i = 0; i < nkigits - 1; i++)
+            {
+                kigit(p, i, (value / div) % 1000);
+                if (div >= 1000)
+                    div /= 1000;
+            }
+
+            // Handle last kigit
+            // Check number of digits leftover, grab those last digits
+            // then scale up last kigit accordingly.
+            int ndigits_leftover = iexp % 3;
+            if (ndigits_leftover == 0)
+                kigit(p, (nkigits - 1), (value % 1000));
+            else if (ndigits_leftover == 2)
+                kigit(p, (nkigits - 1), (value % 100) * 10);
             else
-                mul *= 1000;
+                kigit(p, (nkigits - 1), (value % 10) * 100);
         }
     }
     template<typename Int>
