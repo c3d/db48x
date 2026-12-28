@@ -41,6 +41,7 @@
 #include "integer.h"
 #include "list.h"
 #include "polynomial.h"
+#include "program.h"
 #include "runtime.h"
 #include "settings.h"
 #include "tag.h"
@@ -1597,6 +1598,23 @@ static algebraic_p real_result_or_complex(object::id  op,
 }
 
 
+static bool to_numerical_operand(algebraic_g &x)
+// ----------------------------------------------------------------------------
+//   Convert an operand to decimal for `NumericalResults`
+// ----------------------------------------------------------------------------
+//   Some objects have no decimal value, e.g. a list that contains a text.
+//   Keep them as they are: the operation knows if it accepts them.
+{
+    algebraic_g original = x;
+    (void) algebraic::to_decimal(x, true);      // May fail silently
+
+    // If the user interrupted the conversion, there is no value to keep
+    if (!x && !program::halted && rt.ignore_type_error())
+        x = original;
+    return x;
+}
+
+
 algebraic_p arithmetic::evaluate(id          op,
                                  algebraic_r xr,
                                  algebraic_r yr,
@@ -1615,9 +1633,7 @@ algebraic_p arithmetic::evaluate(id          op,
     // Convert arguments to numeric if necessary
     if (Settings.NumericalResults())
     {
-        (void) to_decimal(x, true);          // May fail silently
-        (void) to_decimal(y, true);
-        if (!x || !y)
+        if (!to_numerical_operand(x) || !to_numerical_operand(y))
             return nullptr;
     }
 

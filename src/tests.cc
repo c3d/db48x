@@ -7759,6 +7759,26 @@ void tests::list_functions()
 {
     BEGIN(lists);
 
+    step("Operations on lists of texts with numerical results (#1855)")
+        .test(CLEAR, "NumericalResults", ENTER).noerror()
+        .test(CLEAR, "{ \"a\" } { True } +", ENTER).expect("{ \"a\" True }")
+        .test(CLEAR, "{ \"a\" } 2 *", ENTER).expect("{ \"a\" \"a\" }")
+        .test(CLEAR, "{ 1/2 } { \"a\" } +", ENTER).expect("{ 0.5 \"a\" }")
+        .test(CLEAR, "{ \"a\" 2 } 3 +", ENTER).expect("{ \"a\" 2 3 }")
+        .test(CLEAR, "{ 1/2 } { 3 } +", ENTER).expect("{ 0.5 3 }")
+        .test(CLEAR, "{ « 1 » } 2 +", ENTER).want("{ « 1 » 2 }")
+        .test(CLEAR, "{ « 1 » } 2 *", ENTER).want("{ « 1 » « 1 » }")
+        .test(CLEAR, "'ZQ1' 2 +", ENTER).expect("'ZQ1+2'")
+        .test(CLEAR, "\"a\" 2 +", ENTER).expect("\"a2\"");
+    step("Numerical results still report errors about the operands")
+        .test(CLEAR, "True 1 +", ENTER).error("Bad argument type")
+        .test(CLEAR, "1 True +", ENTER).error("Bad argument type")
+        .test(CLEAR, "{ \"a\" } { 1 } -", ENTER).error("Bad argument type")
+        .test(CLEAR, "1 0 /", ENTER).error("Divide by zero")
+        .test(CLEAR, "{ '1/0' } 2 +", ENTER).error("Divide by zero")
+        .test(CLEAR, "'LN(0)' 2 +", ENTER).error("Argument outside domain")
+        .test(CLEAR, "SymbolicResults", ENTER).noerror();
+
     step("Integer index")
         .test(CLEAR, "{ A B C }", ENTER, "2 GET", ENTER)
         .expect("B");

@@ -1131,6 +1131,12 @@ struct runtime
         ErrorCommand = nullptr;
     }
 
+    bool ignore_type_error();
+    // ------------------------------------------------------------------------
+    //   Clear an error about the type of a value, keep any other
+    // ------------------------------------------------------------------------
+    //   Returns false if there is another error
+
 
 
     // ========================================================================
