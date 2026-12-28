@@ -3940,6 +3940,19 @@ void tests::decimal_numerical_functions()
               ID_subtract, "1E21", ID_multiply).expect("-1.")
         .test(CLEAR, "0.500001 0.600001", ID_subtract,
               "0.25", ID_add).expect("0.15");
+    
+    // Regression testing for Issue #1967
+    step("Correctly converts large integers to decimal")
+        .test(CLEAR, "1000000000000000001 0.5", ID_add).expect("1.0000000000000000015⁳¹⁸")
+        .test(CLEAR, "-18446744073709551607 →Num -18446744073709551616", ID_subtract).expect("9.")
+        .test(CLEAR, "299792458 →Num 299792458", ID_multiply).expect("8.9875517873681764⁳¹⁶")
+        .test(CLEAR, "18446744073709551615 0.5", ID_add).expect("1.84467440737095516155⁳¹⁹")
+        .test(CLEAR, "1543 →Num", ENTER).expect("1543.")
+        .test(CLEAR, "127 →Num", ENTER).expect("127.")
+        .test(CLEAR, "42 →Num", ENTER).expect("42.")
+        .test(CLEAR, "5 →Num", ENTER).expect("5.")
+        .test(CLEAR, "0 →Num", ENTER).expect("0.");
+
     step("Multiplication")
         .test(CLEAR, "1.23 2.34", ID_multiply).expect("2.8782")
         .test(CLEAR, "1.23 -2.34", ID_multiply).expect("-2.8782")
