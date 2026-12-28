@@ -2037,6 +2037,33 @@ static algebraic_p key_unit(uint key, bool uexpr)
 }
 
 
+bool unit::apply_label(utf8 label, size_t len)
+// ----------------------------------------------------------------------------
+//   Apply a menu label like `_date` to a number on the stack
+// ----------------------------------------------------------------------------
+//   Return false to have the label inserted in the editor instead
+{
+    if (rt.editing() || !rt.depth() || len < 2 || *label != '_')
+        return false;
+    object_p top = strip(rt.top());
+    if (!top || !top->is_real())
+        return false;
+    algebraic_g value = algebraic_p(top);
+    len--;
+    algebraic_g uexpr = parse_uexpr(label + 1, len);
+    algebraic_g uobj  = uexpr ? unit::simple(value, uexpr) : nullptr;
+    if (!uobj)
+        return false;
+
+    // These keys are immediate: keep what `Undo` and `LastArg` need here
+    if (Settings.SaveStack())
+        rt.save();
+    if (Settings.SaveLastArguments())
+        rt.need_save();
+    return rt.args(1) && rt.top(+uobj);
+}
+
+
 COMMAND_BODY(ApplyUnit)
 // ----------------------------------------------------------------------------
 //   Apply a unit from a unit menu

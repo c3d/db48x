@@ -61,6 +61,7 @@ struct unit : complex
     algebraic_p map(bool (*fn)(algebraic_g &x)) const;
 
     static algebraic_p parse_uexpr(gcutf8 source, size_t &len);
+    static bool        apply_label(utf8 label, size_t len);
 
     static unit_p lookup(symbol_p name, int *prefix_index = nullptr);
 

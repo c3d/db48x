@@ -981,10 +981,11 @@ COMMAND_BODY(DateFromJulianDayNumber)
 
 COMMAND_BODY(InsertHms)
 // ----------------------------------------------------------------------------
-//   Insert _hms in the editor, potentially replacing _dms
+//   Apply _hms to the stack, or insert it in the editor, replacing _dms
 // ----------------------------------------------------------------------------
 {
-    ui.replace(utf8("_dms"), utf8("_hms"));
+    if (!unit::apply_label(utf8("_hms"), 4))
+        ui.replace(utf8("_dms"), utf8("_hms"));
     return OK;
 }
 
