@@ -18504,6 +18504,16 @@ void tests::exact_quotient()
     step("Set FractionLargestPrime for sqrt tests")
         .test(CLEAR, "10000 FractionLargestPrime", ENTER).noerror();
 
+    // Values that are too large or too small for some of the patterns
+    step("→Qπ with very large or very small values")
+        .test(CLEAR, "45 EXP →NUM →Qπ", ENTER).expect("'exp 45'")
+        .test(CLEAR, "-45 EXP →NUM →Qπ", ENTER).expect("'exp -45'")
+        .test(CLEAR, "2.5E25 DUP →Qπ →NUM / 1 - ABS 1E-6 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "2.5E-25 DUP →Qπ →NUM / 1 - ABS 1E-6 <", ENTER)
+        .expect("True")
+        .test(CLEAR, "10000000001.5 →Qπ 20000000003/2 ==", ENTER)
+        .noerror().expect("True");
     // →Qπ basics: π, √n, e, ln factors
     step("Pi itself")
         .test(CLEAR, "pi →Num", ENTER, ID_ToQuotient)
