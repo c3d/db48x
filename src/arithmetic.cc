@@ -268,6 +268,9 @@ algebraic_p arithmetic::non_numeric<add>(algebraic_r x, algebraic_r y)
         if (!unit::nodates)
             if (algebraic_p daf = days_after(yu, x, false))
                 return daf;
+        // Left could be a constant, e.g. `ⒸReq♄+2000_km`
+        if (unit_g xu = unit::get_after_evaluation(x))
+            return add::evaluate(algebraic_g(+xu), y);
 
         save<bool> sumode(unit::mode, true);
         algebraic_g ubased = yu->evaluate();
@@ -485,6 +488,9 @@ algebraic_p arithmetic::non_numeric<subtract>(algebraic_r x, algebraic_r y)
             algebraic_g value = yu->value();
             return unit::simple(-value, yu->uexpr());
         }
+        // Left could be a constant, e.g. `ⒸReq♄-2000_km`
+        if (unit_g xu = unit::get_after_evaluation(x))
+            return subtract::evaluate(algebraic_g(+xu), y);
 
         save<bool> sumode(unit::mode, true);
         algebraic_g ubased = yu->evaluate();

@@ -13332,6 +13332,29 @@ void tests::constants_operations()
 {
     BEGIN(constops);
 
+    step("Adding a quantity to a constant in an assignment (#1724)")
+        .test(CLEAR, "zzr='ⒸReq♄+2000_km'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("62 268. km")
+        .test(CLEAR, "zzr='2000_km+ⒸReq♄'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("62 268. km")
+        .test(CLEAR, "ⒸReq♄ 2000_km +", ENTER).expect("62 268 km")
+        .test(CLEAR, "zzr='ⒸReq♄+5_s'", ENTER)
+        .error("Inconsistent units");
+    step("Subtracting a quantity from a constant (#1724)")
+        .test(CLEAR, "zzr='ⒸReq♄-2000_km'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("58 268. km")
+        .test(CLEAR, "zzr='2000_km-ⒸReq♄'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("-58 268. km")
+        .test(CLEAR, "ⒸReq♄ 2000_km -", ENTER).expect("58 268 km")
+        .test(CLEAR, "zzr='ⒸReq♄-5_s'", ENTER)
+        .error("Inconsistent units");
+    step("Adding and subtracting two constants")
+        .test(CLEAR, "zzr='ⒸReq♄+ⒸReq♂'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("63 664.2 km")
+        .test(CLEAR, "zzr='ⒸReq♄-ⒸReq♂'", ENTER).noerror()
+        .test(CLEAR, "zzr →Num", ENTER).expect("56 871.8 km")
+        .test(CLEAR, "'zzr' PURGE", ENTER).noerror();
+
     step("Insert constant from command line")
         .test(CLEAR, "Ⓒc", ENTER)
         .expect("c")
