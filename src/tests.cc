@@ -15785,6 +15785,20 @@ void tests::expression_operations()
 {
     BEGIN(expr);
 
+    step("Precedence of division and power with integers")
+        .test(CLEAR, "'3/2^2' EVAL", ENTER).expect("³/₄")
+        .test(CLEAR, "'8/2^3' EVAL", ENTER).expect("1")
+        .test(CLEAR, "'8/2 ↑ 3' EVAL", ENTER).expect("1")
+        .test(CLEAR, "'-3/2²' EVAL", ENTER).expect("-³/₄")
+        .test(CLEAR, "'54/3³' EVAL", ENTER).expect("2")
+        .test(CLEAR, "'48/4!' EVAL", ENTER).expect("2")
+        .test(CLEAR, "'(3/2)^2' EVAL", ENTER).expect("2 ¹/₄")
+        .test(CLEAR, "'2*3/2^2' EVAL", ENTER).expect("1 ¹/₂");
+    step("Division of an integer by a decimal number in an expression")
+        .test(CLEAR, "'1/0.5' EVAL", ENTER).expect("2.")
+        .test(CLEAR, "'7/0.2+1/2' EVAL", ENTER).expect("35.5")
+        .test(CLEAR, "'5/2.5' EVAL", ENTER).expect("2.");
+
     step("Calling an undefined function keeps the call symbolic")
         .test(CLEAR, "'G(2)' EVAL", ENTER)
         .expect("'G(2)'")
