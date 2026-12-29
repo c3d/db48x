@@ -12342,6 +12342,35 @@ void tests::date_operations()
 {
     BEGIN(date);
 
+    step("Applying time and date units to the stack (#1017)")
+        .test(CLEAR, "5", ENTER, ID_DateMenu, F2).expect("5 d")
+        .test(CLEAR, "20250919", ENTER, F1).expect("Fri 19/Sep/2025")
+        .test(CLEAR, "1.5", ENTER, ID_TimeMenu, F1).expect("1:30:00");
+    step("Undo and LastArg after a date unit key")
+        .test(CLEAR, "5", ENTER, ID_DateMenu, F2).expect("5 d")
+        .test(RSHIFT, M).expect("5")
+        .test(CLEAR, "5", ENTER, ID_DateMenu, F2, ID_LastArg).expect("5")
+        .test(ID_Depth).expect("2");
+    step("Undo and LastArg after a key of the units menu")
+        .test(CLEAR, "5", ENTER, LSHIFT, KEY5, F4, F1).noerror()
+        .test(RSHIFT, M).expect("5")
+        .test(CLEAR, "5", ENTER, LSHIFT, KEY5, F4, F1, ID_LastArg).expect("5")
+        .test(ID_Depth).expect("2");
+    step("Time and date units go to the editor when there is one")
+        .test(CLEAR, "7", ENTER, ID_DateMenu, "5", F2).editor("5_d")
+        .test(ENTER).expect("5 d")
+        .test(BSP).expect("7");
+    step("Time and date units go to the editor with an empty stack")
+        .test(CLEAR, ID_DateMenu, F1).editor("_date")
+        .test(CLEAR, F2).editor("_d")
+        .test(CLEAR, ID_TimeMenu, F1).editor("_hms");
+    step("Time and date units go to the editor when there is no number")
+        .test(CLEAR, "\"abc\"", ENTER, ID_DateMenu, F1).editor("_date")
+        .test(CLEAR, "\"abc\"", ENTER, F2).editor("_d")
+        .test(CLEAR, "\"abc\"", ENTER, ID_TimeMenu, F1).editor("_hms")
+        .test(EXIT, EXIT).expect("\"abc\"")
+        .test(CLEAR, EXIT).noerror();
+
     step("Displaying a date")
         .test(CLEAR, "19681205_date", ENTER)
         .expect("Thu 5/Dec/1968");

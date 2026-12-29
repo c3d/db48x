@@ -1042,12 +1042,14 @@ COMMAND_BODY(SelfInsert)
         if (symbol_p sym = ui.label(menu_idx))
         {
             size_t len = 0;
-            utf8 txt = sym->value(&len);
-            ui.insert(txt, len, ui.TEXT);
+            gcutf8 txt = sym->value(&len);
+            if (!unit::apply_label(txt, len))
+                ui.insert(txt, len, ui.TEXT);
         }
         else if (cstring lbl = ui.label_text(menu_idx))
         {
-            ui.insert(utf8(lbl), ui.TEXT);
+            if (!unit::apply_label(utf8(lbl), strlen(lbl)))
+                ui.insert(utf8(lbl), ui.TEXT);
         }
     }
     return OK;
