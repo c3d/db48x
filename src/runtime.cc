@@ -2346,6 +2346,19 @@ runtime &runtime::name##_error()                \
 
 
 
+bool runtime::ignore_type_error()
+// ----------------------------------------------------------------------------
+//   Clear an error about the type of a value, keep any other
+// ----------------------------------------------------------------------------
+//   Something that does not apply to a type may still have another use for it.
+//   Any other error, e.g. `Divide by zero`, is about the value itself.
+{
+    if (Error && !strcmp(cstring(Error), "Bad argument type"))
+        clear_error();
+    return !Error;
+}
+
+
 error_save::error_save()
 // ----------------------------------------------------------------------------
 //  Save the current error state for local evaluation
