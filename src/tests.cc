@@ -16655,6 +16655,19 @@ void tests::regression_checks()
               "'Precision' PURGE", ENTER)
         .expect("3.38327 95028 8⁳⁻²⁴");
 
+    step("Negative number substituted under a power keeps its sign")
+        .test(CLEAR, "'X^2*Y' { X -3 } |", ENTER).expect("'(-3)↑2·Y'")
+        .test(CLEAR, "'X²' { X -3 } |", ENTER).expect("'(-3)²'")
+        .test(CLEAR, "'X!' { X -3 } |", ENTER).expect("'(-3)!'")
+        .test(CLEAR, "'X^2' { X -1.5 } |", ENTER).expect("'(-1.5)↑2'");
+    step("Negative number substituted in mod and rem keeps its sign")
+        .test(CLEAR, "'X mod 3' { X -7 } |", ENTER).expect("'(-7) mod 3'")
+        .test(CLEAR, "'X rem 3' { X -7 } |", ENTER).expect("'(-7) rem 3'");
+    step("No extra parentheses where the sign is not ambiguous")
+        .test(CLEAR, "'X+Y' { Y -2 } |", ENTER).expect("'X+-2'")
+        .test(CLEAR, "'X*Y' { X -2 } |", ENTER).expect("'-2·Y'")
+        .test(CLEAR, "'2^X' { X -2 } |", ENTER).expect("'2↑-2'");
+
     step("Crash in MSLV")
         .test(CLEAR, "'A+B=3' { A B } { 0 1 } MSLV", ENTER)
         .error("Unable to solve for all variables")

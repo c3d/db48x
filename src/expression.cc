@@ -146,6 +146,33 @@ symbol_p expression::space(symbol_g arg)
 }
 
 
+static bool negative_operand(uint depth, object::id op, uint prec)
+// ----------------------------------------------------------------------------
+//   Check if the next operand is a negative number that needs parentheses
+// ----------------------------------------------------------------------------
+//   A negative number that was substituted in an expression is not an `ID_neg`
+//   but it reads back like one. Without parentheses, (-3)^2 is written -3^2,
+//   which reads back as -(3^2), and (-7) mod 3 becomes -(7 mod 3). Other cases
+//   such as X+-2 or -3*X have the same value when read back.
+{
+    if (prec < precedence::MULTIPLICATIVE ||
+        op == object::ID_multiply || op == object::ID_divide)
+        return false;
+    object_p arg = rt.depth() > depth ? rt.top() : nullptr;
+    return arg && arg->is_real() && arg->is_negative(false);
+}
+
+
+static bool is_postfix(object::id op)
+// ----------------------------------------------------------------------------
+//   Check if an operator with one argument is written after it
+// ----------------------------------------------------------------------------
+{
+    return (op == object::ID_sq || op == object::ID_cubed ||
+            op == object::ID_inv || op == object::ID_fact);
+}
+
+
 symbol_p expression::render(uint depth, int &precedence, bool editing)
 // ----------------------------------------------------------------------------
 //   Render an object as a symbol at a given precedence
@@ -197,7 +224,11 @@ symbol_p expression::render(uint depth, int &precedence, bool editing)
             int      argp = 0;
             id       oid  = obj->type();
             symbol_g fn   = obj->as_symbol(editing);
+            bool     nneg = is_postfix(oid) &&
+                negative_operand(depth, oid, precedence::SYMBOL);
             symbol_g arg  = render(depth, argp, editing);
+            if (nneg)
+                argp = precedence::ADDITIVE;
             int      maxp =
                 oid == ID_neg ? precedence::FUNCTION : precedence::SYMBOL;
             if (argp < maxp || oid == ID_tgamma || oid == ID_lgamma)
@@ -234,9 +265,12 @@ symbol_p expression::render(uint depth, int &precedence, bool editing)
             int      lprec = 0, rprec = 0;
             symbol_g op   = obj->as_symbol(editing);
             symbol_g rtxt = render(depth, rprec, editing);
-            symbol_g ltxt = render(depth, lprec, editing);
             int      prec = obj->precedence();
             id       oid  = obj->type();
+            bool     nneg = negative_operand(depth, oid, prec);
+            symbol_g ltxt = render(depth, lprec, editing);
+            if (nneg)
+                lprec = precedence::ADDITIVE;
             if (oid == ID_Derivative || oid == ID_Primitive)
             {
                 symbol_g arg = parentheses(ltxt);
@@ -2290,7 +2324,11 @@ grob_p expression::graph(grapher &g, uint depth, int &precedence)
             auto     savef = g.font;
             if (oid == ID_exp || oid == ID_exp10 || oid == ID_exp2)
                 g.reduce_font();
+            bool     nneg = is_postfix(oid) &&
+                negative_operand(depth, oid, precedence::SYMBOL);
             grob_g   arg  = graph(g, depth, argp);
+            if (nneg)
+                argp = precedence::ADDITIVE;
             coord    va   = g.voffset;
             int      maxp = (oid == ID_neg
                              ? precedence::MULTIPLICATIVE
@@ -2371,9 +2409,12 @@ grob_p expression::graph(grapher &g, uint depth, int &precedence)
             coord  rv   = g.voffset;
             if (oid != ID_comb && oid != ID_perm)
                 g.font      = fid;
-            grob_g lg   = graph(g, depth, lprec);
-            coord  lv   = g.voffset;
             int    prec = obj->precedence();
+            bool   nneg = negative_operand(depth, oid, prec);
+            grob_g lg   = graph(g, depth, lprec);
+            if (nneg)
+                lprec = precedence::ADDITIVE;
+            coord  lv   = g.voffset;
             g.font = fid;
             if ((prec == precedence::FUNCTION || prec == precedence::NONE) &&
                 oid != ID_xroot && oid != ID_comb && oid != ID_perm)
